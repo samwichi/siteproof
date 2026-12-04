@@ -227,7 +227,7 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 實在、可以放心按下去。
 - **Shape:** 輕微圓角（0.375rem）；`btn-sm` 為 0.25rem。
 - **Success（最常用）：** 綠色實心，用在「讓流程往前走」的動作——更新出貨狀態、送出驗收、完成並評分、核准。
-- **Primary：** 加深工地橘實心，用在搜尋、儲存、一般送出、登入。
+- **Primary：** 加深工地橘實心，用在搜尋、儲存、一般送出、登入，以及**新增**（New delivery、New document、New RFQ、Create project、Add、Invite、Appoint）。新增不是「讓流程往前走」，所以不用綠色；綠色是 COMPLETED 等狀態的顏色，留給推進流程的動作。
 - **編輯（鉛筆）：** 一律用 `btn-outline-primary`（橘色外框）。它常緊貼著紅色實心的刪除鈕，兩顆都實心時深橘和紅在手機上太像、容易按錯，所以實心紅只留給刪除。
 - **Danger：** 紅色實心，用在刪除、退回、拒絕。需要確認的破壞性動作才用實心，次要的用 `btn-outline-danger`。
 - **Outline：** `btn-outline-primary` 和 `btn-outline-secondary` 用在次要動作（例如商店側欄的「新的報價請求」「改用表格看全部商品」）。
