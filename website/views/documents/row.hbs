@@ -6,7 +6,7 @@
             hx-confirm="Delete the document {{fileName}}?" title="Delete document #{{ID}}" aria-label="Delete document #{{ID}}">
         <i aria-hidden="true" class="bi bi-trash3-fill"></i>
       </button>
-      <button type="button" class="btn btn-sm btn-primary"
+      <button type="button" class="btn btn-sm btn-outline-primary"
             hx-get="/documents/{{ID}}/edit" hx-target="closest tr" hx-swap="outerHTML" title="Edit document #{{ID}}" aria-label="Edit document #{{ID}}">
         <i aria-hidden="true" class="bi bi-pencil"></i>
       </button>
