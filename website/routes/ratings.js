@@ -145,7 +145,7 @@ app.put('/:id', async (req, res) => {
     if (!score) return fail(res, 'Please choose a score from 1 to 5.');
 
     try {
-        await inTransaction(db(), async conn => {
+        const result = await inTransaction(db(), async conn => {
             const [u] = await conn.execute(
                 `UPDATE supplier_rating r
                  JOIN delivery d ON d.delivery_id = r.delivery_id
@@ -154,7 +154,15 @@ app.put('/:id', async (req, res) => {
                  WHERE d.delivery_id = ? AND p.org_id = ? AND d.status = 'COMPLETED'`,
                 [score, req.user.id, req.params.id, req.user.orgId]);
             if (u.affectedRows === 1) await events.record(conn, req.params.id, 'RATING_CHANGED', req.user.id, 'rating ' + score + '/5');
+            return u;
         });
+
+        // 評分改了，供應商的平均分數也會變：通知供應商 / The new score changes the supplier's average: tell the supplier
+        if (result.affectedRows === 1) {
+            const about = await notify.aboutDelivery(db(), req.params.id);
+            await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
+                about.contractor + ' changed the rating of delivery #' + req.params.id + ' (' + about.material + ') to ' + score + '/5.', '/history', req.user.id);
+        }
 
         const fresh = await findRow(req.params.id, req.user.orgId);
         fresh.message = 'Rating of delivery #' + req.params.id + ' changed to ' + score + '/5.';
@@ -184,6 +192,11 @@ app.delete('/:id', async (req, res) => {
             return r;
         });
         if (result.affectedRows === 0) return fail(res, 'Only the rating of a COMPLETED delivery can be deleted.', 409);
+
+        // 交貨不再是 COMPLETED：通知供應商 / The delivery is not completed any more: tell the supplier
+        const about = await notify.aboutDelivery(db(), req.params.id);
+        await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
+            about.contractor + ' deleted the rating of delivery #' + req.params.id + ' (' + about.material + '): it is not completed any more.', '/history', req.user.id);
 
         const fresh = await findRow(req.params.id, req.user.orgId);
         fresh.message = 'Rating of delivery #' + req.params.id + ' deleted. The delivery must be rated again to be completed.';

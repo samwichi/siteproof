@@ -170,7 +170,7 @@ app.put('/:id', async (req, res) => {
     if (message) return fail(res, message);
 
     try {
-        await inTransaction(db(), async conn => {
+        const result = await inTransaction(db(), async conn => {
             const [u] = await conn.execute(
                 `UPDATE inspection i
                  JOIN delivery d ON d.delivery_id = i.delivery_id
@@ -179,9 +179,18 @@ app.put('/:id', async (req, res) => {
                  WHERE d.delivery_id = ? AND ${SCOPE} AND d.status = 'INSPECTED'`,
                 [received, accepted, req.user.id, req.params.id, ...scope(req.user.orgId)]);
             if (u.affectedRows === 1) await events.record(conn, req.params.id, 'INSPECTION_CHANGED', req.user.id, 'received ' + received + ', accepted ' + accepted);
+            return u;
         });
 
         const fresh = await findRow(req.params.id, req.user.orgId);
+        // 驗收數量改了，接受金額與保留款也跟著變：通知承包商與供應商 / The accepted value and the retention change: tell the contractor and the supplier
+        if (result.affectedRows === 1) {
+            const about = await notify.aboutDelivery(db(), req.params.id);
+            const text = 'Inspection of delivery #' + req.params.id + ' (' + about.material + ') changed: ' + fresh.decision + ', ' +
+                accepted + ' of ' + received + ' ' + fresh.unit + ' accepted.';
+            await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', text, notify.pages.contractor(req.params.id), req.user.id);
+            await notify.toCompany(db(), about.supplierId, 'SUPPLIER', text, '/history', req.user.id);
+        }
         fresh.message = 'Inspection of delivery #' + req.params.id + ' updated: ' + fresh.decision + '.';
         fresh.kind = 'success';
         res.render('inspections/rowToast', fresh);
@@ -209,6 +218,13 @@ app.delete('/:id', async (req, res) => {
             return r;
         });
         if (result.affectedRows === 0) return fail(res, 'Only inspections of INSPECTED deliveries can be deleted.', 409);
+
+        // 交貨退回 DELIVERED：通知承包商、供應商，以及可再次驗收的檢驗員 / Back to DELIVERED: tell the contractor, the supplier and the inspectors
+        const about = await notify.aboutDelivery(db(), req.params.id);
+        const text = 'Inspection of delivery #' + req.params.id + ' (' + about.material + ') was deleted: the delivery waits for inspection again.';
+        await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', text, notify.pages.contractor(req.params.id), req.user.id);
+        await notify.toCompany(db(), about.supplierId, 'SUPPLIER', text, '/history', req.user.id);
+        await notify.toInspectors(db(), about.contractorId, text, notify.pages.inspector(req.params.id), req.user.id);
 
         const fresh = await findRow(req.params.id, req.user.orgId);
         fresh.message = 'Inspection of delivery #' + req.params.id + ' deleted. The delivery is waiting for inspection again.';
