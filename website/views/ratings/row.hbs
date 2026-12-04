@@ -12,7 +12,7 @@
             hx-confirm="Delete the rating of delivery #{{ID}}? The delivery will not be completed any more." title="Delete the rating of delivery #{{ID}}" aria-label="Delete the rating of delivery #{{ID}}">
         <i aria-hidden="true" class="bi bi-trash3-fill"></i>
       </button>
-      <button type="button" class="btn btn-sm btn-primary"
+      <button type="button" class="btn btn-sm btn-outline-primary"
             hx-get="/ratings/{{ID}}/edit" hx-target="closest tr" hx-swap="outerHTML" title="Change the rating of delivery #{{ID}}" aria-label="Change the rating of delivery #{{ID}}">
         <i aria-hidden="true" class="bi bi-pencil"></i>
       </button>

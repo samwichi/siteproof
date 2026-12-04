@@ -14,7 +14,8 @@
           <th scope="col">Quality documents</th>
           {{> list/th key="ordered" label="Ordered" cls="text-end"}}
           <th scope="col">Inspection</th>
-          <th scope="col" class="text-end">Accepted value / retention (NT$)</th>
+          {{!-- 不斷行：原本在手機上斷成 4 行，整排表頭變高，其他欄貼底，上方空一大塊（表格本來就能左右滑）/ No wrapping: before, it wrapped into 4 lines on a phone, the whole header row became tall and left a gap above the other columns (the table scrolls sideways anyway) --}}
+          <th scope="col" class="text-end text-nowrap">Accepted value / retention (NT$)</th>
           {{> list/th key="status" label="Status"}}
         </tr>
       </thead>

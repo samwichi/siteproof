@@ -5,7 +5,7 @@
           hx-confirm="Delete {{material}} from your products?" title="Delete {{material}}" aria-label="Delete the product {{material}}">
       <i aria-hidden="true" class="bi bi-trash3-fill"></i>
     </button>
-    <button type="button" class="btn btn-sm btn-primary"
+    <button type="button" class="btn btn-sm btn-outline-primary"
           hx-get="/products/{{ID}}/edit" hx-target="closest tr" hx-swap="outerHTML" title="Edit {{material}}" aria-label="Edit the product {{material}}">
       <i aria-hidden="true" class="bi bi-pencil"></i>
     </button>
