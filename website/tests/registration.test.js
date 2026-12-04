@@ -174,7 +174,7 @@ test('the company account approves the person, who can then sign in as a supplie
     assert.equal((await users.newCompany.put('/company/users/' + newUserId + '/approval', { decision: 'APPROVED' })).status, 200);
     assert.equal((await users.newCompany.put('/company/users/' + newUserId + '/approval', { decision: 'APPROVED' })).status, 409, 'twice');
     users.newSupplier = new Browser(baseUrl);
-    assert.equal(await users.newSupplier.login(USER_EMAIL, NEW_PASSWORD), '/assigned');
+    assert.equal(await users.newSupplier.login(USER_EMAIL, NEW_PASSWORD), '/seller');   // 供應商首頁是賣家中心 / The home page of a supplier is the seller center
 });
 
 // ---------- 4. the new supplier lists a product ----------

@@ -18,7 +18,7 @@ const SECOND_SUPPLIER = '90000606', NOT_INVITED = '90000707', OTHER_CONTRACTOR =
 
 // A day or a time in the future, in the formats of <input type="date"> and <input type="datetime-local"> (Taiwan time).
 function day(daysFromNow) {
-    return new Date(Date.now() + 8 * 3600000 + daysFromNow * 86400000).toISOString().slice(0, 10);
+    return new Date(Date.now() + 8 * 3600000 + daysFromNow * 86400000).toISOString().slice(0, 10);   // tz-ok：已加 8 小時 / tz-ok: shifted by 8 hours
 }
 const slot = (daysFromNow, hour) => day(daysFromNow) + 'T' + String(hour).padStart(2, '0') + ':00';
 

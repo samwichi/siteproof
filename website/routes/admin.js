@@ -75,12 +75,13 @@ app.get('/', async (req, res) => {
 const USERS_SHOWN = 200;
 const PRODUCTS_SHOWN = 10;
 async function showCompany(req, res, message, kind, seconds) {
-    const [orgs] = await db().execute('SELECT * FROM organization WHERE org_id = ?', [req.params.id]);
+    // 註冊日期由 MySQL 以台灣時間（連線時區 +08:00）格式化，與公司列表一致 / The date of registration is formatted by MySQL in Taiwan time (connection time zone +08:00), as in the list of companies
+    const [orgs] = await db().execute("SELECT *, DATE_FORMAT(created_at, '%Y-%m-%d') AS registered FROM organization WHERE org_id = ?", [req.params.id]);
     if (orgs.length === 0) return fail(res, 'Company not found.', 404);
     const org = prepare({ ID: orgs[0].org_id, name: orgs[0].org_name, type: orgs[0].org_type, status: orgs[0].status });
     Object.assign(org, {
         address: orgs[0].address, phone: orgs[0].phone, email: orgs[0].email, note: orgs[0].review_note,
-        registered: orgs[0].created_at.toISOString().slice(0, 10),
+        registered: orgs[0].registered,
         isPending: orgs[0].status === 'PENDING', isApproved: orgs[0].status === 'APPROVED', isRejected: orgs[0].status === 'REJECTED'
     });
 

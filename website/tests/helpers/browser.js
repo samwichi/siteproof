@@ -42,6 +42,7 @@ class Browser {
     get(url) { return this.request('GET', url); }
     post(url, form) { return this.request('POST', url, form); }
     put(url, form) { return this.request('PUT', url, form); }
+    delete(url) { return this.request('DELETE', url); }    // 刪除請求 / DELETE request
 
     async login(email, password) {
         const res = await this.post('/login', { email: email, password: password });
