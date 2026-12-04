@@ -81,6 +81,23 @@ function checkType(docType) {
     return DOC_TYPES.includes(docType) ? null : 'Please choose a document type.';
 }
 
+// 通知承包商（貨物在等檢驗時也通知檢驗員）文件有變動 / Tell the contractor (and the inspectors, when the delivery waits for the inspection) that a document changed.
+// `words(about)` 用 lib/notify.js 的 aboutDelivery 組出通知文字 / `words(about)` makes the text from aboutDelivery of lib/notify.js.
+// 通知只是輔助：這裡出錯只記 log，不能讓已存好的變更被當成失敗（呼叫端的 catch 會刪掉剛存的檔案）
+// A notification is only a help: an error here is only logged, so that a saved change is not treated as failed (the catch of the caller would remove the new file)
+async function tellAbout(deliveryId, words, userId) {
+    try {
+        const about = await notify.aboutDelivery(db(), deliveryId);
+        const text = words(about);
+        await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', text, notify.pages.contractor(about.ID), userId);
+        const [[st]] = await db().execute('SELECT status FROM delivery WHERE delivery_id = ?', [about.ID]);
+        if (st.status === 'DELIVERED') await notify.toInspectors(db(), about.contractorId, text, notify.pages.inspector(about.ID), userId);
+    }
+    catch (err) {
+        console.log('Notification not saved: ', err.message);
+    }
+}
+
 // ---------- R: list ----------
 app.get('/', async (req, res) => {
     await showList(req, res);
@@ -127,11 +144,8 @@ app.post('/', async (req, res) => {
             return fail(res, 'Please choose one of your deliveries.', 409);
         }
         // The contractor (and the inspectors, when the delivery waits for the inspection) learn that a document is there.
-        const about = await notify.aboutDelivery(db(), b.delivery_id);
-        const text = about.supplier + ' added a ' + b.doc_type + ' to delivery #' + about.ID + ' (' + about.material + ').';
-        await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', text, notify.pages.contractor(about.ID), req.user.id);
-        const [[st]] = await db().execute('SELECT status FROM delivery WHERE delivery_id = ?', [about.ID]);
-        if (st.status === 'DELIVERED') await notify.toInspectors(db(), about.contractorId, text, notify.pages.inspector(about.ID), req.user.id);
+        await tellAbout(b.delivery_id, about =>
+            about.supplier + ' added a ' + b.doc_type + ' to delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
         await showList(req, res, 'Document "' + f.name + '" added.');
     }
     catch (err) {
@@ -183,6 +197,17 @@ app.put('/:id', async (req, res) => {
         }
         if (f && row.storedName) await removeFiles([row.storedName]);      // the old file is not needed any more
 
+        // 有換檔案或改類型才通知，什麼都沒改就不打擾 / Tell only when the file or the type changed: a save without changes tells nobody
+        const newType = req.body.doc_type;
+        if (f) {
+            await tellAbout(row.deliveryId, about =>
+                about.supplier + ' replaced the file of the ' + newType + ' of delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
+        }
+        else if (newType !== row.docType) {
+            await tellAbout(row.deliveryId, about =>
+                about.supplier + ' changed a document of delivery #' + about.ID + ' (' + about.material + ') from ' + row.docType + ' to ' + newType + '.', req.user.id);
+        }
+
         const fresh = await findDocument(id, orgId);
         res.render('documents/rowToast', Object.assign(fresh, { message: 'Document #' + id + ' updated' + (f ? ' with the new file.' : '.'), kind: 'success' }));
     }
@@ -204,6 +229,9 @@ app.delete('/:id', async (req, res) => {
             return fail(res, 'Only documents of your deliveries that are not inspected yet can be deleted.', 409);
         }
         if (row && row.storedName) await removeFiles([row.storedName]);
+        // 告訴承包商（與檢驗員）文件被刪了 / Tell the contractor (and the inspectors) that the document is gone
+        if (row) await tellAbout(row.deliveryId, about =>
+            about.supplier + ' deleted the ' + row.docType + ' (' + row.fileName + ') of delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
         // Nothing except the message: hx-swap="delete" of the button removes the row (HTMX 4 does not swap an empty response next to a partial) and the message goes to #toast.
         res.render('toast', { message: 'Document #' + req.params.id + ' deleted.', kind: 'success' });
     }
