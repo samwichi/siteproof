@@ -51,7 +51,7 @@ const guard = t => { if (skip) { t.skip(skip); return true; } return false; };
 test('each role starts on its own page after the login', t => {
     if (guard(t)) return;
     assert.equal(users.pm.home, '/shop');
-    assert.equal(users.supplier.home, '/assigned');
+    assert.equal(users.supplier.home, '/seller');
     assert.equal(users.inspector.home, '/inspections');
 });
 
@@ -233,4 +233,54 @@ test('the supplier was told about the result (notifications)', async t => {
     assert.match(texts, /New delivery/);
     assert.match(texts, /Partially accepted/);
     assert.match(texts, /rated it 4\/5/);
+});
+
+// ---------- 6. corrections are told too: change and delete the rating, then the inspection ----------
+// 更正與撤銷也要通知對方 / Corrections and undos must notify the other side too
+
+// The newest notification texts of one user (by e-mail), newest first.
+const lastTexts = async (email, n) => (await db.execute(
+    `SELECT n.text FROM notification n JOIN user_account u ON u.user_id = n.user_id
+     WHERE u.email = ? ORDER BY n.notification_id DESC LIMIT ${Number(n)}`, [email]))[0].map(r => r.text);
+
+test('the supplier is told when the rating is changed', async t => {
+    if (guard(t)) return;
+    assert.equal((await users.pm.put('/ratings/' + deliveryId, { action: 'save', score: '2' })).status, 200);
+    assert.match((await lastTexts('supplier@test.example.com', 1))[0], /changed the rating of delivery #\d+ .* to 2\/5/);
+});
+
+test('the supplier is told when the rating is deleted', async t => {
+    if (guard(t)) return;
+    assert.equal((await users.pm.delete('/ratings/' + deliveryId)).status, 200);
+    assert.equal(await status(), 'INSPECTED');
+    assert.match((await lastTexts('supplier@test.example.com', 1))[0], /deleted the rating of delivery #\d+ .*not completed any more/);
+});
+
+test('the contractor and the supplier are told when the inspection is changed', async t => {
+    if (guard(t)) return;
+    const res = await users.inspector.put('/inspections/' + deliveryId, { action: 'save', received_quantity: '12', accepted_quantity: '12' });
+    assert.equal(res.status, 200);
+    for (const email of ['pm@test.example.com', 'supplier@test.example.com']) {
+        assert.match((await lastTexts(email, 1))[0], /Inspection of delivery #\d+ .* changed: .*12 of 12/, email);
+    }
+});
+
+test('the contractor, the supplier and the other inspectors are told when the inspection is deleted', async t => {
+    if (guard(t)) return;
+    // A second inspector of the same company: only the inspector who deleted is not told.
+    const [[u]] = await db.execute("SELECT org_id, password FROM user_account WHERE email = 'inspector@test.example.com'");
+    await db.execute("INSERT INTO user_account (org_id, full_name, email, password, role) VALUES (?, 'Inspector Two', 'inspector2@test.example.com', ?, 'INSPECTOR')",
+        [u.org_id, u.password]);
+    assert.equal((await users.inspector.delete('/inspections/' + deliveryId)).status, 200);
+    assert.equal(await status(), 'DELIVERED');
+    for (const email of ['pm@test.example.com', 'supplier@test.example.com', 'inspector2@test.example.com']) {
+        assert.match((await lastTexts(email, 1))[0] || '', /Inspection of delivery #\d+ .* was deleted/, email);
+    }
+    assert.doesNotMatch((await lastTexts('inspector@test.example.com', 1))[0] || '', /was deleted/, 'not the inspector who deleted it');
+});
+
+test('the history also has the corrections, in order', async t => {
+    if (guard(t)) return;
+    const [rows] = await db.execute('SELECT event FROM delivery_event WHERE delivery_id = ? ORDER BY created_at, event_id', [deliveryId]);
+    assert.deepEqual(rows.map(r => r.event).slice(-4), ['RATING_CHANGED', 'RATING_DELETED', 'INSPECTION_CHANGED', 'INSPECTION_DELETED']);
 });
