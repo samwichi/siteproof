@@ -19,7 +19,7 @@ const users = {};
 // A time slot in the future, in the format of <input type="datetime-local"> (Taiwan time).
 function slot(daysFromNow, hour) {
     const d = new Date(Date.now() + 8 * 3600000 + daysFromNow * 86400000);
-    return d.toISOString().slice(0, 10) + 'T' + String(hour).padStart(2, '0') + ':00';
+    return d.toISOString().slice(0, 10) + 'T' + String(hour).padStart(2, '0') + ':00';   // tz-ok：上一行已加 8 小時 / tz-ok: shifted by 8 hours above
 }
 const status = async () => (await db.execute('SELECT status FROM delivery WHERE delivery_id = ?', [deliveryId]))[0][0].status;
 
