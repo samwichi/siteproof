@@ -1,0 +1,82 @@
+# 自動測試：每次 push 到 main 與每個 PR 都在 GitHub 上跑全部測試（含 MySQL）
+# Automated tests: run all the tests (with MySQL) on GitHub for every push to main and every pull request
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 同一分支有新 push 時取消舊的執行 / Cancel the older run when the same branch is pushed again
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # 與本機相同版本的 MySQL；只在這次執行中存在，密碼只用於 CI，不是正式資料庫
+    # The same MySQL version as on the local computer; it exists only during this run, the password is for CI only, not a real database
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: siteproof_test          # 建立時就把此資料庫的全部權限給 MYSQL_USER / MYSQL_USER gets all rights on this database
+          MYSQL_USER: siteproof
+          MYSQL_PASSWORD: ci-test-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    defaults:
+      run:
+        working-directory: website
+
+    env:
+      TZ: Asia/Taipei                              # 與台灣時間一致 / Same as Taiwan time
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22                         # 與 Docker 容器相同 / Same as the Docker container
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install packages / 安裝套件
+        run: npm ci
+
+      # config.js 不在 Git 裡，CI 用服務容器的連線資料產生一份；cookieSecret 留空，網站會自己產生
+      # config.js is not in Git: CI writes one with the data of the service container; cookieSecret stays empty, the website makes one itself
+      - name: Write config.js / 產生 config.js
+        run: |
+          cat > config.js <<'EOF'
+          module.exports = {
+              db: { host: '127.0.0.1', port: 3306, user: 'siteproof', password: 'ci-test-password', database: 'siteproof_test', connectTimeout: 60000 },
+              cookieSecret: ''
+          };
+          EOF
+
+      # 有任何測試被跳過（例如連不到 MySQL）就算失敗，避免「全部跳過卻顯示通過」
+      # Fail when any test is skipped (for example MySQL cannot be reached), so that a run that skipped everything is not shown as passed
+      - name: Run tests / 執行測試
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-output.txt
+          if ! grep -q '^# skipped 0$' test-output.txt; then
+            echo '::error::Some tests were skipped (is MySQL reachable?) / 有測試被跳過（MySQL 連得到嗎？）'
+            grep -E '# SKIP' test-output.txt | head -20
+            exit 1
+          fi
