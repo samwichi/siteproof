@@ -23,6 +23,11 @@ function slot(daysFromNow, hour) {
 }
 const status = async () => (await db.execute('SELECT status FROM delivery WHERE delivery_id = ?', [deliveryId]))[0][0].status;
 
+// The newest notification texts of one user (by e-mail), newest first.
+const lastTexts = async (email, n) => (await db.execute(
+    `SELECT n.text FROM notification n JOIN user_account u ON u.user_id = n.user_id
+     WHERE u.email = ? ORDER BY n.notification_id DESC LIMIT ${Number(n)}`, [email]))[0].map(r => r.text);
+
 before(async () => {
     skip = await testDatabase.available();
     if (skip) return;
@@ -136,10 +141,10 @@ test('another supplier company cannot change the delivery', async t => {
 
 // ---------- 3. the supplier uploads a quality document ----------
 
-function upload(name, content) {
+function upload(name, content, docType = 'Mill Certificate') {
     const form = new FormData();
     form.append('delivery_id', String(deliveryId));
-    form.append('doc_type', 'Mill Certificate');
+    form.append('doc_type', docType);
     form.append('file', new Blob([content]), name);
     return users.supplier.post('/documents', form);
 }
@@ -157,6 +162,50 @@ test('the supplier uploads the mill certificate', async t => {
     assert.equal(res.status, 200);
     const [[doc]] = await db.execute('SELECT file_name, file_type FROM delivery_document WHERE delivery_id = ?', [deliveryId]);
     assert.deepEqual({ ...doc }, { file_name: 'mill-cert.pdf', file_type: 'PDF' });
+});
+
+// 替換與刪除文件也要通知承包商與檢驗員（貨物在等檢驗）/ Replacing and deleting a document tells the contractor and the inspectors too (the delivery waits for the inspection)
+
+// The edit form of a document: a multipart form, with or without a new file.
+function edit(documentId, docType, file) {
+    const form = new FormData();
+    form.append('action', 'update');
+    form.append('doc_type', docType);
+    if (file) form.append('file', new Blob([file.content]), file.name);
+    return users.supplier.put('/documents/' + documentId, form);
+}
+const millCertId = async () => (await db.execute(
+    "SELECT document_id FROM delivery_document WHERE delivery_id = ? AND doc_type = 'Mill Certificate'", [deliveryId]))[0][0].document_id;
+const countFor = async email => (await db.execute(
+    'SELECT COUNT(*) AS n FROM notification n JOIN user_account u ON u.user_id = n.user_id WHERE u.email = ?', [email]))[0][0].n;
+
+test('the contractor and the inspectors are told when the file of a document is replaced', async t => {
+    if (guard(t)) return;
+    const res = await edit(await millCertId(), 'Mill Certificate', { name: 'mill-cert-v2.pdf', content: '%PDF-1.4\n% second version\n' });
+    assert.equal(res.status, 200);
+    for (const email of ['pm@test.example.com', 'inspector@test.example.com']) {
+        assert.match((await lastTexts(email, 1))[0] || '', /replaced the file of the Mill Certificate of delivery #\d+/, email);
+    }
+});
+
+test('a save without any change tells nobody', async t => {
+    if (guard(t)) return;
+    const before = await countFor('pm@test.example.com');
+    assert.equal((await edit(await millCertId(), 'Mill Certificate')).status, 200);
+    assert.equal(await countFor('pm@test.example.com'), before);
+});
+
+test('the contractor and the inspectors are told when a document is deleted', async t => {
+    if (guard(t)) return;
+    assert.equal((await upload('extra.pdf', '%PDF-1.4\n% extra\n', 'Other')).status, 200);
+    const [[extra]] = await db.execute("SELECT document_id FROM delivery_document WHERE delivery_id = ? AND doc_type = 'Other'", [deliveryId]);
+    assert.equal((await users.supplier.delete('/documents/' + extra.document_id)).status, 200);
+    for (const email of ['pm@test.example.com', 'inspector@test.example.com']) {
+        assert.match((await lastTexts(email, 1))[0] || '', /deleted the Other \(extra\.pdf\) of delivery #\d+/, email);
+    }
+    // 出廠證明還在（用的是新檔案），後面的檢驗照常 / The mill certificate is still there (with the new file), the inspection goes on
+    const [docs] = await db.execute('SELECT file_name FROM delivery_document WHERE delivery_id = ?', [deliveryId]);
+    assert.deepEqual(docs.map(d => d.file_name), ['mill-cert-v2.pdf']);
 });
 
 // ---------- 4. the inspector inspects, the system calculates the retention ----------
@@ -237,11 +286,6 @@ test('the supplier was told about the result (notifications)', async t => {
 
 // ---------- 6. corrections are told too: change and delete the rating, then the inspection ----------
 // 更正與撤銷也要通知對方 / Corrections and undos must notify the other side too
-
-// The newest notification texts of one user (by e-mail), newest first.
-const lastTexts = async (email, n) => (await db.execute(
-    `SELECT n.text FROM notification n JOIN user_account u ON u.user_id = n.user_id
-     WHERE u.email = ? ORDER BY n.notification_id DESC LIMIT ${Number(n)}`, [email]))[0].map(r => r.text);
 
 test('the supplier is told when the rating is changed', async t => {
     if (guard(t)) return;
