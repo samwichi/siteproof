@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00+08:00",
+  "title": "Design System: SiteProof",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Site Orange (AA)",
+        "tonalRamp": [
+          "#2e1206",
+          "#5c240b",
+          "#8a3711",
+          "#b84a17",
+          "#d4693a",
+          "#e69a76",
+          "#f3c9b4",
+          "#fdf0ea"
+        ]
+      },
+      "primary-tint": {
+        "role": "primary",
+        "displayName": "Site Tint"
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "Accepted Green",
+        "tonalRamp": [
+          "#051b11",
+          "#0a3622",
+          "#0f5132",
+          "#146c43",
+          "#198754",
+          "#75b798",
+          "#a3cfbb",
+          "#d1e7dd"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Reject Red",
+        "tonalRamp": [
+          "#2c0b0e",
+          "#58151c",
+          "#842029",
+          "#b02a37",
+          "#dc3545",
+          "#ea868f",
+          "#f1aeb5",
+          "#f8d7da"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Awaiting Yellow",
+        "tonalRamp": [
+          "#332701",
+          "#664d03",
+          "#997404",
+          "#cc9a06",
+          "#ffc107",
+          "#ffda6a",
+          "#ffe69c",
+          "#fff3cd"
+        ]
+      },
+      "info": {
+        "role": "tertiary",
+        "displayName": "Preparing Cyan",
+        "tonalRamp": [
+          "#032830",
+          "#055160",
+          "#087990",
+          "#0aa2c0",
+          "#0dcaf0",
+          "#6edff6",
+          "#9eeaf9",
+          "#cff4fc"
+        ]
+      },
+      "stars-amber": {
+        "role": "tertiary",
+        "displayName": "Stars Amber"
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Gray",
+        "tonalRamp": [
+          "#212529",
+          "#343a40",
+          "#495057",
+          "#6c757d",
+          "#adb5bd",
+          "#ced4da",
+          "#dee2e6",
+          "#f8f9fa"
+        ]
+      },
+      "dark": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "body-text": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "muted-text": {
+        "role": "neutral",
+        "displayName": "Muted Gray"
+      },
+      "body-bg": {
+        "role": "neutral",
+        "displayName": "Paper"
+      },
+      "surface-tertiary": {
+        "role": "neutral",
+        "displayName": "Tertiary Surface"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Rule"
+      },
+      "logo-orange": {
+        "role": "brand-asset",
+        "displayName": "Logo Orange (large non-text only)",
+        "tonalRamp": [
+          "#3a1a0b",
+          "#6b2f13",
+          "#9c441c",
+          "#c75626",
+          "#e3672e",
+          "#ec9166",
+          "#f3b799",
+          "#f9dccd"
+        ]
+      },
+      "logo-navy": {
+        "role": "brand",
+        "displayName": "Night Navy (navbar)",
+        "tonalRamp": [
+          "#05080f",
+          "#0b1120",
+          "#121a2e",
+          "#232f4d",
+          "#36446b",
+          "#5a6888",
+          "#98a2b8",
+          "#d5dae4"
+        ]
+      },
+      "logo-slate": {
+        "role": "brand-asset",
+        "displayName": "Slate (logo only)"
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Site Orange pressed"
+      },
+      "status-blue": {
+        "role": "tertiary",
+        "displayName": "Status Blue",
+        "tonalRamp": [
+          "#031633",
+          "#052c65",
+          "#084298",
+          "#0a58ca",
+          "#0d6efd",
+          "#6ea8fe",
+          "#9ec5fe",
+          "#cfe2ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Statistic numbers only (average rating, delivery counts)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1; receives focus after an HTMX page swap."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section h2."
+      },
+      "title-sm": {
+        "displayName": "Title small",
+        "purpose": "Card and sidebar headings (h5)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Body copy and table cells."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Secondary info line, muted; btn-sm and table-sm."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status badge text, uppercase status codes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hover-lift",
+        "value": "0 .5rem 1rem rgba(0, 0, 0, .12)",
+        "purpose": "Shop cards and category tiles on hover or keyboard focus, with translateY(-2px)."
+      },
+      {
+        "name": "overlay",
+        "value": "0 .5rem 1rem rgba(0, 0, 0, .15)",
+        "purpose": "Toast messages floating above content."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover-lift",
+        "value": "box-shadow .15s ease, transform .15s ease",
+        "purpose": "Shop card lift; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "loading-bar",
+        "value": "Bootstrap progress-bar-striped progress-bar-animated in logo orange, 4px, top of viewport",
+        "purpose": "Visible while HTMX waits for the server."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "576px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "992px"
+      },
+      {
+        "name": "xl",
+        "value": "1200px"
+      },
+      {
+        "name": "xxl",
+        "value": "1400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Success Button",
+      "kind": "button",
+      "refersTo": "button-success",
+      "description": "Moves the workflow forward: advance a delivery status, submit an inspection, complete and rate, approve.",
+      "html": "<button class=\"ds-btn ds-btn-success\">Mark in transit</button>",
+      "css": ".ds-btn { font: 400 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: .375rem .75rem; border: 1px solid transparent; border-radius: .375rem; cursor: pointer; transition: background-color .15s ease-in-out, border-color .15s ease-in-out; } .ds-btn-success { background: #198754; border-color: #198754; color: #fff; } .ds-btn-success:hover { background: #157347; border-color: #146c43; } .ds-btn:focus-visible { outline: 3px solid #b84a17; outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Search, save, general submit.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Search</button>",
+      "css": ".ds-btn { font: 400 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: .375rem .75rem; border: 1px solid transparent; border-radius: .375rem; cursor: pointer; transition: background-color .15s ease-in-out; } .ds-btn-primary { background: #b84a17; border-color: #b84a17; color: #fff; } .ds-btn-primary:hover { background: #9c3e13; border-color: #b84a17; } .ds-btn:focus-visible { outline: 3px solid #b84a17; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button (small)",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Delete, reject, decline; table rows use the small size.",
+      "html": "<button class=\"ds-btn-sm ds-btn-danger\">Delete</button>",
+      "css": ".ds-btn-sm { font: 400 .875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: .25rem .5rem; border: 1px solid transparent; border-radius: .25rem; cursor: pointer; } .ds-btn-danger { background: #dc3545; border-color: #dc3545; color: #fff; } .ds-btn-danger:hover { background: #bb2d3b; border-color: #b02a37; } .ds-btn-sm:focus-visible { outline: 3px solid #b84a17; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline-primary",
+      "description": "Secondary actions such as New request for quotation.",
+      "html": "<button class=\"ds-btn-outline\">New request for quotation</button>",
+      "css": ".ds-btn-outline { font: 400 .875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: .25rem .5rem; background: transparent; color: #b84a17; border: 1px solid #b84a17; border-radius: .25rem; cursor: pointer; } .ds-btn-outline:hover { background: #b84a17; color: #fff; } .ds-btn-outline:focus-visible { outline: 3px solid #b84a17; outline-offset: 2px; }"
+    },
+    {
+      "name": "Delivery Status Badges",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "The signature component: one fixed color per workflow step.",
+      "html": "<span class=\"ds-badge\" style=\"background:#6c757d;color:#fff\">SCHEDULED</span> <span class=\"ds-badge\" style=\"background:#0dcaf0;color:#000\">PREPARING</span> <span class=\"ds-badge\" style=\"background:#0d6efd;color:#fff\">IN_TRANSIT</span> <span class=\"ds-badge\" style=\"background:#ffc107;color:#000\">DELIVERED</span> <span class=\"ds-badge\" style=\"background:#212529;color:#fff\">INSPECTED</span> <span class=\"ds-badge\" style=\"background:#198754;color:#fff\">COMPLETED</span>",
+      "css": ".ds-badge { display: inline-block; font: 700 .75rem/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: .35em .65em; border-radius: .375rem; white-space: nowrap; }"
+    },
+    {
+      "name": "Search Input Group",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Large search on the contractor shop: icon, field, attached primary button.",
+      "html": "<div class=\"ds-search\"><span class=\"ds-search-icon\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242 1.156a5 5 0 1 1 0-10 5 5 0 0 1 0 10\"/></svg></span><input class=\"ds-search-field\" type=\"search\" placeholder=\"Search a material or a supplier\" aria-label=\"Search a material or a supplier\"><button class=\"ds-search-btn\">Search</button></div>",
+      "css": ".ds-search { display: flex; font: 400 1.25rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-search-icon { display: flex; align-items: center; padding: .5rem 1rem; background: #fff; border: 1px solid #dee2e6; border-right: 0; border-radius: .5rem 0 0 .5rem; color: #212529; } .ds-search-field { flex: 1; min-width: 0; font: inherit; padding: .5rem 1rem; border: 1px solid #dee2e6; color: #212529; } .ds-search-field:focus { outline: 0; border-color: #e9a383; box-shadow: 0 0 0 .25rem rgba(184, 74, 23, .25); } .ds-search-btn { font: inherit; padding: .5rem 1rem; background: #b84a17; color: #fff; border: 1px solid #b84a17; border-radius: 0 .5rem .5rem 0; cursor: pointer; } .ds-search-btn:hover { background: #9c3e13; } .ds-search-btn:focus-visible { outline: 3px solid #b84a17; outline-offset: 2px; }"
+    },
+    {
+      "name": "Shop Material Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Clickable material card; flat at rest, lifts 2px on hover or focus.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-head\"><span class=\"ds-card-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z\"/></svg></span><h3 class=\"ds-card-name\">Ready-mixed concrete 280 kgf/cm²</h3></div><div class=\"ds-card-meta\">Concrete · per m³</div><div class=\"ds-card-price\">from NT$ 2,650 <span class=\"ds-card-meta\">/ m³</span></div><div class=\"ds-card-meta\">4 suppliers</div></a>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: .5rem; width: 18rem; padding: 1rem; background: #fff; border: 1px solid #dee2e6; border-radius: .375rem; color: #212529; text-decoration: none; font: 400 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; transition: box-shadow .15s ease, transform .15s ease; } .ds-card:hover, .ds-card:focus-visible { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12); transform: translateY(-2px); } .ds-card:focus-visible { outline: 3px solid #b84a17; outline-offset: 2px; } .ds-card-head { display: flex; align-items: flex-start; gap: .5rem; } .ds-card-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.5rem; height: 2.5rem; background: #fdf0ea; color: #b84a17; border-radius: .25rem; } .ds-card-name { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.2; } .ds-card-meta { font-size: .875rem; font-weight: 400; color: rgba(33, 37, 41, .75); } .ds-card-price { font-weight: 600; } @media (prefers-reduced-motion: reduce) { .ds-card { transition: none; } .ds-card:hover { transform: none; } }"
+    },
+    {
+      "name": "Main Navbar",
+      "kind": "nav",
+      "refersTo": "navbar",
+      "description": "Night navy bar with white text, an icon before each role-dependent item.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main menu\"><a class=\"ds-nav-brand\" href=\"#\">Home</a><a class=\"ds-nav-link\" href=\"#\">RFQs</a><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">My deliveries</a><a class=\"ds-nav-link\" href=\"#\">Complete and rate</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; padding: .5rem 1rem; background: #121a2e; border-radius: .375rem; font: 400 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-nav-brand { margin-right: 1rem; font-size: 1.25rem; color: #fff; text-decoration: none; } .ds-nav-link { padding: .5rem; color: rgba(255, 255, 255, .85); text-decoration: none; } .ds-nav-link:hover, .ds-nav-link[aria-current] { color: #fff; } .ds-nav a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Clear Dispatch",
+    "overview": "SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都掛著一個狀態徽章，顏色固定代表流程的某一步。使用者掃過列表就知道每一筆卡在哪裡、輪到誰動作。整套系統刻意建立在 Bootstrap 5.3 的預設元件上，三種角色（承包商、供應商、檢驗員）不需要學新的介面語言。品牌感來自兩件事：logo 的工地橘與夜藍（橘色是按鈕與連結，夜藍是導覽列），以及狀態色的一致性。品牌色和狀態色分開，不互相借用。\n\n元件的手感是實在、穩重：主要動作用實心按鈕，狀態用實心徽章，表格與清單是主體，資訊密度偏高。頁面以 HTMX 局部替換，所以版面骨架（logo、導覽列、主內容、頁尾）固定不動，只有 main 裡的內容會換。唯一偏向「行銷感」的地方是承包商商店首頁的淡橘色主視覺區塊與會微微浮起的卡片。\n\n目前沒有深色模式，也沒有自訂字體；介面語言是英文（之後會改成中英雙語，預設仍為英文）。",
+    "keyCharacteristics": [
+      "狀態色是整個系統的骨幹，同一個狀態在每一頁都用同一個顏色。",
+      "品牌色取自 logo：加深的工地橘用在動作與連結，夜藍用在導覽列。",
+      "以 Bootstrap 預設元件為主，自訂樣式極少（website/public/site.css 只有 24 行）。",
+      "表格與清單為主、資訊密度高，btn-sm 是最常見的按鈕尺寸。",
+      "平面為主，只有懸浮與 toast 才有陰影。",
+      "無障礙是硬性要求：清楚的焦點外框、足夠的觸控目標、尊重減少動態設定。"
+    ],
+    "rules": [
+      {
+        "name": "The Status Owns the Color Rule",
+        "body": "出貨流程的顏色固定：SCHEDULED 灰 → PREPARING 青 → IN_TRANSIT 藍 → DELIVERED 黃 → INSPECTED 墨 → COMPLETED 綠。新頁面要顯示同一個狀態，就用同一個顏色，不要另外挑。新的狀態要先找出它在流程裡的意義（等待、進行中、需要處理、完成、失敗），再對應到現有的顏色。",
+        "section": "colors"
+      },
+      {
+        "name": "The Yellow Means Someone Must Act Rule",
+        "body": "黃色只給「卡在某個人手上、需要處理」的狀態，不拿來裝飾或強調。",
+        "section": "colors"
+      },
+      {
+        "name": "The Brand Is Not a Status Rule",
+        "body": "橘色代表「可以按的東西」，從不代表流程狀態；狀態徽章不用橘色，按鈕與連結也不借用狀態色以外的意義。要做新元件時，先問它是「動作」（橘）還是「狀態」（對應表）。",
+        "section": "colors"
+      },
+      {
+        "name": "The Darkened Orange Rule",
+        "body": "文字、白字按鈕、焦點外框一律用 `primary`（#b84a17），不用 logo 原色；logo 原色只給載入條這類大面積、非文字的元素。夜藍底上的焦點外框改成白色（橘在夜藍上只有 3.3:1）。",
+        "section": "colors"
+      },
+      {
+        "name": "The Small Muted Line Rule",
+        "body": "次要資訊一律是「小字＋次要灰」放在主要資訊下一行（例如材料名稱下面一行寫「供應商 · 日期」），不要另外發明第三種灰或字級。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "靜止的表面不加陰影。陰影只回應狀態（懸浮、聚焦）或表示浮在內容之上（toast）。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 用現有的 Bootstrap 元件與 utility class 組新頁面；需要自訂時才加進 website/public/site.css，並在註解寫明原因（目前每條自訂樣式都有註解）。",
+      "Do 狀態一律用對應表裡的徽章顏色；新狀態先對應到流程意義，再沿用現有顏色。",
+      "Do 表格列裡的動作用 btn-sm，往前推進流程的動作用綠色（success），破壞性動作用紅色（danger）。",
+      "Do 次要資訊用「小字＋次要灰」放在下一行。",
+      "Do 品牌色用 website/public/site.css 裡的 --sp-* 變數，不要在頁面裡寫死色碼。",
+      "Do 保留 3px 橘色焦點外框（夜藍底上為白色）、至少 24px 的觸控目標（分頁按鈕最小寬 2rem），以及動態效果的 prefers-reduced-motion 關閉規則。",
+      "Do 寬表格用 table-responsive 包住，讓表格自己捲動，不要讓整頁橫向捲動。"
+    ],
+    "donts": [
+      "Don't 把同一個狀態在不同頁面用不同顏色顯示。",
+      "Don't 把黃色（warning）拿來裝飾或強調；它只代表「有人要處理」。",
+      "Don't 把橘色用在狀態徽章，或把整個 Bootstrap --bs-primary 改成橘色（會連帶把 IN_TRANSIT 等藍色徽章改掉）。",
+      "Don't 用 logo 原色 #e3672e 當文字色或白字按鈕底色；它在白底只有 3.36:1。",
+      "Don't 替靜止的卡片、表格或區塊加陰影。",
+      "Don't 用 Bootstrap 原本的亮黃色顯示評分星星；星星用琥珀色（stars-amber），才有足夠對比。",
+      "Don't 載入網路字體或另外引入一套 UI 框架；這個專案沿用課程實驗室的 Bootstrap 5 技術。"
+    ]
+  }
+}

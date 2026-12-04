@@ -1,5 +1,78 @@
 /* Our own styles (Bootstrap does the rest). */
 
+/* Brand colors of the logo / logo 的品牌色.
+   The orange of the logo (#e3672e) has only 3.4 : 1 on white, so buttons, links and the focus frame use a darker orange (5.2 : 1, WCAG AA).
+   logo 原色在白底只有 3.4:1，按鈕、連結與焦點外框改用加深的橘（5.2:1，符合 WCAG AA）。
+   The status badges keep the Bootstrap colors (IN_TRANSIT stays blue), so the orange is not mixed up with the yellow and the red of a status.
+   狀態徽章維持 Bootstrap 原色（IN_TRANSIT 仍是藍），避免橘色和狀態的黃、紅混淆。 */
+:root {
+  --sp-orange: #b84a17;        /* buttons, links, focus / 按鈕、連結、焦點 */
+  --sp-orange-rgb: 184, 74, 23;
+  --sp-orange-hover: #9c3e13;  /* hover and pressed / 滑鼠移上與按下 */
+  --sp-orange-logo: #e3672e;   /* the logo itself, large surfaces only / logo 原色，只用在大面積 */
+  --sp-orange-tint: #fdf0ea;   /* light backgrounds / 淺色底 */
+  --sp-orange-tint-border: #f3d3c3;
+  --sp-navy: #121a2e;          /* navigation bar / 導覽列 */
+
+  /* Links (also breadcrumbs and btn-link) / 連結 */
+  --bs-link-color: var(--sp-orange);
+  --bs-link-color-rgb: var(--sp-orange-rgb);
+  --bs-link-hover-color: var(--sp-orange-hover);
+  --bs-link-hover-color-rgb: 156, 62, 19;
+}
+
+/* Buttons in the brand color / 品牌色按鈕 */
+.btn-primary {
+  --bs-btn-bg: var(--sp-orange); --bs-btn-border-color: var(--sp-orange);
+  --bs-btn-hover-bg: var(--sp-orange-hover); --bs-btn-hover-border-color: var(--sp-orange-hover);
+  --bs-btn-active-bg: var(--sp-orange-hover); --bs-btn-active-border-color: var(--sp-orange-hover);
+  --bs-btn-disabled-bg: var(--sp-orange); --bs-btn-disabled-border-color: var(--sp-orange);
+  --bs-btn-focus-shadow-rgb: var(--sp-orange-rgb);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--sp-orange); --bs-btn-border-color: var(--sp-orange);
+  --bs-btn-hover-bg: var(--sp-orange); --bs-btn-hover-border-color: var(--sp-orange);
+  --bs-btn-active-bg: var(--sp-orange-hover); --bs-btn-active-border-color: var(--sp-orange-hover);
+  --bs-btn-disabled-color: var(--sp-orange); --bs-btn-disabled-border-color: var(--sp-orange);
+  --bs-btn-focus-shadow-rgb: var(--sp-orange-rgb);
+}
+
+/* Brand utilities (text-bg-primary of the status badges and alert-primary stay blue) / 品牌色工具類別（狀態徽章與 alert-primary 仍為藍） */
+.text-primary { color: var(--sp-orange) !important; }
+.border-primary { border-color: var(--sp-orange) !important; }
+.bg-primary-subtle { background-color: var(--sp-orange-tint) !important; }
+
+/* Page numbers / 分頁 */
+.pagination {
+  --bs-pagination-color: var(--sp-orange); --bs-pagination-hover-color: var(--sp-orange-hover);
+  --bs-pagination-focus-color: var(--sp-orange-hover); --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(var(--sp-orange-rgb), .25);
+  --bs-pagination-active-bg: var(--sp-orange); --bs-pagination-active-border-color: var(--sp-orange);
+}
+
+/* Form fields: orange glow and checked boxes / 表單欄位：橘色光暈與勾選 */
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: #e9a383; box-shadow: 0 0 0 .25rem rgba(var(--sp-orange-rgb), .25);
+}
+.form-check-input:checked { background-color: var(--sp-orange); border-color: var(--sp-orange); }
+
+/* The loading bar at the top of the window / 視窗頂端的載入條 */
+#loading .progress { --bs-progress-bar-bg: var(--sp-orange-logo); }
+
+/* Navigation bar: night navy of the logo, white text (data-bs-theme="dark" in views/navbar.hbs) / 導覽列：logo 的夜藍底、白字 */
+.navbar.site-navbar[data-bs-theme] { /* beats Bootstrap's .navbar[data-bs-theme=dark] / 優先於 Bootstrap 的深色導覽列設定 */
+  background-color: var(--sp-navy);
+  --bs-navbar-color: rgba(255, 255, 255, .85);
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+}
+/* Links of the bar outside the menu list (messages, bell, account) / 選單清單外的連結（訊息、鈴鐺、帳號） */
+.site-navbar .nav-link { color: var(--bs-navbar-color); }
+.site-navbar .nav-link:hover, .site-navbar .nav-link:focus-visible { color: var(--bs-navbar-hover-color); }
+/* On the navy bar the focus frame is white (orange has only 3.3 : 1 there) / 夜藍底上焦點外框改白色 */
+.site-navbar a:focus-visible, .site-navbar button:focus-visible { outline-color: #fff; }
+
 /* Star ratings: dark yellow instead of the Bootstrap yellow, so the stars can be read on a white background (contrast 4.8 : 1). */
 .stars { color: #a66100; }
 
@@ -7,18 +80,21 @@
 main:focus, h1:focus, #list:focus { outline: none; }
 
 /* Keyboard users: a clear frame on every control that has the focus (Bootstrap already does it for most; this also covers links in tables). */
-a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0d6efd; outline-offset: 2px; }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--sp-orange); outline-offset: 2px; }
 
 /* Page numbers: at least 32 px wide, also for a one-digit number (touch target of 24 px, WCAG 2.2). */
 .pagination .page-link { min-width: 2rem; text-align: center; }
 
-/* The shop of the contractor (views/shop): a light blue band with the search box, cards that rise a little under the mouse. */
-.shop-hero { background: linear-gradient(135deg, #e7f1ff 0%, #f8f9fa 100%); border: 1px solid #d6e4f5; }
+/* The shop of the contractor (views/shop): a light orange band with the search box, cards that rise a little under the mouse. */
+.shop-hero { background: linear-gradient(135deg, var(--sp-orange-tint) 0%, #f8f9fa 100%); border: 1px solid var(--sp-orange-tint-border); }
 .shop-card, .shop-tile { transition: box-shadow .15s ease, transform .15s ease; }
 .shop-card:hover, .shop-card:focus-visible, .shop-tile:hover, .shop-tile:focus-visible { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12); transform: translateY(-2px); }
 .shop-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.5rem; height: 2.5rem;
-             background: #e7f1ff; color: #0a58ca; font-size: 1.25rem; }
+             background: var(--sp-orange-tint); color: var(--sp-orange); font-size: 1.25rem; }
 .shop-icon-lg { width: 4rem; height: 4rem; font-size: 2rem; }
 /* Long material names of the given data: at most 2 lines on a card (the whole name is in the title and on the material page). */
 .shop-name { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .shop-card, .shop-tile { transition: none; } .shop-card:hover, .shop-tile:hover { transform: none; } }
+
+/* Text selection in the brand tint / 選取文字用品牌淺色 */
+::selection { background: #f6c9b3; color: #212529; }
