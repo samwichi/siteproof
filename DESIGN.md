@@ -6,6 +6,8 @@ colors:
   primary-hover: "#9c3e13"
   primary-tint: "#fdf0ea"
   primary-tint-border: "#f3d3c3"
+  focus-border: "#e9a383"
+  selection-bg: "#f6c9b3"
   status-blue: "#0d6efd"
   success: "#198754"
   danger: "#dc3545"
@@ -146,6 +148,8 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 ### Primary
 - **加深工地橘（Site Orange, AA）**（`primary`）：主要按鈕、外框按鈕、文字連結、分頁目前頁、勾選框、表單聚焦光暈、鍵盤焦點外框、品牌圖示（分類圖示、新通知鈴鐺）。比 logo 原色深，白底對比 5.21:1，符合 WCAG AA。滑鼠移上去或按下時換成 `primary-hover`。
 - **淡橘底（Site Tint）**（`primary-tint`，邊框 `primary-tint-border`）：承包商商店的主視覺區塊、材料卡片的圖示底、自己傳出的訊息卡片底色。
+- **聚焦淡橘框（Focus Border）**（`focus-border`）：輸入框、下拉選單、勾選框取得焦點時的邊框色，搭配 `primary` 25% 透明的光暈。只當邊框用，不用在文字。
+- **選取淡橘（Selection）**（`selection-bg`）：全站選取文字的底色，上面的字維持墨色（`body-text`）。
 - **logo 工地橘（Logo Orange）**（`logo-orange`）：logo 原色，白底只有 3.36:1，**不可用在文字或白字按鈕**；只用在大面積或非文字元素，目前是視窗頂端的載入條。
 - **夜藍（Night Navy）**（`logo-navy`）：導覽列底色，上面是白字（85% 不透明，滑鼠移上去變全白）。
 
