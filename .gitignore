@@ -1,2 +1,5 @@
 # graphify 產生的知識圖譜（本機用，不進 repo）/ Knowledge graph made by graphify (local only, not in the repo)
 graphify-out/
+
+# Claude Code 個人本機設定（含 impeccable hook），不進 repo / Personal local Claude Code settings (incl. impeccable hook), not in the repo
+.claude/settings.local.json
