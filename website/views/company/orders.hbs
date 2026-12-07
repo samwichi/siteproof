@@ -42,7 +42,7 @@
           <td class="text-end text-nowrap">{{quantity}} {{unit}}</td>
           <td class="text-end">{{value}}</td>
           <td class="text-nowrap">{{day}}</td>
-          <td><span class="badge text-bg-{{badge}}">{{status}}</span>{{#if declined}} <span class="badge text-bg-danger">DECLINED</span>{{/if}}</td>
+          <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if declined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span>{{/if}}</td>
           <td class="small">{{#if decision}}{{decision}}: {{accepted}} of {{received}} {{unit}}<div class="text-muted">NT$ {{acceptedValue}} accepted, NT$ {{retention}} kept</div>{{else}}<span class="text-muted">-</span>{{/if}}</td>
           <td class="text-nowrap">{{#if score}}<span class="stars">★</span> {{score}}/5{{else}}<span class="text-muted">-</span>{{/if}}</td>
           {{#if ../person}}<td>{{person}}</td>{{/if}}

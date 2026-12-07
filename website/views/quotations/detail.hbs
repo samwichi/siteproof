@@ -1,54 +1,54 @@
 {{!-- One request for quotation as the supplier sees it, with the form of the quotation of the company. --}}
 <p>
   <a class="btn btn-outline-secondary btn-sm" href="/quotations" hx-boost="true" hx-target="#main">
-    <i aria-hidden="true" class="bi bi-arrow-left"></i> Back to the requests for quotation
+    <i aria-hidden="true" class="bi bi-arrow-left"></i> {{t "quotations.back"}}
   </a>
 </p>
-<h1 class="h2">RFQ #{{ID}}: {{title}} <span class="badge text-bg-{{badge}} fs-6 align-middle">{{state}}</span>
+<h1 class="h2">{{t "quotations.heading" id=ID title=title}} <span class="badge text-bg-{{badge}} fs-6 align-middle">{{statusLabel state}}</span>
   <a class="btn btn-outline-primary btn-sm align-middle ms-2" href="/messages/rfq/{{ID}}/{{user.orgId}}" hx-boost="true" hx-target="#main">
-    <i aria-hidden="true" class="bi bi-chat-dots"></i> Ask {{contractor}}
+    <i aria-hidden="true" class="bi bi-chat-dots"></i> {{t "quotations.ask" name=contractor}}
   </a>
 </h1>
 
-{{#if canSubmit}}<div class="alert alert-warning py-2"><i aria-hidden="true" class="bi bi-hourglass-split"></i> {{contractor}} waits for your quotation until <strong>{{due}}</strong>.</div>{{/if}}
-{{#if canChange}}<div class="alert alert-primary py-2"><i aria-hidden="true" class="bi bi-check2-circle"></i> Your quotation was sent on {{submittedAt}} by {{submittedBy}}. You can change or withdraw it until <strong>{{due}}</strong>.</div>{{/if}}
+{{#if canSubmit}}<div class="alert alert-warning py-2"><i aria-hidden="true" class="bi bi-hourglass-split"></i> {{t "quotations.waitsUntil" name=contractor date=due}}</div>{{/if}}
+{{#if canChange}}<div class="alert alert-primary py-2"><i aria-hidden="true" class="bi bi-check2-circle"></i> {{t "quotations.sentOn" when=submittedAt by=submittedBy date=due}}</div>{{/if}}
 {{#if quotationStatus}}{{#unless canChange}}
   <div class="alert {{#if accepted}}alert-success{{else}}alert-secondary{{/if}} py-2">
-    {{#if accepted}}<i aria-hidden="true" class="bi bi-trophy"></i> <strong>Your quotation was accepted.</strong> The deliveries are in your list of assigned deliveries.{{/if}}
-    {{#if notChosen}}The contractor chose another quotation.{{/if}}
-    {{#if stillSubmitted}}The RFQ is closed: the last day has passed{{#if cancelled}} or the contractor cancelled it{{/if}}.{{/if}}
+    {{#if accepted}}<i aria-hidden="true" class="bi bi-trophy"></i> <strong>{{t "quotations.accepted"}}</strong> {{t "quotations.acceptedHint"}}{{/if}}
+    {{#if notChosen}}{{t "quotations.notChosen"}}{{/if}}
+    {{#if stillSubmitted}}{{#if cancelled}}{{t "quotations.closedPassedOrCancelled"}}{{else}}{{t "quotations.closedPassed"}}{{/if}}{{/if}}
   </div>
 {{/unless}}{{/if}}
-{{#unless hasQuotation}}{{#unless open}}<div class="alert alert-secondary py-2">This RFQ is closed{{#if cancelled}}: the contractor cancelled it{{else}}: the last day has passed or the contractor has decided{{/if}}. Your company did not send a quotation.</div>{{/unless}}{{/unless}}
+{{#unless hasQuotation}}{{#unless open}}<div class="alert alert-secondary py-2">{{#if cancelled}}{{t "quotations.closedCancelled"}}{{else}}{{t "quotations.closedDecided"}}{{/if}} {{t "quotations.closedNoQuote"}}</div>{{/unless}}{{/unless}}
 
 <div class="card mb-3">
-  <div class="card-header"><i aria-hidden="true" class="bi bi-info-circle"></i> Request of {{contractor}}</div>
+  <div class="card-header"><i aria-hidden="true" class="bi bi-info-circle"></i> {{t "quotations.requestOf" name=contractor}}</div>
   <ul class="list-group list-group-flush">
-    <li class="list-group-item"><strong>Project:</strong> {{project}}</li>
-    <li class="list-group-item"><strong>Wanted delivery:</strong> {{slotStart}} - {{slotEnd}}</li>
-    <li class="list-group-item"><strong>Last day for the quotation:</strong> {{due}}</li>
-    {{#if note}}<li class="list-group-item"><strong>Note of the contractor:</strong> {{note}}</li>{{/if}}
+    <li class="list-group-item"><strong>{{t "quotations.project"}}</strong> {{project}}</li>
+    <li class="list-group-item"><strong>{{t "quotations.wanted"}}</strong> {{slotStart}} - {{slotEnd}}</li>
+    <li class="list-group-item"><strong>{{t "quotations.lastDay"}}</strong> {{due}}</li>
+    {{#if note}}<li class="list-group-item"><strong>{{t "quotations.contractorNote"}}</strong> {{note}}</li>{{/if}}
   </ul>
 </div>
 
 <form class="card mb-3" {{#if canSubmit}}hx-post="/quotations/{{ID}}"{{/if}}{{#if canChange}}hx-put="/quotations/{{ID}}"{{/if}} hx-target="#main" hx-disable="findAll button">
-  <div class="card-header"><i aria-hidden="true" class="bi bi-receipt"></i> {{#if hasQuotation}}Your quotation{{#if total}} · total NT$ {{total}}{{/if}}{{else}}Your quotation{{/if}}</div>
+  <div class="card-header"><i aria-hidden="true" class="bi bi-receipt"></i> {{t "quotations.yours"}}{{#if hasQuotation}}{{#if total}} · {{t "quotations.total" total=total}}{{/if}}{{/if}}</div>
   <div class="table-responsive">
     <table class="table align-middle mb-0">
-      <caption class="visually-hidden">Unit prices of your quotation</caption>
+      <caption class="visually-hidden">{{t "quotations.pricesCaption"}}</caption>
       <thead><tr>
-        <th scope="col">Material</th><th scope="col" class="text-end">Quantity</th><th scope="col" class="d-none d-md-table-cell">Your catalog</th>
-        <th scope="col" class="text-end">Unit price (NT$)</th>{{#if hasQuotation}}<th scope="col" class="text-end">Amount (NT$)</th>{{/if}}
+        <th scope="col">{{t "cols.material"}}</th><th scope="col" class="text-end">{{t "cols.quantity"}}</th><th scope="col" class="d-none d-md-table-cell">{{t "cols.yourCatalog"}}</th>
+        <th scope="col" class="text-end">{{t "cols.unitPrice"}}</th>{{#if hasQuotation}}<th scope="col" class="text-end">{{t "cols.amount"}}</th>{{/if}}
       </tr></thead>
       <tbody>
         {{#each items}}
         <tr>
           <td>{{material}}
             {{!-- On a phone the catalog column is hidden, so the price range is shown under the material. --}}
-            <div class="d-md-none small text-muted">{{#if inCatalog}}Your catalog: {{catalogMin}}{{#unless samePrice}} - {{catalogMax}}{{/unless}} / {{unit}}{{else}}Not in your catalog{{/if}}</div>
+            <div class="d-md-none small text-muted">{{#if inCatalog}}{{t "quotations.catalogLabel"}} {{catalogMin}}{{#unless samePrice}} - {{catalogMax}}{{/unless}} / {{unit}}{{else}}{{t "quotations.notInCatalog"}}{{/if}}</div>
           </td>
           <td class="text-end text-nowrap">{{quantity}} {{unit}}</td>
-          <td class="small text-nowrap d-none d-md-table-cell">{{#if inCatalog}}{{catalogMin}}{{#unless samePrice}} - {{catalogMax}}{{/unless}} / {{unit}}{{else}}<span class="text-muted">Not in your catalog</span>{{/if}}</td>
+          <td class="small text-nowrap d-none d-md-table-cell">{{#if inCatalog}}{{catalogMin}}{{#unless samePrice}} - {{catalogMax}}{{/unless}} / {{unit}}{{else}}<span class="text-muted">{{t "quotations.notInCatalog"}}</span>{{/if}}</td>
           <td class="text-end">
             {{#if ../canSubmit}}{{> quotations/priceInput}}{{else}}{{#if ../canChange}}{{> quotations/priceInput}}{{else}}{{unitPrice}}{{/if}}{{/if}}
           </td>
@@ -62,7 +62,7 @@
   {{#if canChange}}{{> quotations/formEnd}}{{/if}}
   {{#unless canSubmit}}{{#unless canChange}}{{#if hasQuotation}}
     <div class="card-body border-top small">
-      <strong>Lead time:</strong> {{#if leadTime}}{{leadTime}} days{{else}}-{{/if}}{{#if quotationNote}} · <strong>Note:</strong> {{quotationNote}}{{/if}}
+      <strong>{{t "products.leadLabel"}}</strong> {{#if leadTime}}{{t "products.days" n=leadTime}}{{else}}-{{/if}}{{#if quotationNote}} · <strong>{{t "quotations.noteLabel"}}</strong> {{quotationNote}}{{/if}}
     </div>
   {{/if}}{{/unless}}{{/unless}}
 </form>

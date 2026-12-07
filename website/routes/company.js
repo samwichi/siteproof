@@ -80,7 +80,7 @@ app.put('/users/:id', async (req, res) => {
         res.render('company/rowToast', fresh);
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -111,7 +111,7 @@ app.put('/users/:id/approval', async (req, res) => {
         res.render('company/rowToast', fresh);
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -171,7 +171,7 @@ app.post('/appointments', async (req, res) => {
         await showAppointments(req, res, orgs[0].org_name + ' is appointed. Its inspectors can now inspect your deliveries.');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -184,7 +184,7 @@ app.delete('/appointments/:id', async (req, res) => {
         res.render('toast', { message: 'The appointment is removed. Its inspectors cannot see your deliveries any more.', kind: 'success' });
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

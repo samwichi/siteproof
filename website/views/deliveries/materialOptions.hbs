@@ -1,7 +1,7 @@
 {{!-- The options of the material <select> (also used by GET /deliveries/materials). --}}
-<option value="" selected disabled>{{#if materialTotal}}Choose a material ({{#if materialMore}}the first {{materialShown}} of {{materialTotal}}, search or pick a category to narrow down{{else}}{{materialTotal}} found{{/if}}){{else}}No material found{{/if}}</option>
+<option value="" selected disabled>{{#if materialTotal}}{{t "materials.choose"}} ({{#if materialMore}}{{t "materials.firstOf" shown=materialShown total=materialTotal}}{{else}}{{t "materials.found" n=materialTotal}}{{/if}}){{else}}{{t "materials.none"}}{{/if}}</option>
 {{#each groups}}
-  <optgroup label="{{category}}">
+  <optgroup label="{{statusLabel category "categories"}}">
     {{#each items}}
       <option value="{{material_id}}">{{material_name}} ({{unit}})</option>
     {{/each}}

@@ -18,6 +18,7 @@ const LIST = {
     tieBreak: 'u.user_id',
     defaultOrder: 'o.org_name, u.full_name',
     filterLabel: 'role',
+    statusPrefix: 'roles',          // 這個清單的「狀態」其實是角色 / The "statuses" of this list are the roles
     allLabel: 'All roles'
 };
 

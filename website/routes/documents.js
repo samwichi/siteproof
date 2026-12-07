@@ -150,7 +150,7 @@ app.post('/', async (req, res) => {
     }
     catch (err) {
         await removeFiles(saved.map(f => f.stored));
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -213,7 +213,7 @@ app.put('/:id', async (req, res) => {
     }
     catch (err) {
         await removeFiles(saved.map(x => x.stored));
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -236,7 +236,7 @@ app.delete('/:id', async (req, res) => {
         res.render('toast', { message: 'Document #' + req.params.id + ' deleted.', kind: 'success' });
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

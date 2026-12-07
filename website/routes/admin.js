@@ -146,7 +146,7 @@ app.post('/companies/:id/approve', async (req, res) => {
         await showCompany(req, res, 'The company is approved. Its users can sign in.', 'success');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -159,7 +159,7 @@ app.post('/companies/:id/reject', async (req, res) => {
         await showCompany(req, res, 'The company is rejected. Nobody of it can sign in.', 'success');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

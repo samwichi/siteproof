@@ -3,11 +3,11 @@
     {{#if canEdit}}
       <button type="button" class="btn btn-sm btn-danger"
             hx-delete="/documents/{{ID}}" hx-target="closest tr" hx-swap="delete"
-            hx-confirm="Delete the document {{fileName}}?" title="Delete document #{{ID}}" aria-label="Delete document #{{ID}}">
+            hx-confirm="{{t "documents.confirmDelete" name=fileName}}" title="{{t "documents.deleteId" id=ID}}" aria-label="{{t "documents.deleteId" id=ID}}">
         <i aria-hidden="true" class="bi bi-trash3-fill"></i>
       </button>
       <button type="button" class="btn btn-sm btn-outline-primary"
-            hx-get="/documents/{{ID}}/edit" hx-target="closest tr" hx-swap="outerHTML" title="Edit document #{{ID}}" aria-label="Edit document #{{ID}}">
+            hx-get="/documents/{{ID}}/edit" hx-target="closest tr" hx-swap="outerHTML" title="{{t "documents.editId" id=ID}}" aria-label="{{t "documents.editId" id=ID}}">
         <i aria-hidden="true" class="bi bi-pencil"></i>
       </button>
     {{/if}}
@@ -15,8 +15,8 @@
   </td>
   <td>#{{deliveryId}} - {{project}}</td>
   <td class="text-truncate" style="max-width: 260px;" title="{{material}}">{{material}}</td>
-  <td>{{docType}}</td>
-  <td><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{fileName}}</a> <span class="text-muted small">({{fileType}}, {{kb}} KB)</span>{{else}}{{fileName}} <span class="text-muted small">(no file)</span>{{/if}}</td>
+  <td>{{t "docTypes" docType}}</td>
+  <td><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{fileName}}</a> <span class="text-muted small">({{fileType}}, {{kb}} KB)</span>{{else}}{{fileName}} <span class="text-muted small">{{t "documents.noFile"}}</span>{{/if}}</td>
   <td>{{uploadedBy}}</td>
-  <td><span class="badge text-bg-{{badge}}">{{status}}</span></td>
+  <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span></td>
 </tr>

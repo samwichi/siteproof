@@ -66,8 +66,8 @@ function readFields(body) {
     return { name: name, rate: Math.round(percent * 10) / 1000 };       // 5.5 % -> 0.055
 }
 
-function duplicateMessage(err) {
-    return err.errno === 1062 ? 'Your company has already a project with this name.' : sqlMessage(err);
+function duplicateMessage(err, req) {
+    return err.errno === 1062 ? 'Your company has already a project with this name.' : sqlMessage(err, req);
 }
 
 // ---------- R: list (with the create form at the top) ----------
@@ -84,7 +84,7 @@ app.post('/', async (req, res) => {
         await showList(req, res, 'Project "' + f.name + '" created. Your project managers can now create deliveries for it.');
     }
     catch (err) {
-        fail(res, duplicateMessage(err));
+        fail(res, duplicateMessage(err, req));
     }
 });
 
@@ -112,7 +112,7 @@ app.put('/:id', async (req, res) => {
         res.render('projects/rowToast', Object.assign(fresh, { message: 'Project "' + fresh.name + '" updated.' + note, kind: 'success' }));
     }
     catch (err) {
-        fail(res, duplicateMessage(err));
+        fail(res, duplicateMessage(err, req));
     }
 });
 
@@ -129,7 +129,7 @@ app.delete('/:id', async (req, res) => {
         res.render('toast', { message: 'Project deleted.', kind: 'success' });
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

@@ -5,22 +5,17 @@ const { setLoginCookie, HOME_PAGES } = require('../lib/auth');
 const limit = require('../lib/loginLimit');
 const app = express.Router();
 
-// The messages of the login page. The text of a rejection comes from the administrator (a signed cookie keeps it for one request).
-const ERRORS = {
-    wrong: 'Wrong e-mail or password.',
-    inactive: 'This account has been switched off. Please ask the account of your company.',
-    pending: 'Your company has not been approved yet. The administrator is checking the documents; please try again later.',
-    rejected: 'Your company was not approved. Please contact the administrator.',
-    userPending: 'Your registration is waiting for the approval of the company account of your company. Please try again later.',
-    userRejected: 'The company account of your company did not approve your registration. Please contact your company.'
-};
+// The messages of the login page are in locales/*.json (login.errors.*). The text of a rejection comes from the administrator (a signed cookie keeps it for one request).
+// 登入頁的錯誤代碼 / The error codes of the login page
+const ERRORS = ['wrong', 'inactive', 'pending', 'rejected', 'userPending', 'userRejected'];
 
 // The login form (a fragment shown inside main#main).
 app.get('/login', (req, res) => {
     const minutes = Math.max(1, Math.min(15, Number(req.query.minutes) || 15));
+    // 用使用者選的語言顯示 / In the language that the user chose
     const error = req.query.error === 'locked'
-        ? 'Too many wrong passwords. For your safety this sign in is locked; please try again in ' + minutes + ' minute' + (minutes === 1 ? '' : 's') + '.'
-        : ERRORS[req.query.error];
+        ? req.t(minutes === 1 ? 'login.errors.lockedOne' : 'login.errors.lockedMany', { minutes: minutes })
+        : (ERRORS.includes(req.query.error) ? req.t('login.errors.' + req.query.error) : undefined);
     const note = req.signedCookies.loginNote;
     if (note) res.clearCookie('loginNote');
     res.render('login', { error: error, note: req.query.error === 'rejected' ? note : null, registered: req.query.registered });

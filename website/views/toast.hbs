@@ -4,6 +4,6 @@
   <div class="alert alert-{{kind}} alert-dismissible shadow py-2 my-2" role="alert"
        hx-on::after:process="setTimeout(() => this.remove(), {{#if seconds}}{{seconds}}{{else}}4{{/if}}000)">
     {{message}}
-    <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+    <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="{{t "common.close"}}"></button>
   </div>
 </hx-partial>

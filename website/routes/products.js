@@ -53,12 +53,12 @@ async function findProduct(id, orgId) {
 }
 
 // The list settings (see lib/listing.js). The category filter is built from the table material_category (4 rows), so it is read each time.
-async function listSettings() {
+async function listSettings(req) {
     const [categories] = await db().execute('SELECT category_id, category_name FROM material_category ORDER BY category_id');
     return {
         search: ['m.material_name', 'sp.material_id', 'sp.note'],
-        filters: [{ name: 'category', label: 'category', allLabel: 'All categories',
-                    options: categories.map(c => ({ value: String(c.category_id), label: c.category_name, sql: 'm.category_id = ' + Number(c.category_id) })) }],
+        filters: [{ name: 'category', label: req.t('products.category'), allLabel: req.t('products.allCategories'),
+                    options: categories.map(c => ({ value: String(c.category_id), label: req.label(c.category_name, 'categories'), sql: 'm.category_id = ' + Number(c.category_id) })) }],
         statuses: ['LISTED', 'UNLISTED'],
         statusColumn: "IF(sp.active = 1, 'LISTED', 'UNLISTED')",
         sorts: { material: 'm.material_name', category: 'c.category_id', price: 'sp.price_min', minOrder: 'sp.min_order_qty',
@@ -69,7 +69,7 @@ async function listSettings() {
 }
 
 async function showList(req, res, message) {
-    const data = await readList(db(), req, await listSettings(), SELECT_PRODUCTS, [req.user.orgId], prepare);
+    const data = await readList(db(), req, await listSettings(req), SELECT_PRODUCTS, [req.user.orgId], prepare);
     const materials = await findMaterials(db(), '', 0, req.user.orgId);
     res.render('products/index', Object.assign(data, materials, { materialUrl: '/products/materials', message: message, kind: 'success' }));
 }
@@ -101,8 +101,6 @@ function readFields(b) {
 }
 
 // ---------- R: the storefront view: the listed products as the contractors see them ----------
-// "1 day", "3 days", "1 listed product" (Handlebars cannot compare numbers, so the text is made here).
-const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 const ICONS = { Labor: 'bi-person-gear', Equipment: 'bi-truck-front', Material: 'bi-bricks', Other: 'bi-box-seam' };
 
 async function showStorefront(req, res) {
@@ -128,15 +126,16 @@ async function showStorefront(req, res) {
         card.place = Number(card.place);
         card.alone = (card.suppliers === 1);
         card.cheapest = (card.place === 1 && !card.alone);
-        card.placeText = card.alone ? 'Only supplier of this material' : card.cheapest ? 'Lowest price of ' + card.suppliers + ' suppliers'
-            : 'Price place ' + card.place + ' of ' + card.suppliers + ' suppliers';
-        card.leadText = card.leadTime === null ? null : plural(card.leadTime, 'day');
+        // 「1 天」「3 天」等文字在這裡組（Handlebars 不能比較數字）/ The texts are made here (Handlebars cannot compare numbers)
+        card.placeText = card.alone ? req.t('products.place.alone') : card.cheapest ? req.t('products.place.cheapest', { total: card.suppliers })
+            : req.t('products.place.other', { place: card.place, total: card.suppliers });
+        card.leadText = card.leadTime === null ? null : req.t('products.days', { n: card.leadTime });
     });
     const [[org]] = await db().execute('SELECT org_name AS name, status FROM organization WHERE org_id = ?', [orgId]);
     const [[unlisted]] = await db().execute('SELECT COUNT(*) AS n FROM supplier_product WHERE org_id = ? AND active = 0', [orgId]);
     res.render('products/storefront', {
-        shopView: true, company: org.name, approved: org.status === 'APPROVED', cards: cards, cardsText: plural(cards.length, 'listed product'),
-        unlisted: Number(unlisted.n), unlistedText: plural(Number(unlisted.n), 'unlisted product'), stats: await supplierStats.summary(db(), orgId)
+        shopView: true, company: org.name, approved: org.status === 'APPROVED', cards: cards, cardsText: req.t('products.listedCount', { n: cards.length }),
+        unlisted: Number(unlisted.n), unlistedText: req.t('products.unlistedCount', { n: Number(unlisted.n) }), stats: await supplierStats.summary(db(), orgId)
     });
 }
 
@@ -167,7 +166,7 @@ app.post('/', async (req, res) => {
     }
     catch (err) {
         if (err.errno === 1062) return fail(res, 'Your company offers this material already. Edit that product instead.', 409);
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -195,7 +194,7 @@ app.put('/:id', async (req, res) => {
         res.render('products/rowToast', Object.assign(fresh, { message: fresh.material + ' updated.', kind: 'success' }));
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -213,7 +212,7 @@ app.put('/:id/active', async (req, res) => {
         res.render('products/rowToast', fresh);
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -226,7 +225,7 @@ app.delete('/:id', async (req, res) => {
         res.render('toast', { message: 'Product deleted.', kind: 'success' });
     }
     catch (err) {
-        fail(res, sqlMessage(err));     // later a product that is used by a request for quotation cannot be deleted (unlist it instead)
+        fail(res, sqlMessage(err, req));     // later a product that is used by a request for quotation cannot be deleted (unlist it instead)
     }
 });
 

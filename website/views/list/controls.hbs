@@ -8,12 +8,12 @@
   <div class="{{#if list.filters.length}}col-lg-4{{else}}col-md-6{{/if}}">
     <div class="input-group">
       <span class="input-group-text"><i aria-hidden="true" class="bi bi-search"></i></span>
-      <input class="form-control" type="search" name="q" value="{{list.q}}" placeholder="{{placeholder}}" aria-label="Search">
+      <input class="form-control" type="search" name="q" value="{{list.q}}" placeholder="{{placeholder}}" aria-label="{{t "list.search"}}">
     </div>
   </div>
   {{#if list.hasStatus}}
   <div class="{{#if list.filters.length}}col-6 col-lg-2{{else}}col-md-4{{/if}}">
-    <select class="form-select" name="status" aria-label="Filter by {{list.filterLabel}}">
+    <select class="form-select" name="status" aria-label="{{t "list.filterBy" label=list.filterLabel}}">
       {{#each list.statusOptions}}
         <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
       {{/each}}
@@ -22,7 +22,7 @@
   {{/if}}
   {{#each list.filters}}
   <div class="col-6 col-lg-2">
-    <select class="form-select" name="{{name}}" aria-label="Filter by {{label}}">
+    <select class="form-select" name="{{name}}" aria-label="{{t "list.filterBy" label=label}}">
       {{#each options}}
         <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
       {{/each}}
@@ -31,7 +31,7 @@
   {{/each}}
   <div class="{{#if list.filters.length}}col-6 col-lg-2{{else}}col-md-2{{/if}}">
     <a class="btn btn-outline-secondary w-100" href="{{list.path}}" hx-boost="true" hx-target="#main">
-      <i aria-hidden="true" class="bi bi-x-circle"></i> Clear
+      <i aria-hidden="true" class="bi bi-x-circle"></i> {{t "list.clear"}}
     </a>
   </div>
 </form>

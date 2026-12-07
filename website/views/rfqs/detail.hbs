@@ -4,7 +4,7 @@
     <i aria-hidden="true" class="bi bi-arrow-left"></i> Back to the requests for quotation
   </a>
 </p>
-<h1 class="h2">RFQ #{{ID}}: {{title}} <span class="badge text-bg-{{badge}} fs-6 align-middle">{{status}}</span></h1>
+<h1 class="h2">RFQ #{{ID}}: {{title}} <span class="badge text-bg-{{badge}} fs-6 align-middle">{{statusLabel status}}</span></h1>
 
 {{#if isDraft}}
   <div class="alert alert-secondary py-2">
@@ -166,7 +166,7 @@
   {{#if isAwarded}}
     <div class="card-body border-bottom">
       <i aria-hidden="true" class="bi bi-trophy text-success"></i> <strong>Awarded.</strong> These deliveries were created from the accepted quotation:
-      {{#each deliveries}}<a class="ms-1" href="/deliveries/{{ID}}" hx-boost="true" hx-target="#main">#{{ID}} {{material}}</a> <span class="badge text-bg-light border">{{status}}</span>{{/each}}
+      {{#each deliveries}}<a class="ms-1" href="/deliveries/{{ID}}" hx-boost="true" hx-target="#main">#{{ID}} {{material}}</a> <span class="badge text-bg-light border">{{statusLabel status}}</span>{{/each}}
     </div>
   {{/if}}
   {{#if canAward}}{{#unless duePassed}}
