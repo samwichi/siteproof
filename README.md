@@ -233,7 +233,7 @@ graph TD
 | Create Delivery Record | UC2 | 1 | Po-Hao | ✅ Done |
 | Delivery Detail | UC3 | 1 | Po-Hao | ✅ Done |
 | Complete and Rate Supplier | UC4 | 1 | Samuel | ✅ Done |
-| Supplier Ratings | UC3 | 1 | Samuel | 🔶 Partly |
+| Supplier Ratings | UC3 | 1 | Samuel | ✅ Done |
 | Assigned Deliveries and Status Update | UC5 | 1 | Po-Hao | ✅ Done |
 | Upload Quality Documents | UC6 | 1 | Po-Hao | ✅ Done |
 | My Rating and History | UC7 | 1 | Po-Hao | ✅ Done |
@@ -253,7 +253,7 @@ graph TD
 | My Account (change the password) | UC1 | 2 | Po-Hao | ✅ Done |
 | Phase 2 and Phase 3 pages | — | 2 / 3 | To be assigned | ⬜ To do |
 
-Status: ✅ Done, 🔶 Partly, ⬜ To do (details in section 3.1). "Supplier Ratings" is partly done because the rating of each delivery is shown on the Complete and Rate page and on the Delivery Detail page, but there is no separate page with the average rating of each supplier.
+Status: ✅ Done, 🔶 Partly, ⬜ To do (details in section 3.1).
 
 **Note:** Page ownership indicates the primary person responsible for implementation. Responsibilities may be adjusted during development.
 

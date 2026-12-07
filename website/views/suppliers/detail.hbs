@@ -1,0 +1,88 @@
+<p class="mb-2"><a href="/suppliers"><i aria-hidden="true" class="bi bi-arrow-left"></i> {{t "suppliers.back"}}</a></p>
+<h1 class="h2">{{supplier.name}} <small class="fs-6 text-muted">{{supplier.id}}</small></h1>
+<p class="text-muted">{{t "suppliers.detailIntro"}}</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted">{{t "history.average"}}</div>
+        {{#if summary.rated}}
+          <div class="display-5">{{summary.average}} <small class="fs-5 text-muted">/ 5</small></div>
+          <div class="stars fs-5" role="img" aria-label="{{t "history.averageOf" score=summary.average}}">{{summary.averageStars}}</div>
+          <small class="text-muted">{{t "history.ratings" n=summary.rated}}</small>
+        {{else}}
+          <div class="display-5 text-muted">-</div>
+          <small class="text-muted">{{t "history.noRating"}}</small>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted">{{t "history.deliveries"}}</div>
+        <div class="display-5">{{summary.deliveries}}</div>
+        <small class="text-muted">{{t "history.completed" n=summary.completed}}</small>
+        <div class="mt-2">{{#if summary.arrived}}<span class="badge text-bg-light border">{{t "history.onTime" n=summary.onTime total=summary.arrived percent=summary.onTimePercent}}</span>{{else}}<small class="text-muted">{{t "history.noArrival"}}</small>{{/if}}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted text-center mb-2">{{t "history.scores"}}</div>
+        {{#each distribution}}
+          <div class="d-flex align-items-center small mb-1">
+            <span class="text-nowrap me-2" style="width: 3.5em;">{{score}} <i aria-hidden="true" class="bi bi-star-fill stars"></i></span>
+            <div class="progress flex-grow-1" style="height: 0.8em;">
+              <div class="progress-bar bg-warning" role="progressbar" style="width: {{percent}}%" aria-label="{{t "history.scoreBar" score=score n=n percent=percent}}" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <span class="ms-2 text-end" style="width: 2em;">{{n}}</span>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5">{{t "suppliers.heading"}}</h2>
+<div class="table-responsive">
+<table class="table table-striped table-hover table-sm">
+  <caption class="visually-hidden">{{t "suppliers.heading"}}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{{t "cols.id"}}</th><th scope="col">{{t "cols.date"}}</th><th scope="col">{{t "suppliers.cols.project"}}</th><th scope="col">{{t "cols.material"}}</th>
+      <th scope="col" class="text-end">{{t "cols.quantity"}}</th><th scope="col">{{t "cols.inspection"}}</th><th scope="col">{{t "cols.rating"}}</th><th scope="col">{{t "cols.status"}}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each rows}}
+      <tr class="align-middle">
+        <td><a href="/deliveries/{{ID}}">{{ID}}</a></td>
+        <td class="text-nowrap">{{date}}</td>
+        <td>{{project}}</td>
+        <td class="text-truncate" style="max-width: 240px;" title="{{material}}">{{material}}</td>
+        <td class="text-end text-nowrap">{{quantity}} {{unit}}</td>
+        <td>
+          {{#if decision}}
+            {{t "history.decision" decision}}<br><small class="text-muted">{{t "history.amounts" received=received accepted=accepted}}</small>
+          {{else}}
+            <span class="text-muted">{{t "history.notInspected"}}</span>
+          {{/if}}
+        </td>
+        <td class="text-nowrap">
+          {{#if stars}}<span class="stars" role="img" aria-label="{{t "common.outOf5" score=score}}">{{stars}}</span>{{else}}<span class="text-muted">{{t "history.notRated"}}</span>{{/if}}
+        </td>
+        <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span></td>
+      </tr>
+    {{/each}}
+  </tbody>
+</table>
+</div>
+{{#unless rows.length}}
+  <p class="text-muted text-center">{{t "suppliers.noDeliveries"}}</p>
+{{/unless}}
+{{#if limited}}
+  <p class="text-muted small">{{t "history.limited" n=maxRows}}</p>
+{{/if}}

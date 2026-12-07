@@ -137,6 +137,10 @@ const ratings = require('./routes/ratings');
 ratings.connection = connection;
 app.use('/ratings', requireRole('CONTRACTOR_PM'), ratings);
 
+const suppliers = require('./routes/suppliers');
+suppliers.connection = connection;
+app.use('/suppliers', requireRole('CONTRACTOR_PM'), suppliers);
+
 const assigned = require('./routes/assigned');
 assigned.connection = connection;
 app.use('/assigned', requireRole('SUPPLIER'), assigned);
