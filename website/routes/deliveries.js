@@ -196,7 +196,7 @@ app.post('/', async (req, res) => {
         await showList(req, res, 'Delivery #' + result.insertId + ' created.');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -330,7 +330,7 @@ app.put('/:id', async (req, res) => {
         res.render('deliveries/rowToast', Object.assign(fresh, { message: 'Delivery #' + id + ' updated.', kind: 'success' }));
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -358,7 +358,7 @@ app.delete('/:id', async (req, res) => {
         res.render('toast', { message: 'Delivery #' + req.params.id + ' deleted.', kind: 'success' });
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

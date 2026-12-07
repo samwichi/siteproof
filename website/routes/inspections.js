@@ -144,7 +144,7 @@ app.post('/:id', async (req, res) => {
         res.render('inspections/rowToast', fresh);
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -196,7 +196,7 @@ app.put('/:id', async (req, res) => {
         res.render('inspections/rowToast', fresh);
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -232,7 +232,7 @@ app.delete('/:id', async (req, res) => {
         res.render('inspections/rowToast', fresh);
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

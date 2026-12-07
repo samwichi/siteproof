@@ -35,7 +35,7 @@
           <td>{{typeName}}</td>
           <td class="small">{{#if phone}}{{phone}}{{/if}}{{#if email}}<br>{{email}}{{/if}}{{#unless phone}}{{#unless email}}-{{/unless}}{{/unless}}</td>
           <td class="small">{{#if address}}{{address}}{{else}}-{{/if}}</td>
-          <td><span class="badge text-bg-{{badge}}">{{status}}</span></td>
+          <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span></td>
           <td class="text-end">{{users}}</td>
           <td class="text-end">{{documents}}</td>
           <td class="text-nowrap">{{registered}}</td>

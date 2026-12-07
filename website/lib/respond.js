@@ -7,20 +7,17 @@ function fail(res, message, status = 400) {
 
 // Turn a MySQL error into a short message for the user. The technical text of the database stays in the log only
 // (it can show table and column names, and the user cannot do anything with it).
-const SQL_MESSAGES = {
-    1062: 'This record exists already.',
-    1264: 'A number is too large.',
-    1292: 'A date or time is not valid.',
-    1366: 'A value has the wrong format.',
-    1406: 'A text is too long.',
-    1451: 'This record is used by other records, so it cannot be deleted.',
-    1452: 'A selected value does not exist.',
-    3819: 'A value is outside the allowed range. Please check the numbers and the dates.',     // CHECK rule (MySQL)
-    4025: 'A value is outside the allowed range. Please check the numbers and the dates.'      // CHECK rule (MariaDB)
+// 訊息在 locales/*.json 的 sql.*，依使用者的語言顯示；沒傳 req 就用英文 / The messages are sql.* of locales/*.json, in the language of the user; without req, in English
+const i18n = require('./i18n');
+const SQL_KEYS = {
+    1062: 'sql.1062', 1264: 'sql.1264', 1292: 'sql.1292', 1366: 'sql.1366', 1406: 'sql.1406', 1451: 'sql.1451', 1452: 'sql.1452',
+    3819: 'sql.range',      // CHECK rule (MySQL)
+    4025: 'sql.range'       // CHECK rule (MariaDB)
 };
-function sqlMessage(err) {
+function sqlMessage(err, req) {
     console.log('SQL error: ', err);
-    return SQL_MESSAGES[err.errno] || 'The database could not save this. Please check the values and try again.';
+    const key = SQL_KEYS[err.errno] || 'sql.other';
+    return req && req.t ? req.t(key) : i18n.translate(i18n.DEFAULT, key);
 }
 
 module.exports = { fail, sqlMessage };

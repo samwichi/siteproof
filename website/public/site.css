@@ -98,3 +98,9 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
 
 /* Text selection in the brand tint / 選取文字用品牌淺色 */
 ::selection { background: #f6c9b3; color: #212529; }
+
+/* 右上角的訊息區平常是空的透明框，不能擋住底下的按鈕（例如語言切換）；只有裡面的訊息可以點
+   The message area in the top right corner is an empty transparent box most of the time: it must not catch the clicks of the buttons under it
+   (for example the language switch); only the messages inside it can be clicked */
+#toast { pointer-events: none; }
+#toast > * { pointer-events: auto; }

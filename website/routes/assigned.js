@@ -20,8 +20,7 @@ const BADGES = {
 };
 
 const NEXT = { SCHEDULED: 'PREPARING', PREPARING: 'IN_TRANSIT', IN_TRANSIT: 'DELIVERED' };
-const LABELS = { SCHEDULED: 'Start preparing', PREPARING: 'Mark in transit', IN_TRANSIT: 'Mark delivered' };
-
+// 按鈕文字在 locales 的 assigned.next.<目前狀態> / The button texts are assigned.next.<current status> in the locales
 // One delivery as the supplier sees it. The caller adds the rest of the WHERE condition and the ORDER BY.
 const SELECT_ASSIGNED = `
     SELECT d.delivery_id                               AS ID,
@@ -49,7 +48,6 @@ function prepare(row) {
     row.badge = BADGES[row.status];
     row.isDeclined = Boolean(row.declinedAt);
     row.nextStatus = row.isDeclined ? undefined : NEXT[row.status];      // undefined when the supplier has nothing (more) to do
-    row.nextLabel = LABELS[row.status];
     row.canDecline = (row.status === 'SCHEDULED' && !row.isDeclined);
     return row;
 }
@@ -124,7 +122,7 @@ app.put('/:id', async (req, res) => {
         }));
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

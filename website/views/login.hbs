@@ -1,22 +1,22 @@
 <div class="row justify-content-center">
   <div class="col-md-5">
-    <h1 class="h2 mb-3">Sign in</h1>
+    <h1 class="h2 mb-3">{{t "login.title"}}</h1>
     {{#if error}}
-      <div class="alert alert-danger" role="alert">{{error}}{{#if note}} <strong>Reason:</strong> {{note}}{{/if}}</div>
+      <div class="alert alert-danger" role="alert">{{error}}{{#if note}} <strong>{{t "login.reason"}}</strong> {{note}}{{/if}}</div>
     {{/if}}
     {{!-- A normal form: after the login the whole page is loaded again, so the navbar shows the user. --}}
     <form action="/login" method="post">
       <div class="mb-3">
-        <label class="form-label" for="email">E-mail</label>
+        <label class="form-label" for="email">{{t "login.email"}}</label>
         <input class="form-control" type="email" id="email" name="email" required>
       </div>
       <div class="mb-3">
-        <label class="form-label" for="password">Password</label>
+        <label class="form-label" for="password">{{t "login.password"}}</label>
         <input class="form-control" type="password" id="password" name="password" required>
       </div>
-      <button class="btn btn-primary"><i aria-hidden="true" class="bi bi-box-arrow-in-right"></i> Sign in</button>
+      <button class="btn btn-primary"><i aria-hidden="true" class="bi bi-box-arrow-in-right"></i> {{t "login.submit"}}</button>
     </form>
-    <p class="mt-3">No account yet? <a href="/register" hx-boost="true" hx-target="#main">Register</a></p>
-    <p class="text-muted small">Forgot your password? Ask the company account of your company for a temporary password (a company account asks the administrator).</p>
+    <p class="mt-3">{{t "login.noAccount"}} <a href="/register" hx-boost="true" hx-target="#main">{{t "login.register"}}</a></p>
+    <p class="text-muted small">{{t "login.forgot"}}</p>
   </div>
 </div>

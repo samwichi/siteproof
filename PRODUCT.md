@@ -42,8 +42,12 @@ SiteProof 把台灣營造業「材料出貨 → 狀態更新 → 品質文件 �
 - **已完成**：Phase 1 的十個 use case（UC1–UC10）全數完成；Phase 2 的 RFQ／報價比較、站內通知、站內訊息、承包商商店、賣家中心已完成。
 - **規劃中（尚未做）**：LINE 通知、付款請款、進階供應商分析、Pro 方案、ESG 碳足跡、精選供應商、行動版全面優化；Phase 3 的 OCR、預算超支警示、GPS、ERP 整合、交貨風險預測。
 - **時區**：所有日期時間一律以台灣時間（Asia/Taipei）處理與顯示。
-- **介面語言：中英雙語，預設英文（已決定，雙語尚未實作）**。目前介面全是英文（`lang="en"`）。**未決**：切換方式、是否所有頁面一次到位。
-- **用語**：出貨（delivery）、RFQ、報價（quotation）、品質文件（quality documents）、驗收（inspection：全部驗收／部分驗收／退貨）、保留款（retention）、完成並評分（complete and rate）。
+- **介面語言：中英雙語，預設英文（已決定，雙語尚未實作）**。目前介面全是英文（`lang="en"`）。2026-12-04 決定的做法：
+  - **切換**：logo 上方右側的「EN｜中文」按鈕（導覽列在桌機已經太擠，所以不放導覽列；手機上也不用先打開選單），選擇存在 `lang` cookie（網址不變、登入前也能切）；不依瀏覽器語言自動切換。
+  - **翻譯檔**：`website/locales/en.json`（基準）與 `zh-TW.json`，key 用「頁面.用途」；自寫的 `website/lib/i18n.js`（不加套件），缺翻譯時顯示英文。
+  - **通知**：通知表改存翻譯 key 與參數，顯示時依讀的人的語言翻譯；舊通知維持英文。
+  - **分批做**：基礎建設（導覽列與登入頁）→ 共用元件 → 供應商 → 承包商 → 檢驗員／公司／管理員 → 註冊與帳號 → 路由錯誤訊息 → 通知 → 收尾。
+- **用語**：以 `website/locales/GLOSSARY.md` 為準。重點：交貨（delivery）、詢價單（RFQ）、報價單（quotation）、品管文件（quality documents）、驗收（inspection：全數合格／部分合格／退貨）、保留款（retention）、退單（decline）、完成並評分（complete and rate）。
 
 ## Brand Commitments
 

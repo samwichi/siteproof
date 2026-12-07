@@ -1,24 +1,24 @@
-<h1 class="h2">Quality documents</h1>
-<p class="text-muted">Documents of your deliveries, with the file (PDF, JPG or PNG). You can add a document at any time (for example the 28-day test report after the inspection); you can change or delete it only until the delivery is inspected. The contractor and the inspector can open the files.</p>
+<h1 class="h2">{{t "nav.qualityDocuments"}}</h1>
+<p class="text-muted">{{t "documents.intro"}}</p>
 <p>
   <a class="btn btn-success" href="/documents/new" hx-boost="true" hx-target="#main">
-    <i aria-hidden="true" class="bi bi-plus-circle-fill"></i> New document
+    <i aria-hidden="true" class="bi bi-plus-circle-fill"></i> {{t "documents.new"}}
   </a>
 </p>
-{{> list/controls placeholder="Search by ID, delivery, material, document type or file name"}}
+{{> list/controls placeholder=(t "documents.search")}}
 <div id="list" data-count="{{list.total}}">
   <div class="table-responsive">
     <table class="table table-striped table-hover table-sm">
-      <caption class="visually-hidden">Quality documents</caption>
+      <caption class="visually-hidden">{{t "nav.qualityDocuments"}}</caption>
       <thead>
         <tr>
-          {{> list/th key="ID" label="ID"}}
-          {{> list/th key="delivery" label="Delivery"}}
-          {{> list/th key="material" label="Material"}}
-          {{> list/th key="docType" label="Document type"}}
-          {{> list/th key="fileName" label="File name"}}
-          {{> list/th key="uploadedBy" label="Uploaded by"}}
-          {{> list/th key="status" label="Delivery status"}}
+          {{> list/th key="ID" label=(t "cols.id")}}
+          {{> list/th key="delivery" label=(t "cols.delivery")}}
+          {{> list/th key="material" label=(t "cols.material")}}
+          {{> list/th key="docType" label=(t "cols.docType")}}
+          {{> list/th key="fileName" label=(t "cols.fileName")}}
+          {{> list/th key="uploadedBy" label=(t "cols.uploadedBy")}}
+          {{> list/th key="status" label=(t "cols.deliveryStatus")}}
         </tr>
       </thead>
       <tbody>
@@ -29,7 +29,7 @@
     </table>
   </div>
   {{#unless rows.length}}
-    <p class="text-muted text-center">{{#if list.filtered}}No document matches your search.{{else}}No documents yet.{{/if}}</p>
+    <p class="text-muted text-center">{{#if list.filtered}}{{t "documents.noMatch"}}{{else}}{{t "documents.none"}}{{/if}}</p>
   {{/unless}}
   {{> list/pager}}
 </div>

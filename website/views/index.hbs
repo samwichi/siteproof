@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{lang}}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,11 +19,20 @@
     <div class="progress" style="height: 4px;"><div class="progress-bar progress-bar-striped progress-bar-animated w-100"></div></div>
   </div>
   {{!-- Keyboard users: the first Tab shows this link, Enter jumps over the menu. --}}
-  <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 2300;" href="#main">Skip to the main content</a>
-  <header class="text-center my-3">
+  <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 2300;" href="#main">{{t "shell.skip"}}</a>
+  {{!-- 語言切換：一般表單（不 boost），存好 cookie 後整頁重新載入。放在 logo 上方而不是導覽列，導覽列在桌機已經很滿，手機上也不用先打開選單
+       Language switch: a normal form (not boosted); after the cookie is saved the whole page is loaded again. It is above the logo and not in the navbar:
+       the navbar is already full on a desktop, and on a phone the switch is visible without opening the menu. --}}
+  <form action="/lang" method="post" class="d-flex justify-content-end mt-2">
+    <div class="btn-group btn-group-sm" role="group" aria-label="{{t "lang.label"}}">
+      <button name="lang" value="en" lang="en" title="English" class="btn btn-outline-secondary{{#unless isChinese}} active{{/unless}}" aria-pressed="{{#if isChinese}}false{{else}}true{{/if}}">EN</button>
+      <button name="lang" value="zh-TW" lang="zh-TW" title="繁體中文" class="btn btn-outline-secondary{{#if isChinese}} active{{/if}}" aria-pressed="{{#if isChinese}}true{{else}}false{{/if}}">中文</button>
+    </div>
+  </form>
+  <header class="text-center mb-3">
     {{!-- The logo already contains the name and the tagline, so it replaces the title text. --}}
     <a href="/" hx-boost="true" hx-target="#main">
-      <img src="/images/siteproof-logo.png" alt="SiteProof - Material Delivery &amp; Supplier Management" class="img-fluid" style="max-height: 90px;">
+      <img src="/images/siteproof-logo.png" alt="{{t "shell.logoAlt"}}" class="img-fluid" style="max-height: 90px;">
     </a>
   </header>
   {{> navbar}}

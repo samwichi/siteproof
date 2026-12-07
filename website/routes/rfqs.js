@@ -260,7 +260,7 @@ app.post('/', async (req, res) => {
         await showDetail(req, res, result.insertId, 'Draft RFQ #' + result.insertId + ' created. Now add the materials and invite the suppliers.');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -296,7 +296,7 @@ app.put('/:id', async (req, res) => {
         await showDetail(req, res, rfq.ID, 'RFQ #' + rfq.ID + ' updated.');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -321,7 +321,7 @@ app.delete('/:id', async (req, res) => {
     }
     catch (err) {
         await conn.rollback().catch(() => {});
-        return fail(res, sqlMessage(err));
+        return fail(res, sqlMessage(err, req));
     }
     finally {
         conn.release();
@@ -361,7 +361,7 @@ app.post('/:id/items', draftOnly, async (req, res) => {
     }
     catch (err) {
         if (err.errno === 1062) return fail(res, 'This material is in the RFQ already. Change its quantity instead.', 409);
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -474,7 +474,7 @@ app.post('/:id/award', async (req, res) => {
     }
     catch (err) {
         await conn.rollback().catch(() => {});
-        return fail(res, sqlMessage(err));
+        return fail(res, sqlMessage(err, req));
     }
     finally {
         conn.release();

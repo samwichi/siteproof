@@ -3,11 +3,11 @@
 <input type="hidden" id="material_cat" name="category" value="{{category}}">
 <button type="button" class="btn btn-sm {{#if allActive}}btn-primary{{else}}btn-outline-primary{{/if}}" aria-pressed="{{#if allActive}}true{{else}}false{{/if}}"
         hx-get="{{#if @root.materialUrl}}{{@root.materialUrl}}{{else}}/deliveries/materials{{/if}}" hx-vals='{"category": ""}' hx-include="#material_search" hx-target="#material_id" hx-swap="innerHTML">
-  All <span class="badge text-bg-light">{{all}}</span>
+  {{t "materials.all"}} <span class="badge text-bg-light">{{all}}</span>
 </button>
 {{#each categories}}
   <button type="button" class="btn btn-sm {{#if active}}btn-primary{{else}}btn-outline-primary{{/if}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}"
           hx-get="{{#if @root.materialUrl}}{{@root.materialUrl}}{{else}}/deliveries/materials{{/if}}" hx-vals='{"category": "{{id}}"}' hx-include="#material_search" hx-target="#material_id" hx-swap="innerHTML">
-    {{name}} <span class="badge text-bg-light">{{n}}</span>
+    {{statusLabel name "categories"}} <span class="badge text-bg-light">{{n}}</span>
   </button>
 {{/each}}

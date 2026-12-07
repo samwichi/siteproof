@@ -207,7 +207,7 @@ app.post('/:kind/:id{/:supplierId}', async (req, res) => {
         await showThread(req, res, t);
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

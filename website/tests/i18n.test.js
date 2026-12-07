@@ -1,0 +1,200 @@
+// 中英雙語的測試 / Tests of the two languages (lib/i18n.js, locales/*.json, POST /lang)
+// 前半段只看檔案，不需要 MySQL；後半段走真的路由（跟 closedLoop.test.js 一樣，沒有 MySQL 就跳過）
+// The first part only reads files and needs no MySQL; the second part uses the real routes (like closedLoop.test.js, skipped without MySQL)
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const i18n = require('../lib/i18n');
+const testDatabase = require('./helpers/testDatabase');
+const { Browser } = require('./helpers/browser');
+
+// 把巢狀物件攤平成 { "a.b": "text" } / Flatten the nested object into { "a.b": "text" }
+function flat(obj, prefix = '') {
+    return Object.entries(obj).reduce((all, [k, v]) =>
+        Object.assign(all, typeof v === 'object' ? flat(v, prefix + k + '.') : { [prefix + k]: v }), {});
+}
+const en = flat(i18n.TEXTS.en);
+const zh = flat(i18n.TEXTS['zh-TW']);
+const placeholders = text => (text.match(/\{\w+\}/g) || []).sort();
+
+// 所有 .hbs 與路由檔的內容 / The content of every .hbs and route file
+function filesIn(dir, ext) {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+        e.isDirectory() ? filesIn(path.join(dir, e.name), ext) : (e.name.endsWith(ext) ? [path.join(dir, e.name)] : []));
+}
+
+// ---------- 翻譯檔 / The translation files ----------
+
+test('both languages have exactly the same keys', () => {
+    assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort());
+});
+
+test('no translation is empty, and both languages use the same {placeholders}', () => {
+    for (const key of Object.keys(en)) {
+        assert.ok(en[key].trim() && zh[key].trim(), 'empty: ' + key);
+        assert.deepEqual(placeholders(zh[key]), placeholders(en[key]), key);
+    }
+});
+
+test('every key used in the templates and routes exists', () => {
+    const views = filesIn(path.join(__dirname, '..', 'views'), '.hbs').map(f => fs.readFileSync(f, 'utf8')).join('\n');
+    const routes = filesIn(path.join(__dirname, '..', 'routes'), '.js').map(f => fs.readFileSync(f, 'utf8')).join('\n');
+    // {{t "a.b"}} 只有一段的才檢查（多段的如 {{t "roles" user.role}} 由下一個測試檢查）/ Only {{t "a.b"}} with one part
+    // 也檢查子運算式 label=(t "cols.id") / Also the subexpressions label=(t "cols.id")
+    const used = [...views.matchAll(/\{\{t "([\w.-]+)"(?:\s+\w+=[^}]*)?\}\}/g), ...views.matchAll(/\(t "([\w.-]+)"\)/g), ...routes.matchAll(/req\.t\('([\w.-]+)'\s*[,)]/g)].map(m => m[1]);
+    // 組出來的 key（例：'login.errors.' + 代碼）不在這裡檢查 / Keys that are put together (e.g. 'login.errors.' + code) are not checked here
+    assert.ok(used.length > 0);
+    // 單複數的 key 只寫 xxxOne / xxxMany，用的時候給 n / A key with one and many forms has only xxxOne / xxxMany and is used with n
+    for (const key of used) assert.ok(key in en || ((key + 'One') in en && (key + 'Many') in en), 'missing in en.json: ' + key);
+});
+
+test('every role has a name', () => {
+    for (const role of ['CONTRACTOR_PM', 'SUPPLIER', 'INSPECTOR', 'COMPANY', 'ADMIN']) assert.ok(('roles.' + role) in en, role);
+});
+
+test('translate: the values are filled in, a missing text falls back to English, then to the key', () => {
+    assert.equal(i18n.translate('zh-TW', 'login.errors.lockedMany', { minutes: 7 }), '密碼錯誤次數太多，為了安全已暫時鎖定登入，請 7 分鐘後再試。');
+    assert.equal(i18n.translate('fr', 'nav.home'), 'Home', 'an unknown language gives English');
+    assert.equal(i18n.translate('zh-TW', 'no.such.key'), 'no.such.key');
+    assert.equal(i18n.translate('en', 'products.days', { n: 1 }), '1 day', 'n = 1 uses the One form');
+    assert.equal(i18n.translate('en', 'products.days', { n: 3 }), '3 days', 'other n use the Many form');
+});
+
+// ---------- 共用元件 / Shared pieces ----------
+
+test('status codes are shown in the language of the user, unknown codes as they are', () => {
+    assert.equal(i18n.label('zh-TW', 'IN_TRANSIT'), '運送中');
+    assert.equal(i18n.label('zh-TW', 'NOT CHOSEN'), '未得標', 'codes with a space');
+    assert.equal(i18n.label('en', 'IN_TRANSIT'), 'IN_TRANSIT', 'English keeps the codes');
+    assert.equal(i18n.label('zh-TW', 'SUPPLIER', 'roles'), '供應商');
+    assert.equal(i18n.label('zh-TW', 'SOMETHING_NEW'), 'SOMETHING_NEW');
+});
+
+test('every status code of the routes has a name', () => {
+    // 各路由 BADGES、清單 statuses 用到的代碼 / The codes of the BADGES and list statuses of the routes
+    const routes = filesIn(path.join(__dirname, '..', 'routes'), '.js').map(f => fs.readFileSync(f, 'utf8')).join('\n');
+    const codes = new Set();
+    for (const m of routes.matchAll(/const BADGES = \{([^}]*)\}/g)) for (const c of m[1].matchAll(/'?([A-Z][A-Z_ ]+)'?\s*:/g)) codes.add(c[1].trim());
+    for (const m of routes.matchAll(/statuses: \[([^\]]*)\]/g)) for (const c of m[1].matchAll(/'([^']+)'/g)) codes.add(c[1]);
+    assert.ok(codes.size > 15, 'found ' + codes.size);
+    for (const code of codes) assert.ok(('status.' + code) in en, 'missing status.' + code);
+});
+
+test('every document type has a name', () => {
+    // routes/documents.js 的 DOC_TYPES 存在資料庫裡，畫面用 {{t "docTypes" docType}} 顯示 / The DOC_TYPES are stored in the database and shown with {{t "docTypes" docType}}
+    const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'documents.js'), 'utf8');
+    const types = [...route.match(/const DOC_TYPES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+    assert.ok(types.length > 3);
+    for (const type of types) assert.ok(('docTypes.' + type) in en, 'missing docTypes.' + type);
+});
+
+test('database errors are told in the language of the user, without SQL details', () => {
+    const { sqlMessage } = require('../lib/respond');
+    const log = console.log;
+    console.log = () => {};                          // sqlMessage 會把技術細節寫進 log / sqlMessage writes the details to the log
+    try {
+        const zhReq = { t: key => i18n.translate('zh-TW', key) };
+        assert.equal(sqlMessage({ errno: 1062, sqlMessage: "Duplicate entry 'x' for key 'project.name'" }, zhReq), '這筆資料已經存在。');
+        assert.equal(sqlMessage({ errno: 3819 }, zhReq), '有數值超出允許的範圍，請檢查數字與日期。');
+        assert.equal(sqlMessage({ errno: 9999 }), 'The database could not save this. Please check the values and try again.', 'no req: English');
+    }
+    finally { console.log = log; }
+});
+
+// ---------- 切換語言（真的路由）/ Switching the language (the real routes) ----------
+
+let skip = null;
+let app, server, db, baseUrl;
+const guard = t => { if (skip) { t.skip(skip); return true; } return false; };
+
+before(async () => {
+    skip = await testDatabase.available();
+    if (skip) return;
+    await testDatabase.create();
+    process.env.DB_NAME = testDatabase.NAME;          // app.js 載入時就連資料庫 / app.js opens the database when it is loaded
+    app = require('../app');
+    db = app.db;
+    await new Promise(resolve => { server = app.listen(0, resolve); });
+    baseUrl = 'http://127.0.0.1:' + server.address().port;
+});
+
+after(async () => {
+    if (server) await new Promise(resolve => server.close(resolve));
+    if (db) await db.end();
+});
+
+// 切換語言：POST /lang，從 page 這一頁按的 / Switch the language: POST /lang, clicked on the page `page`
+async function choose(browser, lang, referer) {
+    const res = await fetch(baseUrl + '/lang', {
+        method: 'POST', redirect: 'manual', body: new URLSearchParams({ lang: lang }),
+        headers: { Cookie: browser.cookie, Referer: referer }
+    });
+    browser.keep(res.headers.getSetCookie());
+    return res;
+}
+
+test('the website is in English until the user chooses another language', async t => {
+    if (guard(t)) return;
+    const page = await new Browser(baseUrl).get('/login');
+    assert.match(page.body, /Sign in/);
+    assert.match(page.body, /E-mail/);
+    assert.doesNotMatch(page.body, /登入/);
+});
+
+test('choosing Chinese keeps the choice and goes back to the same page', async t => {
+    if (guard(t)) return;
+    const user = new Browser(baseUrl);
+    const res = await choose(user, 'zh-TW', baseUrl + '/login?error=wrong');
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), '/login?error=wrong');
+    assert.equal(user.cookies.lang, 'zh-TW');
+
+    const page = await user.get('/login?error=wrong');
+    assert.match(page.body, /電子郵件/);
+    assert.match(page.body, /電子郵件或密碼錯誤。/, 'the error message too');
+    assert.doesNotMatch(page.body, /Sign in/);
+});
+
+test('the whole page has lang="zh-TW" and a Chinese menu', async t => {
+    if (guard(t)) return;
+    const user = new Browser(baseUrl);
+    await choose(user, 'zh-TW', baseUrl + '/');
+    // 一般的瀏覽器請求（不是 HTMX）拿到整頁外框 / A normal browser request (not HTMX) gets the whole page shell
+    const res = await fetch(baseUrl + '/login', { headers: { Cookie: user.cookie } });
+    const body = await res.text();
+    assert.match(body, /<html lang="zh-TW">/);
+    assert.match(body, /首頁/);
+    assert.match(body, /跳到主要內容/);
+    assert.match(body, /aria-pressed="true">中文</);
+});
+
+test('English can be chosen again', async t => {
+    if (guard(t)) return;
+    const user = new Browser(baseUrl);
+    await choose(user, 'zh-TW', baseUrl + '/login');
+    await choose(user, 'en', baseUrl + '/login');
+    assert.match((await user.get('/login')).body, /Sign in/);
+});
+
+test('an unknown language gives English, and the switch never sends the user to another website', async t => {
+    if (guard(t)) return;
+    const user = new Browser(baseUrl);
+    const res = await choose(user, 'xx', 'https://evil.example.com/steal');
+    assert.equal(res.headers.get('location'), '/');
+    assert.equal(user.cookies.lang, 'en');
+    assert.match((await user.get('/login')).body, /Sign in/);
+});
+
+test('a list in Chinese: search box, filter, clear button and status names', async t => {
+    if (guard(t)) return;
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/documents');
+    const page = (await supplier.get('/documents')).body;
+    assert.match(page, /aria-label="搜尋"/);
+    assert.match(page, />所有狀態</);
+    assert.match(page, /<option value="IN_TRANSIT"\s*>運送中<\/option>/);
+    assert.match(page, /清除/);
+    assert.doesNotMatch(page, />All statuses</);
+});

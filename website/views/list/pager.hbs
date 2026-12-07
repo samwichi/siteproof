@@ -6,12 +6,12 @@
 {{/if}}
 {{#if list.total}}
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <small class="text-muted">{{list.from}}-{{list.to}} of {{list.total}}</small>
+    <small class="text-muted">{{t "list.range" from=list.from to=list.to total=list.total}}</small>
     {{#if list.showPager}}
-      <nav aria-label="Pages">
+      <nav aria-label="{{t "list.pages"}}">
         <ul class="pagination pagination-sm mb-0">
           {{#if list.prevHref}}
-            <li class="page-item"><a class="page-link" href="{{list.prevHref}}" aria-label="Previous page" hx-boost="true" hx-target="#list" hx-select="#list" hx-swap="outerHTML">&laquo;</a></li>
+            <li class="page-item"><a class="page-link" href="{{list.prevHref}}" aria-label="{{t "list.previous"}}" hx-boost="true" hx-target="#list" hx-select="#list" hx-swap="outerHTML">&laquo;</a></li>
           {{else}}
             <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
           {{/if}}
@@ -19,7 +19,7 @@
             <li class="page-item {{#if current}}active{{/if}}"><a class="page-link" {{#if current}}aria-current="page"{{/if}} href="{{href}}" hx-boost="true" hx-target="#list" hx-select="#list" hx-swap="outerHTML">{{n}}</a></li>
           {{/each}}
           {{#if list.nextHref}}
-            <li class="page-item"><a class="page-link" href="{{list.nextHref}}" aria-label="Next page" hx-boost="true" hx-target="#list" hx-select="#list" hx-swap="outerHTML">&raquo;</a></li>
+            <li class="page-item"><a class="page-link" href="{{list.nextHref}}" aria-label="{{t "list.next"}}" hx-boost="true" hx-target="#list" hx-select="#list" hx-swap="outerHTML">&raquo;</a></li>
           {{else}}
             <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
           {{/if}}
