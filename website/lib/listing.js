@@ -4,6 +4,7 @@
 //   - the search form and the links of the column headers and of the pager ask the server for the same page with ?q=&status=&sort=&dir=&page=
 //   - the server always answers with the whole page, and HTMX takes only <div id="list"> out of it (hx-select="#list")
 //   - the URL is updated (hx-push-url), so the user can reload the page, use the back button or share the link
+const i18n = require('./i18n');
 const PAGE_SIZE = 10;
 
 // Turn the text of the user into a LIKE pattern (the characters % and _ are searched as normal characters).
@@ -50,7 +51,7 @@ function href(path, state, changes, cfg) {
 // Read one page of a list.
 //   db      the promise version of the connection pool
 //   cfg     { search: [SQL expressions], statuses: [...], statusColumn, sorts: { key: SQL expression }, tieBreak, defaultOrder,
-//             and optional: path, filterLabel, allLabel,
+//             and optional: path, filterLabel, allLabel, statusPrefix (the locales group of the status names, default "status"; e.g. "roles"),
 //             filters: [{ name, label, allLabel?, default?, options: [{ value, label, sql }] }]   more filters next to the status
 //             (allLabel adds the option "all" with the value ''; default is the value that is used when the address has none) }
 //   select  the SELECT of the list, ending with its WHERE condition (the helper adds AND ...)
@@ -58,6 +59,9 @@ function href(path, state, changes, cfg) {
 // Returns { rows, list }: the rows of the page and everything the templates need (see views/list/*.hbs).
 async function readList(db, req, cfg, select, params, prepare) {
     const path = cfg.path || req.baseUrl;       // the address of the list page (cfg.path when the list is not at the root of its router)
+    // 沒經過 i18n 中介軟體的請求（單元測試的假請求）用英文 / A request without the i18n middleware (the fake request of a unit test) gets English
+    const t = req.t || (key => i18n.translate(i18n.DEFAULT, key));
+    const label = req.label || ((code, prefix) => i18n.label(i18n.DEFAULT, code, prefix));
     const s = readState(req, cfg);
 
     let where = '';
@@ -105,10 +109,11 @@ async function readList(db, req, cfg, select, params, prepare) {
 
     const list = {
         path: path, q: s.q, sort: s.sort, dir: s.dir, th: th,
-        filterLabel: cfg.filterLabel || 'status',
+        // 篩選選單的文字依使用者的語言（lib/i18n.js 的 req.t、req.label）/ The texts of the filter in the language of the user (req.t and req.label of lib/i18n.js)
+        filterLabel: cfg.filterLabel || t('list.status'),
         hasStatus: Boolean(cfg.statuses && cfg.statuses.length),          // a list without statuses (projects) has no status filter
-        statusOptions: [{ value: '', label: cfg.allLabel || 'All statuses', selected: !s.status }]
-            .concat((cfg.statuses || []).map(v => ({ value: v, label: v, selected: v === s.status }))),
+        statusOptions: [{ value: '', label: cfg.allLabel || t('list.allStatuses'), selected: !s.status }]
+            .concat((cfg.statuses || []).map(v => ({ value: v, label: label(v, cfg.statusPrefix), selected: v === s.status }))),
         filters: (cfg.filters || []).map(f => ({
             name: f.name, label: f.label, value: s.filters[f.name], isDefault: s.filters[f.name] === filterDefault(f),
             options: (f.allLabel ? [{ value: '', label: f.allLabel }] : []).concat(f.options.map(o => ({ value: o.value, label: o.label })))

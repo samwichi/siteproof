@@ -10,14 +10,15 @@ const app = express.Router();
 
 const db = () => app.connection.promise();
 
-// "1 delivery", "2 deliveries" (Handlebars cannot compare numbers, so the text is made here).
-const plural = (n, word) => n + ' ' + (n === 1 ? word : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + 'ies' : word + 's');
+// "1 delivery", "2 deliveries" in the language of the user (Handlebars cannot compare numbers, so the text is made here).
+// 單複數分成 One／Many 兩個 key / Singular and plural are two keys, One and Many
+const count = (t, n, key) => t(key + (n === 1 ? 'One' : 'Many'), { n: n });
 const LISTED_SHOWN = 3;      // RFQs, deliveries and ratings shown under each heading
 
 // ---------- the seller center ----------
 
 // What needs to be done: each item is a number with a link to the page where the work is done.
-async function readTodo(orgId) {
+async function readTodo(orgId, t) {
     const [rfqs] = await db().execute(
         `SELECT r.rfq_id AS ID, r.title, c.org_name AS contractor, DATE_FORMAT(r.due_date, '%Y-%m-%d') AS due,
                 DATEDIFF(r.due_date, CURDATE()) AS daysLeft
@@ -27,7 +28,7 @@ async function readTodo(orgId) {
          JOIN organization c ON c.org_id = p.org_id
          WHERE rs.org_id = ? AND NOT EXISTS (SELECT 1 FROM quotation q WHERE q.rfq_id = rs.rfq_id AND q.org_id = rs.org_id)
          ORDER BY r.due_date, r.rfq_id`, [orgId]);
-    rfqs.forEach(r => { r.daysLeft = Number(r.daysLeft); r.dueText = r.daysLeft === 0 ? 'today' : r.daysLeft === 1 ? 'tomorrow' : 'in ' + r.daysLeft + ' days'; });
+    rfqs.forEach(r => { r.daysLeft = Number(r.daysLeft); r.dueText = r.daysLeft === 0 ? t('seller.today') : r.daysLeft === 1 ? t('seller.tomorrow') : t('seller.inDays', { n: r.daysLeft }); });
 
     const [[n]] = await db().execute(
         `SELECT COALESCE(SUM(d.status IN ('SCHEDULED', 'PREPARING', 'IN_TRANSIT') AND d.declined_at IS NULL
@@ -51,13 +52,13 @@ async function readTodo(orgId) {
          LIMIT ${LISTED_SHOWN}`, [orgId]);
 
     const cards = [
-        { n: rfqs.length, label: 'RFQs to answer', hint: rfqs.length ? 'the first one closes ' + rfqs[0].dueText : 'nothing to quote now',
+        { n: rfqs.length, label: t('seller.cards.rfqs'), hint: rfqs.length ? t('seller.cards.rfqsFirst', { when: rfqs[0].dueText }) : t('seller.cards.rfqsNone'),
           href: '/quotations', icon: 'bi-envelope-paper', kind: 'primary' },
-        { n: Number(n.shipSoon), label: 'to ship today or tomorrow', hint: plural(Number(n.toShip), 'delivery') + ' to work on in all',
+        { n: Number(n.shipSoon), label: t('seller.cards.ship'), hint: count(t, Number(n.toShip), 'seller.cards.shipAll'),
           href: '/assigned', icon: 'bi-truck', kind: 'success' },
-        { n: Number(n.noDocument), label: 'without a quality document', hint: 'on the way or delivered', href: '/documents',
+        { n: Number(n.noDocument), label: t('seller.cards.noDocument'), hint: t('seller.cards.noDocumentHint'), href: '/documents',
           icon: 'bi-file-earmark-x', kind: 'warning' },
-        { n: Number(n.declined), label: 'declined by you', hint: 'waiting for the contractor', href: '/assigned?status=SCHEDULED',
+        { n: Number(n.declined), label: t('seller.cards.declined'), hint: t('seller.cards.declinedHint'), href: '/assigned?status=SCHEDULED',
           icon: 'bi-x-octagon', kind: 'danger' }
     ];
     cards.forEach(c => { c.zero = (c.n === 0); });
@@ -65,7 +66,7 @@ async function readTodo(orgId) {
 }
 
 // The products of the company: how many are listed and unlisted, and the most ordered ones.
-async function readProducts(orgId) {
+async function readProducts(orgId, t) {
     const [[p]] = await db().execute(
         'SELECT COALESCE(SUM(active = 1), 0) AS listed, COALESCE(SUM(active = 0), 0) AS unlisted FROM supplier_product WHERE org_id = ?', [orgId]);
     const [top] = await db().execute(
@@ -75,7 +76,7 @@ async function readProducts(orgId) {
          GROUP BY d.material_id, m.material_name
          ORDER BY n DESC, m.material_name
          LIMIT ${LISTED_SHOWN}`, [orgId]);
-    top.forEach(t => { t.text = plural(Number(t.n), 'delivery'); });
+    top.forEach(p => { p.text = count(t, Number(p.n), 'seller.deliveries'); });
     return { listed: Number(p.listed), unlisted: Number(p.unlisted), top: top };
 }
 
@@ -98,9 +99,9 @@ async function readRatings(orgId) {
 
 async function showCenter(req, res) {
     const orgId = req.user.orgId;
-    res.render('seller/index', Object.assign(await readTodo(orgId), {
+    res.render('seller/index', Object.assign(await readTodo(orgId, req.t), {
         stats: await supplierStats.summary(db(), orgId),
-        products: await readProducts(orgId),
+        products: await readProducts(orgId, req.t),
         ratings: await readRatings(orgId)
     }));
 }

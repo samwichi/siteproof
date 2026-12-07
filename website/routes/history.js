@@ -61,9 +61,10 @@ app.get('/', async (req, res) => {
     for (const row of rows) {
         row.badge = BADGES[row.status];
         if (row.received !== null) {
-            if (row.accepted === 0) row.decision = 'Rejected';
-            else if (row.accepted === row.received) row.decision = 'Accepted';
-            else row.decision = 'Partially accepted';
+            // 顯示文字在 locales 的 history.decision.<代碼> / The texts are history.decision.<code> in the locales
+            if (row.accepted === 0) row.decision = 'rejected';
+            else if (row.accepted === row.received) row.decision = 'accepted';
+            else row.decision = 'partial';
         }
         if (row.score) row.stars = stars(row.score);
     }

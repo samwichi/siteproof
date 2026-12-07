@@ -1,33 +1,33 @@
-<h1 class="h2">New document</h1>
+<h1 class="h2">{{t "documents.new"}}</h1>
 {{#unless deliveries.length}}
-  <div class="alert alert-warning">You have no deliveries yet.</div>
+  <div class="alert alert-warning">{{t "documents.noDeliveries"}}</div>
 {{/unless}}
 <form class="row g-3" hx-post="/documents" hx-encoding="multipart/form-data" hx-target="#main" hx-push-url="/documents" hx-disable="findAll button">
   <div class="col-12">
-    <label class="form-label" for="delivery_id">Delivery</label>
+    <label class="form-label" for="delivery_id">{{t "cols.delivery"}}</label>
     <select class="form-select" id="delivery_id" name="delivery_id" required>
-      <option value="" selected disabled>Choose a delivery</option>
+      <option value="" selected disabled>{{t "documents.chooseDelivery"}}</option>
       {{#each deliveries}}
-        <option value="{{delivery_id}}">#{{delivery_id}} - {{project_name}} - {{material_name}} ({{status}})</option>
+        <option value="{{delivery_id}}">#{{delivery_id}} - {{project_name}} - {{material_name}} ({{statusLabel status}})</option>
       {{/each}}
     </select>
   </div>
   <div class="col-md-4">
-    <label class="form-label" for="doc_type">Document type</label>
+    <label class="form-label" for="doc_type">{{t "cols.docType"}}</label>
     <select class="form-select" id="doc_type" name="doc_type" required>
-      <option value="" selected disabled>Choose a type</option>
+      <option value="" selected disabled>{{t "documents.chooseType"}}</option>
       {{#each typeOptions}}
-        <option value="{{value}}">{{value}}</option>
+        <option value="{{value}}">{{t "docTypes" value}}</option>
       {{/each}}
     </select>
   </div>
   <div class="col-md-8">
-    <label class="form-label" for="file">File</label>
+    <label class="form-label" for="file">{{t "documents.file"}}</label>
     <input class="form-control" type="file" id="file" name="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required aria-describedby="file-help">
-    <div id="file-help" class="form-text">PDF, JPG or PNG, at most 5 MB. The contractor and the inspector can open it.</div>
+    <div id="file-help" class="form-text">{{t "documents.fileHelp"}}</div>
   </div>
   <div class="col-12">
-    <button class="btn btn-success"><i aria-hidden="true" class="bi bi-check-circle-fill"></i> Add document</button>
-    <a class="btn btn-secondary" href="/documents" hx-boost="true" hx-target="#main">Cancel</a>
+    <button class="btn btn-success"><i aria-hidden="true" class="bi bi-check-circle-fill"></i> {{t "documents.add"}}</button>
+    <a class="btn btn-secondary" href="/documents" hx-boost="true" hx-target="#main">{{t "common.cancel"}}</a>
   </div>
 </form>

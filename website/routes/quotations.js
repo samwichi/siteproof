@@ -233,7 +233,7 @@ app.post('/:rfqId', async (req, res) => {
     }
     catch (err) {
         if (err.errno === 1062) return fail(res, 'Your company has answered this RFQ already. Change that quotation instead.', 409);
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -259,7 +259,7 @@ app.put('/:rfqId', async (req, res) => {
         await showDetail(req, res, rfq.ID, 'Quotation updated.');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 
@@ -282,7 +282,7 @@ app.delete('/:rfqId', async (req, res) => {
         await showDetail(req, res, rfq.ID, 'Quotation withdrawn. You can send a new one until ' + rfq.due + '.');
     }
     catch (err) {
-        fail(res, sqlMessage(err));
+        fail(res, sqlMessage(err, req));
     }
 });
 

@@ -7,14 +7,17 @@ const configs = require('./config');
 const { loadUser, requireRole } = require('./lib/auth');
 const { fail } = require('./lib/respond');
 const { cookieSecret } = require('./lib/secret');
+const i18n = require('./lib/i18n');
 
 const app = express();
 
 // ---- Template engine (same options as the HTMX laboratory) ----
+// {{t "key"}} 翻譯介面文字（lib/i18n.js）/ {{t "key"}} translates a text of the interface (lib/i18n.js)
 app.engine('hbs', engine({
     extname: '.hbs',
     defaultLayout: false,
-    partialsDir: 'views'
+    partialsDir: 'views',
+    helpers: { t: i18n.helper, statusLabel: i18n.statusHelper }
 }));
 app.set('view engine', 'hbs');
 app.set('views', './views');
@@ -29,6 +32,22 @@ app.use(express.static('node_modules/htmx.org/dist'));
 app.use(express.static('node_modules/bootstrap/dist/css'));
 app.use(express.static('node_modules/bootstrap/dist/js'));
 app.use(express.static('node_modules/bootstrap-icons/font'));
+
+// ---- 介面語言（cookie "lang"，預設英文）/ Language of the interface (cookie "lang", English by default) ----
+app.use(i18n.middleware);
+// 導覽列的「EN｜中」是一般表單（POST，不是 GET，因為它會改 cookie）；存好後重新載入原本那一頁，整頁連同導覽列一起換語言
+// The "EN | 中" of the navbar is a normal form (POST, not GET, because it changes a cookie); then the same page is loaded again, with the navbar, in the new language
+app.post('/lang', (req, res) => {
+    i18n.remember(res, req.body.lang);
+    // 只接受本站的路徑，避免被拿來轉址到別的網站 / Only a path of this website, so that it cannot send the user to another website
+    let back = '/';
+    try {
+        const from = new URL(req.get('Referer') || '/', 'http://' + req.get('Host'));
+        if (from.host === req.get('Host')) back = from.pathname + from.search;
+    }
+    catch (err) { /* 看不懂的 Referer 就回首頁 / A Referer that cannot be read: the home page */ }
+    res.redirect(back.startsWith('/') && !back.startsWith('//') ? back : '/');
+});
 
 // ---- Database: a connection pool (laboratory section 9.4) ----
 // The MySQL container runs on UTC, but the users are in Taiwan: every connection uses Taiwan time (UTC+8, no summer time),
