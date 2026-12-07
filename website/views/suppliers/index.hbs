@@ -1,0 +1,43 @@
+<h1 class="h2">{{t "suppliers.title"}}</h1>
+<p class="text-muted">{{t "suppliers.intro"}}</p>
+{{> list/controls placeholder=(t "suppliers.search")}}
+<div id="list" data-count="{{list.total}}">
+  <div class="table-responsive">
+    <table class="table table-striped table-hover table-sm">
+      <caption class="visually-hidden">{{t "suppliers.caption"}}</caption>
+      <thead>
+        <tr>
+          {{> list/th key="supplier" label=(t "suppliers.cols.supplier")}}
+          {{> list/th key="deliveries" label=(t "cols.deliveries")}}
+          {{> list/th key="average" label=(t "suppliers.cols.yourRating")}}
+          {{> list/th key="allAverage" label=(t "suppliers.cols.allRating")}}
+          {{> list/th key="accepted" label=(t "suppliers.cols.accepted")}}
+          {{> list/th key="last" label=(t "suppliers.cols.last")}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+          <tr class="align-middle">
+            <td><a href="/suppliers/{{id}}">{{supplier}}</a><br><small class="text-muted">{{id}}</small></td>
+            <td>{{deliveries}}</td>
+            <td class="text-nowrap">
+              {{#if averageText}}
+                <span class="stars" role="img" aria-label="{{t "history.averageOf" score=averageText}}">{{averageStars}}</span> {{averageText}}
+                <br><small class="text-muted">{{t "suppliers.rated" n=rated}}</small>
+              {{else}}
+                <span class="text-muted">{{t "history.notRated"}}</span>
+              {{/if}}
+            </td>
+            <td>{{#if allAverageText}}{{allAverageText}} / 5{{else}}<span class="text-muted">-</span>{{/if}}</td>
+            <td>{{#if acceptedText}}{{acceptedText}}{{else}}<span class="text-muted">{{t "history.notInspected"}}</span>{{/if}}</td>
+            <td class="text-nowrap">{{lastDelivery}}</td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{#unless rows.length}}
+    <p class="text-muted text-center">{{#if list.filtered}}{{t "suppliers.noMatch"}}{{else}}{{t "suppliers.none"}}{{/if}}</p>
+  {{/unless}}
+  {{> list/pager}}
+</div>

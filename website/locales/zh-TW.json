@@ -27,6 +27,7 @@
     "rfqs": "詢價單",
     "myDeliveries": "我的交貨",
     "completeAndRate": "完成並評分",
+    "supplierRatings": "供應商評分",
     "companyOverview": "公司總覽",
     "companyUsers": "公司使用者",
     "projects": "工程專案",
@@ -378,6 +379,29 @@
     "notRated": "未評分",
     "none": "目前還沒有交貨。",
     "limited": "只列出最近 {n} 筆交貨；上方的統計包含全部。"
+  },
+  "suppliers": {
+    "title": "供應商評分",
+    "intro": "曾交貨到貴公司工程專案的供應商：貴公司給的評分、所有承包商的平均評分，以及交貨金額中驗收合格的比例。",
+    "search": "依供應商名稱或公司編號搜尋",
+    "caption": "貴公司的供應商",
+    "cols": {
+      "supplier": "供應商",
+      "yourRating": "貴公司評分",
+      "allRating": "所有承包商",
+      "accepted": "驗收金額比例",
+      "last": "最近交貨",
+      "project": "工程專案"
+    },
+    "ratedOne": "{n} 筆評分",
+    "ratedMany": "{n} 筆評分",
+    "none": "目前還沒有供應商交貨到貴公司的工程專案。",
+    "noMatch": "沒有符合搜尋條件的供應商。",
+    "notFound": "找不到這個供應商。",
+    "back": "所有供應商",
+    "detailIntro": "上方卡片統計這個供應商交貨給所有承包商的紀錄；下方表格只列出交貨給貴公司的紀錄。",
+    "heading": "交貨給貴公司的紀錄",
+    "noDeliveries": "這個供應商還沒有交貨給貴公司。"
   },
   "contractor": {
     "rfqs": {

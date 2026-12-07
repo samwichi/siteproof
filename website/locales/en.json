@@ -27,6 +27,7 @@
     "rfqs": "RFQs",
     "myDeliveries": "My deliveries",
     "completeAndRate": "Complete and rate",
+    "supplierRatings": "Supplier ratings",
     "companyOverview": "Company overview",
     "companyUsers": "Users of my company",
     "projects": "Projects",
@@ -378,6 +379,29 @@
     "notRated": "Not rated",
     "none": "No deliveries yet.",
     "limited": "Showing the latest {n} deliveries. The summary above counts all of them."
+  },
+  "suppliers": {
+    "title": "Supplier ratings",
+    "intro": "The suppliers that delivered to the projects of your company: the rating that your company gave them, the average of all contractors and the share of the delivered value that was accepted.",
+    "search": "Search by supplier or company ID",
+    "caption": "Suppliers of your company",
+    "cols": {
+      "supplier": "Supplier",
+      "yourRating": "Your rating",
+      "allRating": "All contractors",
+      "accepted": "Accepted value",
+      "last": "Last delivery",
+      "project": "Project"
+    },
+    "ratedOne": "{n} rating",
+    "ratedMany": "{n} ratings",
+    "none": "No supplier has delivered to your projects yet.",
+    "noMatch": "No supplier matches your search.",
+    "notFound": "Supplier not found.",
+    "back": "All suppliers",
+    "detailIntro": "The cards count the deliveries of this supplier to all contractors; the table below shows only the deliveries to your company.",
+    "heading": "Deliveries to your company",
+    "noDeliveries": "This supplier has not delivered to your company yet."
   },
   "contractor": {
     "rfqs": {
