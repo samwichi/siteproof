@@ -308,6 +308,7 @@ erDiagram
         date due_date "last day for quotations"
         varchar note
         varchar status "DRAFT, SENT, AWARDED, CANCELLED"
+        datetime created_at
         datetime sent_at
     }
     RFQ_ITEM["RFQ_ITEM - PHASE 2, built"] {
@@ -328,6 +329,7 @@ erDiagram
         int lead_time_days
         varchar note
         varchar status "SUBMITTED, ACCEPTED, NOT_CHOSEN"
+        datetime submitted_at
     }
     QUOTATION_ITEM["QUOTATION_ITEM - PHASE 2, built"] {
         int quotation_id PK, FK
@@ -503,7 +505,6 @@ erDiagram
 | RFQ_SUPPLIER | Suppliers invited to an RFQ | `rfq_id` + `org_id` |
 | QUOTATION | The answer of one invited supplier (at most one per RFQ; the foreign key to RFQ_SUPPLIER allows only invited suppliers); SUBMITTED, then ACCEPTED or NOT_CHOSEN | `quotation_id` (`rfq_id` + `org_id` unique) |
 | QUOTATION_ITEM | Unit price of each item in a quotation | `quotation_id` + `item_id` |
-
 | MESSAGE | Messages: the conversation of a delivery (contractor, supplier, inspectors) or the private conversation of an RFQ between the contractor and one invited supplier (exactly one of the two, CHECK) | `message_id` |
 | NOTIFICATION | Notifications of a user in the website (the bell in the menu): text, the page it is about, read or not. Written by the website when something happens (new delivery, status change, inspection, rating, RFQ, quotation, registration). LINE messages are still for later | `notification_id` |
 
