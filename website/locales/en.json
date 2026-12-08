@@ -1038,7 +1038,8 @@
       "serverError": "Unexpected server error.",
       "noAccess": "You do not have access to this page.",
       "docNotFound": "Document not found.",
-      "fileMissing": "The file is missing on the server."
+      "fileMissing": "The file is missing on the server.",
+      "leadTime": "The lead time must be a whole number of days from 0 to 365 (or leave it empty)."
     },
     "upload": {
       "tooLarge": "A file is larger than 5 MB.",
@@ -1149,6 +1150,53 @@
     },
     "shop": {
       "materialNotFound": "Material not found."
+    },
+    "assigned": {
+      "cannotChange": "This status cannot be changed by the supplier.",
+      "declinedFirst": "You declined delivery #{id}. Accept it again first (the arrow button).",
+      "changedMeanwhile": "Delivery #{id} is now {status} (it changed meanwhile). Nothing was changed.",
+      "nowStatus": "Delivery #{id} is now {status}.",
+      "onlyScheduled": "Only a SCHEDULED delivery that is not declined yet can be declined.",
+      "enterReason": "Please write the reason, so that the contractor knows what to change.",
+      "reasonLong": "The reason can have at most 200 characters.",
+      "declined": "Delivery #{id} declined. The contractor is informed.",
+      "notDeclined": "This delivery is not declined.",
+      "acceptedAgain": "Delivery #{id} is accepted again."
+    },
+    "product": {
+      "priceMin": "Please enter the lowest price per unit (0 or more).",
+      "priceMax": "Please enter the highest price per unit (0 or more).",
+      "priceOrder": "The highest price cannot be lower than the lowest price.",
+      "minOrder": "The minimum order must be more than 0 (or leave it empty).",
+      "noteLong": "The note can have at most 200 characters.",
+      "added": "Product added. The contractors can find it now.",
+      "twice": "Your company offers this material already. Edit that product instead.",
+      "notFound": "Product not found.",
+      "updated": "{name} updated.",
+      "listed": "{name} is listed again: the contractors can find it.",
+      "unlisted": "{name} is unlisted: the contractors do not see it any more.",
+      "deleted": "Product deleted."
+    },
+    "document": {
+      "chooseType": "Please choose a document type.",
+      "chooseFile": "Please choose the file of the document (PDF, JPG or PNG, at most 5 MB).",
+      "chooseDelivery": "Please choose one of your deliveries.",
+      "added": "Document \"{name}\" added.",
+      "inspected": "The delivery is already inspected, so its documents cannot be changed.",
+      "inspectedMeanwhile": "The delivery was inspected meanwhile: its documents cannot be changed any more.",
+      "updated": "Document #{id} updated.",
+      "updatedFile": "Document #{id} updated with the new file.",
+      "onlyNotInspected": "Only documents of your deliveries that are not inspected yet can be deleted.",
+      "deleted": "Document #{id} deleted."
+    },
+    "quotation": {
+      "price": "Please enter a unit price (0 or more) for every material.",
+      "closed": "This RFQ cannot be answered any more: the last day has passed, or the contractor has decided or cancelled it.",
+      "sent": "Quotation sent: the contractor can see it now. You can change or withdraw it until {due}.",
+      "twice": "Your company has answered this RFQ already. Change that quotation instead.",
+      "none": "Your company has not answered this RFQ yet.",
+      "updated": "Quotation updated.",
+      "withdrawn": "Quotation withdrawn. You can send a new one until {due}."
     }
   }
 }

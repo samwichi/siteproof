@@ -122,7 +122,7 @@ async function readItems(rfqId, orgId, quotationId) {
 
 async function showDetail(req, res, rfqId, message, kind) {
     const rfq = await findRfq(rfqId, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
     rfq.items = await readItems(rfq.ID, req.user.orgId, rfq.quotationId);
     if (rfq.hasQuotation) {
         const [[t]] = await db().execute(
@@ -138,23 +138,24 @@ async function showDetail(req, res, rfqId, message, kind) {
 
 // Read the form: a unit price for every item of the RFQ (fields price_<item id>), the lead time and the note.
 const MAX_MONEY = 99999999.99;
-async function readFields(b, rfqId) {
+// 錯誤訊息用使用者的語言 / The error messages in the language of the user
+async function readFields(req, b, rfqId) {
     const [items] = await db().execute('SELECT item_id, material_id FROM rfq_item WHERE rfq_id = ? ORDER BY item_id', [rfqId]);
     const prices = [];
     for (const item of items) {
         const text = String(b['price_' + item.item_id] === undefined ? '' : b['price_' + item.item_id]).trim();
         const price = Number(text);
-        if (text === '' || !(price >= 0 && price <= MAX_MONEY)) return { error: 'Please enter a unit price (0 or more) for every material.' };
+        if (text === '' || !(price >= 0 && price <= MAX_MONEY)) return { error: req.t('msg.quotation.price') };
         prices.push({ itemId: item.item_id, price: Math.round(price * 100) / 100 });
     }
     let leadTime = null;
     const leadText = String(b.lead_time_days || '').trim();
     if (leadText !== '') {
         leadTime = Number(leadText);
-        if (!Number.isInteger(leadTime) || leadTime < 0 || leadTime > 365) return { error: 'The lead time must be a whole number of days from 0 to 365 (or leave it empty).' };
+        if (!Number.isInteger(leadTime) || leadTime < 0 || leadTime > 365) return { error: req.t('msg.common.leadTime') };
     }
     const note = String(b.note || '').trim();
-    if (note.length > 500) return { error: 'The note can have at most 500 characters.' };
+    if (note.length > 500) return { error: req.t('msg.rfq.noteLong') };
     return { prices: prices, leadTime: leadTime, note: note || null };
 }
 
@@ -184,7 +185,8 @@ async function withOpenRfq(rfqId, orgId, fn) {
     }
 }
 
-const CLOSED = 'This RFQ cannot be answered any more: the last day has passed, or the contractor has decided or cancelled it.';
+// 翻譯 key（用 req.t(CLOSED)）/ A translation key (used as req.t(CLOSED))
+const CLOSED = 'msg.quotation.closed';
 
 async function saveItems(conn, quotationId, prices) {
     await conn.execute('DELETE FROM quotation_item WHERE quotation_id = ?', [quotationId]);
@@ -214,9 +216,9 @@ app.get('/:rfqId', async (req, res) => {
 // ---------- C: send a quotation ----------
 app.post('/:rfqId', async (req, res) => {
     const rfq = await findRfq(req.params.rfqId, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
-    if (!rfq.open) return fail(res, CLOSED, 409);
-    const f = await readFields(req.body, rfq.ID);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
+    if (!rfq.open) return fail(res, req.t(CLOSED), 409);
+    const f = await readFields(req, req.body, rfq.ID);
     if (f.error) return fail(res, f.error);
     try {
         const result = await withOpenRfq(rfq.ID, req.user.orgId, async conn => {
@@ -226,12 +228,12 @@ app.post('/:rfqId', async (req, res) => {
             await saveItems(conn, ins.insertId, f.prices);
             return 'ok';
         });
-        if (result === 'closed') return fail(res, CLOSED, 409);
+        if (result === 'closed') return fail(res, req.t(CLOSED), 409);
         await toContractor(rfq, req, 'sent a quotation');
-        await showDetail(req, res, rfq.ID, 'Quotation sent: the contractor can see it now. You can change or withdraw it until ' + rfq.due + '.');
+        await showDetail(req, res, rfq.ID, req.t('msg.quotation.sent', { due: rfq.due }));
     }
     catch (err) {
-        if (err.errno === 1062) return fail(res, 'Your company has answered this RFQ already. Change that quotation instead.', 409);
+        if (err.errno === 1062) return fail(res, req.t('msg.quotation.twice'), 409);
         fail(res, sqlMessage(err, req));
     }
 });
@@ -239,10 +241,10 @@ app.post('/:rfqId', async (req, res) => {
 // ---------- U: change the quotation ----------
 app.put('/:rfqId', async (req, res) => {
     const rfq = await findRfq(req.params.rfqId, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
-    if (!rfq.hasQuotation) return fail(res, 'Your company has not answered this RFQ yet.', 404);
-    if (!rfq.canChange) return fail(res, CLOSED, 409);
-    const f = await readFields(req.body, rfq.ID);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
+    if (!rfq.hasQuotation) return fail(res, req.t('msg.quotation.none'), 404);
+    if (!rfq.canChange) return fail(res, req.t(CLOSED), 409);
+    const f = await readFields(req, req.body, rfq.ID);
     if (f.error) return fail(res, f.error);
     try {
         const result = await withOpenRfq(rfq.ID, req.user.orgId, async conn => {
@@ -253,9 +255,9 @@ app.put('/:rfqId', async (req, res) => {
             await saveItems(conn, rfq.quotationId, f.prices);
             return 'ok';
         });
-        if (result === 'closed') return fail(res, CLOSED, 409);
+        if (result === 'closed') return fail(res, req.t(CLOSED), 409);
         await toContractor(rfq, req, 'changed its quotation');
-        await showDetail(req, res, rfq.ID, 'Quotation updated.');
+        await showDetail(req, res, rfq.ID, req.t('msg.quotation.updated'));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -265,9 +267,9 @@ app.put('/:rfqId', async (req, res) => {
 // ---------- D: withdraw the quotation ----------
 app.delete('/:rfqId', async (req, res) => {
     const rfq = await findRfq(req.params.rfqId, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
-    if (!rfq.hasQuotation) return fail(res, 'Your company has not answered this RFQ yet.', 404);
-    if (!rfq.canChange) return fail(res, CLOSED, 409);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
+    if (!rfq.hasQuotation) return fail(res, req.t('msg.quotation.none'), 404);
+    if (!rfq.canChange) return fail(res, req.t(CLOSED), 409);
     try {
         const result = await withOpenRfq(rfq.ID, req.user.orgId, async conn => {
             const [check] = await conn.execute("SELECT quotation_id FROM quotation WHERE quotation_id = ? AND status = 'SUBMITTED'", [rfq.quotationId]);
@@ -276,9 +278,9 @@ app.delete('/:rfqId', async (req, res) => {
             await conn.execute('DELETE FROM quotation WHERE quotation_id = ?', [rfq.quotationId]);
             return 'ok';
         });
-        if (result === 'closed') return fail(res, CLOSED, 409);
+        if (result === 'closed') return fail(res, req.t(CLOSED), 409);
         await toContractor(rfq, req, 'withdrew its quotation');
-        await showDetail(req, res, rfq.ID, 'Quotation withdrawn. You can send a new one until ' + rfq.due + '.');
+        await showDetail(req, res, rfq.ID, req.t('msg.quotation.withdrawn', { due: rfq.due }));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));

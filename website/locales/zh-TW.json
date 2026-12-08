@@ -1038,7 +1038,8 @@
       "serverError": "伺服器發生未預期的錯誤。",
       "noAccess": "你沒有權限開啟這個頁面。",
       "docNotFound": "找不到這份文件。",
-      "fileMissing": "伺服器上找不到這個檔案。"
+      "fileMissing": "伺服器上找不到這個檔案。",
+      "leadTime": "交貨期必須是 0 到 365 的整數天數（或留空）。"
     },
     "upload": {
       "tooLarge": "有檔案超過 5 MB。",
@@ -1149,6 +1150,53 @@
     },
     "shop": {
       "materialNotFound": "找不到這項材料。"
+    },
+    "assigned": {
+      "cannotChange": "供應商不能變更這個狀態。",
+      "declinedFirst": "你已退單交貨 #{id}，請先重新接單（箭頭按鈕）。",
+      "changedMeanwhile": "交貨 #{id} 現在是「{status}」（在這期間已經改變），沒有做任何變更。",
+      "nowStatus": "交貨 #{id} 現在是「{status}」。",
+      "onlyScheduled": "只有「已排定」且還沒退單的交貨可以退單。",
+      "enterReason": "請寫下原因，讓承包商知道要改什麼。",
+      "reasonLong": "原因最多 200 個字元。",
+      "declined": "已退單交貨 #{id}，並已通知承包商。",
+      "notDeclined": "這筆交貨沒有被退單。",
+      "acceptedAgain": "已重新接單交貨 #{id}。"
+    },
+    "product": {
+      "priceMin": "請輸入最低單價（0 或以上）。",
+      "priceMax": "請輸入最高單價（0 或以上）。",
+      "priceOrder": "最高單價不能低於最低單價。",
+      "minOrder": "最低訂購量必須大於 0（或留空）。",
+      "noteLong": "備註最多 200 個字元。",
+      "added": "已新增產品，承包商現在找得到它了。",
+      "twice": "你的公司已經提供這項材料了，請改為修改那個產品。",
+      "notFound": "找不到這個產品。",
+      "updated": "{name} 已更新。",
+      "listed": "{name} 已重新上架，承包商找得到它。",
+      "unlisted": "{name} 已下架，承包商不會再看到它。",
+      "deleted": "產品已刪除。"
+    },
+    "document": {
+      "chooseType": "請選擇文件類型。",
+      "chooseFile": "請選擇文件的檔案（PDF、JPG 或 PNG，最大 5 MB）。",
+      "chooseDelivery": "請選擇你的一筆交貨。",
+      "added": "已加入文件「{name}」。",
+      "inspected": "這筆交貨已經驗收，不能再修改它的文件。",
+      "inspectedMeanwhile": "這筆交貨在這期間已經驗收，不能再修改它的文件。",
+      "updated": "文件 #{id} 已更新。",
+      "updatedFile": "文件 #{id} 已更新為新的檔案。",
+      "onlyNotInspected": "只有你的交貨中還沒驗收的文件可以刪除。",
+      "deleted": "文件 #{id} 已刪除。"
+    },
+    "quotation": {
+      "price": "請為每項材料輸入單價（0 或以上）。",
+      "closed": "這張詢價單已經不能報價：報價截止日已過，或承包商已決標或取消。",
+      "sent": "報價單已送出，承包商現在看得到。在 {due} 之前你都可以修改或撤回。",
+      "twice": "你的公司已經回覆過這張詢價單，請改為修改那份報價單。",
+      "none": "你的公司還沒有回覆這張詢價單。",
+      "updated": "報價單已更新。",
+      "withdrawn": "報價單已撤回。在 {due} 之前你可以再送出新的報價單。"
     }
   }
 }

@@ -77,8 +77,9 @@ async function showList(req, res, message) {
 }
 
 // Check the document type. Returns an error message, or null when it is fine. (The file is checked by lib/upload.js.)
-function checkType(docType) {
-    return DOC_TYPES.includes(docType) ? null : 'Please choose a document type.';
+// 錯誤訊息用使用者的語言 / The error message in the language of the user
+function checkType(req, docType) {
+    return DOC_TYPES.includes(docType) ? null : req.t('msg.document.chooseType');
 }
 
 // 通知承包商（貨物在等檢驗時也通知檢驗員）文件有變動 / Tell the contractor (and the inspectors, when the delivery waits for the inspection) that a document changed.
@@ -124,9 +125,9 @@ app.post('/', async (req, res) => {
     const upload = await readFiles(req, res, { field: 'file', max: 1 });      // the other fields are in req.body after this
     if (upload.error) return fail(res, upload.error);
     const b = req.body;
-    const message = checkType(b.doc_type);
+    const message = checkType(req, b.doc_type);
     if (message) return fail(res, message);
-    if (upload.files.length === 0) return fail(res, 'Please choose the file of the document (PDF, JPG or PNG, at most 5 MB).');
+    if (upload.files.length === 0) return fail(res, req.t('msg.document.chooseFile'));
 
     let saved = [];
     try {
@@ -141,12 +142,12 @@ app.post('/', async (req, res) => {
             [req.user.id, b.doc_type, f.name, f.stored, f.type, f.size, b.delivery_id, req.user.orgId]);
         if (result.affectedRows === 0) {
             await removeFiles([f.stored]);
-            return fail(res, 'Please choose one of your deliveries.', 409);
+            return fail(res, req.t('msg.document.chooseDelivery'), 409);
         }
         // The contractor (and the inspectors, when the delivery waits for the inspection) learn that a document is there.
         await tellAbout(b.delivery_id, about =>
             about.supplier + ' added a ' + b.doc_type + ' to delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
-        await showList(req, res, 'Document "' + f.name + '" added.');
+        await showList(req, res, req.t('msg.document.added', { name: f.name }));
     }
     catch (err) {
         await removeFiles(saved.map(f => f.stored));
@@ -157,8 +158,8 @@ app.post('/', async (req, res) => {
 // ---------- U: the form to edit one row ----------
 app.get('/:id/edit', async (req, res) => {
     const row = await findDocument(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Document not found.', 404);
-    if (!row.canEdit) return fail(res, 'The delivery is already inspected, so its documents cannot be changed.', 409);
+    if (!row) return fail(res, req.t('msg.common.docNotFound'), 404);
+    if (!row.canEdit) return fail(res, req.t('msg.document.inspected'), 409);
     res.render('documents/edit', row);
 });
 
@@ -167,7 +168,7 @@ app.put('/:id', async (req, res) => {
     const id = req.params.id;
     const orgId = req.user.orgId;
     const row = await findDocument(id, orgId);
-    if (!row) return fail(res, 'Document not found.', 404);
+    if (!row) return fail(res, req.t('msg.common.docNotFound'), 404);
 
     // The edit form is a multipart form (it can carry a new file), so multer reads it before req.body is used.
     const upload = await readFiles(req, res, { field: 'file', max: 1 });
@@ -176,9 +177,9 @@ app.put('/:id', async (req, res) => {
         return res.render('documents/row', row);                  // cancel: show the row without changes
     }
 
-    const message = checkType(req.body.doc_type);
+    const message = checkType(req, req.body.doc_type);
     if (message) return fail(res, message);
-    if (!row.canEdit) return fail(res, 'The delivery is already inspected, so its documents cannot be changed.', 409);
+    if (!row.canEdit) return fail(res, req.t('msg.document.inspected'), 409);
 
     let saved = [];
     try {
@@ -193,7 +194,7 @@ app.put('/:id', async (req, res) => {
             [req.body.doc_type, f ? f.name : null, f ? f.stored : null, f ? f.type : null, f ? f.size : null, id, orgId]);
         if (result.affectedRows === 0) {
             await removeFiles(saved.map(x => x.stored));
-            return fail(res, 'The delivery was inspected meanwhile: its documents cannot be changed any more.', 409);
+            return fail(res, req.t('msg.document.inspectedMeanwhile'), 409);
         }
         if (f && row.storedName) await removeFiles([row.storedName]);      // the old file is not needed any more
 
@@ -209,7 +210,7 @@ app.put('/:id', async (req, res) => {
         }
 
         const fresh = await findDocument(id, orgId);
-        res.render('documents/rowToast', Object.assign(fresh, { message: 'Document #' + id + ' updated' + (f ? ' with the new file.' : '.'), kind: 'success' }));
+        res.render('documents/rowToast', Object.assign(fresh, { message: req.t(f ? 'msg.document.updatedFile' : 'msg.document.updated', { id: id }), kind: 'success' }));
     }
     catch (err) {
         await removeFiles(saved.map(x => x.stored));
@@ -226,14 +227,14 @@ app.delete('/:id', async (req, res) => {
              WHERE doc.document_id = ? AND d.org_id = ? AND d.status NOT IN ('INSPECTED', 'COMPLETED')`,
             [req.params.id, req.user.orgId]);
         if (result.affectedRows === 0) {
-            return fail(res, 'Only documents of your deliveries that are not inspected yet can be deleted.', 409);
+            return fail(res, req.t('msg.document.onlyNotInspected'), 409);
         }
         if (row && row.storedName) await removeFiles([row.storedName]);
         // 告訴承包商（與檢驗員）文件被刪了 / Tell the contractor (and the inspectors) that the document is gone
         if (row) await tellAbout(row.deliveryId, about =>
             about.supplier + ' deleted the ' + row.docType + ' (' + row.fileName + ') of delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
         // Nothing except the message: hx-swap="delete" of the button removes the row (HTMX 4 does not swap an empty response next to a partial) and the message goes to #toast.
-        res.render('toast', { message: 'Document #' + req.params.id + ' deleted.', kind: 'success' });
+        res.render('toast', { message: req.t('msg.document.deleted', { id: req.params.id }), kind: 'success' });
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
