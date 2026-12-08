@@ -1,82 +1,81 @@
 {{!-- The page of one RFQ. Every action of a draft answers with this whole page, so the items, the suppliers and the buttons stay up to date. --}}
 <p>
   <a class="btn btn-outline-secondary btn-sm" href="/rfqs" hx-boost="true" hx-target="#main">
-    <i aria-hidden="true" class="bi bi-arrow-left"></i> Back to the requests for quotation
+    <i aria-hidden="true" class="bi bi-arrow-left"></i> {{t "contractor.rfqs.back"}}
   </a>
 </p>
-<h1 class="h2">RFQ #{{ID}}: {{title}} <span class="badge text-bg-{{badge}} fs-6 align-middle">{{statusLabel status}}</span></h1>
+<h1 class="h2">{{t "contractor.rfqs.heading" id=ID title=title}} <span class="badge text-bg-{{badge}} fs-6 align-middle">{{statusLabel status}}</span></h1>
 
 {{#if isDraft}}
   <div class="alert alert-secondary py-2">
-    <i aria-hidden="true" class="bi bi-pencil-square"></i> This is a <strong>draft</strong>: nobody sees it yet. Add the materials, invite the suppliers, then click <strong>Send</strong>.
-    After sending, the RFQ cannot be changed or deleted any more.
+    <i aria-hidden="true" class="bi bi-pencil-square"></i> <strong>{{t "contractor.rfqs.draftTitle"}}</strong> {{t "contractor.rfqs.draftNotice"}}
   </div>
 {{/if}}
 {{#if isSent}}
   <div class="alert alert-primary py-2">
-    <i aria-hidden="true" class="bi bi-send"></i> Sent on {{sentAt}}. The invited suppliers can answer until <strong>{{due}}</strong>{{#if duePassed}} (this day has passed){{/if}}.
+    <i aria-hidden="true" class="bi bi-send"></i> {{t "contractor.rfqs.sentBefore" date=sentAt}}<strong>{{due}}</strong>{{#if duePassed}} {{t "contractor.rfqs.duePassed"}}{{/if}}{{t "contractor.rfqs.sentAfter"}}
   </div>
 {{/if}}
 
 <div class="card mb-3">
   <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-    <span class="me-auto"><i aria-hidden="true" class="bi bi-info-circle"></i> General data</span>
+    <span class="me-auto"><i aria-hidden="true" class="bi bi-info-circle"></i> {{t "contractor.rfqs.general"}}</span>
     {{#if isDraft}}
-      <a class="btn btn-sm btn-outline-primary" href="/rfqs/{{ID}}/edit" hx-boost="true" hx-target="#main"><i aria-hidden="true" class="bi bi-pencil"></i> Edit</a>
+      <a class="btn btn-sm btn-outline-primary" href="/rfqs/{{ID}}/edit" hx-boost="true" hx-target="#main"><i aria-hidden="true" class="bi bi-pencil"></i> {{t "contractor.rfqs.editAction"}}</a>
       <button type="button" class="btn btn-sm btn-danger" hx-delete="/rfqs/{{ID}}" hx-target="#main"
-              hx-confirm="Delete the draft RFQ #{{ID}} with its materials and suppliers?">
-        <i aria-hidden="true" class="bi bi-trash3-fill"></i> Delete
+              hx-confirm="{{t "contractor.rfqs.confirmDelete" id=ID}}">
+        <i aria-hidden="true" class="bi bi-trash3-fill"></i> {{t "contractor.rfqs.delete"}}
       </button>
       <button type="button" class="btn btn-sm btn-success" hx-post="/rfqs/{{ID}}/send" hx-target="#main" {{#unless canSend}}disabled aria-describedby="send-help"{{/unless}}
-              hx-confirm="Send RFQ #{{ID}} to {{suppliers.length}} supplier(s)? After sending it cannot be changed or deleted any more.">
-        <i aria-hidden="true" class="bi bi-send-fill"></i> Send
+              hx-confirm="{{t "contractor.rfqs.confirmSend" id=ID n=suppliers.length}}">
+        <i aria-hidden="true" class="bi bi-send-fill"></i> {{t "contractor.rfqs.send"}}
       </button>
     {{/if}}
     {{#if isSent}}
       <button type="button" class="btn btn-sm btn-danger" hx-post="/rfqs/{{ID}}/cancel" hx-target="#main"
-              hx-confirm="Cancel RFQ #{{ID}}? The suppliers see that it was cancelled, and no quotation can be accepted any more.">
-        <i aria-hidden="true" class="bi bi-x-circle"></i> Cancel the RFQ
+              hx-confirm="{{t "contractor.rfqs.confirmCancel" id=ID}}">
+        <i aria-hidden="true" class="bi bi-x-circle"></i> {{t "contractor.rfqs.cancelRfq"}}
       </button>
     {{/if}}
   </div>
   <ul class="list-group list-group-flush">
-    <li class="list-group-item"><strong>Project:</strong> {{project}}</li>
-    <li class="list-group-item"><strong>Wanted delivery:</strong> {{slotStart}} - {{slotEnd}}</li>
-    <li class="list-group-item"><strong>Last day for the quotations:</strong> {{due}}</li>
-    {{#if note}}<li class="list-group-item"><strong>Note:</strong> {{note}}</li>{{/if}}
-    <li class="list-group-item text-muted small">Created by {{createdBy}}</li>
+    <li class="list-group-item"><strong>{{t "contractor.rfqs.projectColon"}}</strong> {{project}}</li>
+    <li class="list-group-item"><strong>{{t "contractor.rfqs.wantedColon"}}</strong> {{slotStart}} - {{slotEnd}}</li>
+    <li class="list-group-item"><strong>{{t "contractor.rfqs.dueColon"}}</strong> {{due}}</li>
+    {{#if note}}<li class="list-group-item"><strong>{{t "contractor.rfqs.noteLabel"}}</strong> {{note}}</li>{{/if}}
+    <li class="list-group-item text-muted small">{{t "contractor.rfqs.createdBy" name=createdBy}}</li>
   </ul>
-  {{#if isDraft}}{{#unless canSend}}<div id="send-help" class="card-footer small text-muted">To send it, add at least one material and invite at least one supplier.</div>{{/unless}}{{/if}}
+  {{#if isDraft}}{{#unless canSend}}<div id="send-help" class="card-footer small text-muted">{{t "contractor.rfqs.sendHelp"}}</div>{{/unless}}{{/if}}
 </div>
 
 <div class="card mb-3">
-  <div class="card-header"><i aria-hidden="true" class="bi bi-boxes"></i> Materials ({{items.length}})</div>
+  <div class="card-header"><i aria-hidden="true" class="bi bi-boxes"></i> {{t "contractor.rfqs.materialsTitle" n=items.length}}</div>
   <div class="table-responsive">
     <table class="table align-middle mb-0">
-      <caption class="visually-hidden">Materials of the RFQ</caption>
+      <caption class="visually-hidden">{{t "contractor.rfqs.itemsCaption"}}</caption>
       <thead><tr>
-        <th scope="col">Material</th><th scope="col" class="text-end">Quantity</th><th scope="col">In the catalog</th>
-        {{#if isDraft}}<th scope="col"><span class="visually-hidden">Actions</span></th>{{/if}}
+        <th scope="col">{{t "cols.material"}}</th><th scope="col" class="text-end">{{t "cols.quantity"}}</th><th scope="col">{{t "contractor.rfqs.inCatalog"}}</th>
+        {{#if isDraft}}<th scope="col"><span class="visually-hidden">{{t "cols.actions"}}</span></th>{{/if}}
       </tr></thead>
       <tbody>
         {{#each items}}
         <tr>
-          <td>{{material}} <div class="small text-muted">{{category}}</div></td>
+          <td>{{material}} <div class="small text-muted">{{statusLabel category "categories"}}</div></td>
           <td class="text-end text-nowrap">
             {{#if ../isDraft}}
               <form class="d-inline-flex gap-1 justify-content-end" hx-put="/rfqs/{{../ID}}/items/{{itemId}}" hx-target="#main" hx-disable="findAll button">
                 <input class="form-control form-control-sm text-end" style="width: 8rem;" type="number" name="quantity" value="{{quantity}}" min="0.01" step="0.01" required
-                       aria-label="Quantity of {{material}} ({{unit}})">
+                       aria-label="{{t "contractor.rfqs.quantityOf" material=material unit=unit}}">
                 <span class="align-self-center">{{unit}}</span>
-                <button class="btn btn-sm btn-outline-primary" title="Save the quantity" aria-label="Save the quantity of {{material}}"><i aria-hidden="true" class="bi bi-check-lg"></i></button>
+                <button class="btn btn-sm btn-outline-primary" title="{{t "contractor.rfqs.saveQuantity"}}" aria-label="{{t "contractor.rfqs.saveQuantityOf" material=material}}"><i aria-hidden="true" class="bi bi-check-lg"></i></button>
               </form>
             {{else}}{{quantity}} {{unit}}{{/if}}
           </td>
-          <td class="small">{{#if offeredBy}}Suppliers: {{offeredBy}} · {{catalogMin}}{{#unless catalogSame}} - {{catalogMax}}{{/unless}} NT$ / {{unit}}{{else}}<span class="text-muted">No listed supplier</span>{{/if}}</td>
+          <td class="small">{{#if offeredBy}}{{t "contractor.rfqs.catalogSuppliers" n=offeredBy}} · {{catalogMin}}{{#unless catalogSame}} - {{catalogMax}}{{/unless}} NT$ / {{unit}}{{else}}<span class="text-muted">{{t "contractor.rfqs.noSupplier"}}</span>{{/if}}</td>
           {{#if ../isDraft}}
           <td class="text-end">
             <button type="button" class="btn btn-sm btn-danger" hx-delete="/rfqs/{{../ID}}/items/{{itemId}}" hx-target="#main"
-                    title="Remove {{material}}" aria-label="Remove {{material}} from the RFQ"><i aria-hidden="true" class="bi bi-trash3-fill"></i></button>
+                    title="{{t "contractor.rfqs.remove" name=material}}" aria-label="{{t "contractor.rfqs.removeFrom" name=material}}"><i aria-hidden="true" class="bi bi-trash3-fill"></i></button>
           </td>
           {{/if}}
         </tr>
@@ -84,54 +83,54 @@
       </tbody>
     </table>
   </div>
-  {{#unless items.length}}<p class="text-muted text-center my-2">No material yet.</p>{{/unless}}
+  {{#unless items.length}}<p class="text-muted text-center my-2">{{t "contractor.rfqs.noMaterial"}}</p>{{/unless}}
   {{#if isDraft}}
   <form class="row g-2 card-body border-top" hx-post="/rfqs/{{ID}}/items" hx-target="#main" hx-disable="findAll button">
     <div class="col-12">
-      <label class="form-label" for="material_search">Add a material</label>
-      <div id="material_buttons" class="d-flex flex-wrap gap-1 mb-2" role="group" aria-label="Material category">
+      <label class="form-label" for="material_search">{{t "contractor.rfqs.addMaterial"}}</label>
+      <div id="material_buttons" class="d-flex flex-wrap gap-1 mb-2" role="group" aria-label="{{t "products.materialCategory"}}">
         {{> deliveries/materialButtons}}
       </div>
-      <input class="form-control mb-1" type="search" id="material_search" name="material_q" placeholder="Type a part of the material name to search" autocomplete="off"
+      <input class="form-control mb-1" type="search" id="material_search" name="material_q" placeholder="{{t "contractor.rfqs.searchMaterial"}}" autocomplete="off"
              hx-get="{{materialUrl}}" hx-trigger="input delay:300ms" hx-include="#material_cat" hx-target="#material_id" hx-swap="innerHTML" hx-sync="this:replace">
     </div>
     <div class="col-md-8">
-      <select class="form-select" id="material_id" name="material_id" required aria-label="Material (search results)">
+      <select class="form-select" id="material_id" name="material_id" required aria-label="{{t "contractor.rfqs.materialResults"}}">
         {{> deliveries/materialOptions}}
       </select>
     </div>
     <div class="col-6 col-md-2">
-      <input class="form-control" type="number" id="quantity" name="quantity" min="0.01" step="0.01" placeholder="Quantity" aria-label="Quantity" required>
+      <input class="form-control" type="number" id="quantity" name="quantity" min="0.01" step="0.01" placeholder="{{t "contractor.rfqs.quantity"}}" aria-label="{{t "contractor.rfqs.quantity"}}" required>
     </div>
     <div class="col-6 col-md-2">
-      <button class="btn btn-primary w-100"><i aria-hidden="true" class="bi bi-plus-circle-fill"></i> Add</button>
+      <button class="btn btn-primary w-100"><i aria-hidden="true" class="bi bi-plus-circle-fill"></i> {{t "contractor.rfqs.add"}}</button>
     </div>
   </form>
   {{/if}}
 </div>
 
 <div class="card mb-3">
-  <div class="card-header"><i aria-hidden="true" class="bi bi-truck"></i> Invited suppliers ({{suppliers.length}})</div>
+  <div class="card-header"><i aria-hidden="true" class="bi bi-truck"></i> {{t "contractor.rfqs.invited" n=suppliers.length}}</div>
   <div class="table-responsive">
     <table class="table align-middle mb-0">
-      <caption class="visually-hidden">Invited suppliers</caption>
+      <caption class="visually-hidden">{{t "contractor.rfqs.invitedCaption"}}</caption>
       <thead><tr>
-        <th scope="col">Supplier</th><th scope="col">Offers in the catalog</th><th scope="col">Rating</th>
-        {{#unless isDraft}}<th scope="col">Quotation</th>{{/unless}}
-        {{#if isDraft}}<th scope="col"><span class="visually-hidden">Actions</span></th>{{/if}}
+        <th scope="col">{{t "cols.supplier"}}</th><th scope="col">{{t "contractor.rfqs.offers"}}</th><th scope="col">{{t "cols.rating"}}</th>
+        {{#unless isDraft}}<th scope="col">{{t "contractor.rfqs.quotation"}}</th>{{/unless}}
+        {{#if isDraft}}<th scope="col"><span class="visually-hidden">{{t "cols.actions"}}</span></th>{{/if}}
       </tr></thead>
       <tbody>
         {{#each suppliers}}
         <tr>
           <td>{{name}}</td>
-          <td class="small">{{offers}} of {{../items.length}} materials</td>
-          <td class="small">{{#if ratingText}}<span class="stars">★</span> {{ratingText}}{{else}}<span class="text-muted">No rating yet</span>{{/if}}</td>
-          {{#unless ../isDraft}}<td class="text-nowrap">{{#if answered}}<span class="badge text-bg-success">Answered</span>{{else}}<span class="badge text-bg-light border">Waiting</span>{{/if}}
-            <a class="btn btn-sm btn-outline-primary ms-1" href="/messages/rfq/{{../ID}}/{{orgId}}" hx-boost="true" hx-target="#main" aria-label="Messages with {{name}}"><i aria-hidden="true" class="bi bi-chat-dots"></i> Messages</a></td>{{/unless}}
+          <td class="small text-nowrap">{{t "contractor.rfqs.offersCount" n=offers total=../items.length}}</td>
+          <td class="small">{{#if ratingText}}<span class="stars">★</span> {{ratingText}}{{else}}<span class="text-muted">{{t "seller.noRatingShort"}}</span>{{/if}}</td>
+          {{#unless ../isDraft}}<td class="text-nowrap">{{#if answered}}<span class="badge text-bg-success">{{t "contractor.rfqs.answered"}}</span>{{else}}<span class="badge text-bg-light border">{{t "contractor.rfqs.waiting"}}</span>{{/if}}
+            <a class="btn btn-sm btn-outline-primary ms-1" href="/messages/rfq/{{../ID}}/{{orgId}}" hx-boost="true" hx-target="#main" aria-label="{{t "contractor.rfqs.messagesWith" name=name}}"><i aria-hidden="true" class="bi bi-chat-dots"></i> {{t "contractor.rfqs.messages"}}</a></td>{{/unless}}
           {{#if ../isDraft}}
           <td class="text-end">
             <button type="button" class="btn btn-sm btn-danger" hx-delete="/rfqs/{{../ID}}/suppliers/{{orgId}}" hx-target="#main"
-                    title="Remove {{name}}" aria-label="Remove {{name}} from the RFQ"><i aria-hidden="true" class="bi bi-trash3-fill"></i></button>
+                    title="{{t "contractor.rfqs.remove" name=name}}" aria-label="{{t "contractor.rfqs.removeFrom" name=name}}"><i aria-hidden="true" class="bi bi-trash3-fill"></i></button>
           </td>
           {{/if}}
         </tr>
@@ -139,22 +138,22 @@
       </tbody>
     </table>
   </div>
-  {{#unless suppliers.length}}<p class="text-muted text-center my-2">No supplier invited yet.</p>{{/unless}}
+  {{#unless suppliers.length}}<p class="text-muted text-center my-2">{{t "contractor.rfqs.noInvite"}}</p>{{/unless}}
   {{#if isDraft}}
   <form class="row g-2 card-body border-top" hx-post="/rfqs/{{ID}}/suppliers" hx-target="#main" hx-disable="findAll button">
     <div class="col-12">
-      <label class="form-label" for="supplier_search">Invite a supplier</label>
-      <input class="form-control mb-1" type="search" id="supplier_search" name="q" placeholder="Type a part of the supplier name to search" autocomplete="off"
+      <label class="form-label" for="supplier_search">{{t "contractor.rfqs.inviteSupplier"}}</label>
+      <input class="form-control mb-1" type="search" id="supplier_search" name="q" placeholder="{{t "contractor.rfqs.searchSupplier"}}" autocomplete="off"
              hx-get="/rfqs/{{ID}}/suppliers" hx-trigger="input delay:300ms" hx-target="#org_id" hx-swap="innerHTML" hx-sync="this:replace" aria-describedby="invite-help">
-      <div id="invite-help" class="form-text">The suppliers that offer the most materials of this RFQ in their catalog are first.</div>
+      <div id="invite-help" class="form-text">{{t "contractor.rfqs.inviteHelp"}}</div>
     </div>
     <div class="col-md-10">
-      <select class="form-select" id="org_id" name="org_id" required aria-label="Supplier (search results)">
+      <select class="form-select" id="org_id" name="org_id" required aria-label="{{t "contractor.rfqs.supplierResults"}}">
         {{#with invite}}{{> rfqs/supplierOptions}}{{/with}}
       </select>
     </div>
     <div class="col-md-2">
-      <button class="btn btn-primary w-100"><i aria-hidden="true" class="bi bi-person-plus-fill"></i> Invite</button>
+      <button class="btn btn-primary w-100"><i aria-hidden="true" class="bi bi-person-plus-fill"></i> {{t "contractor.rfqs.invite"}}</button>
     </div>
   </form>
   {{/if}}
@@ -162,48 +161,48 @@
 
 {{#if showQuotations}}
 <div class="card mb-3">
-  <div class="card-header"><i aria-hidden="true" class="bi bi-receipt"></i> Quotations ({{quotations.length}} of {{suppliers.length}} suppliers)</div>
+  <div class="card-header"><i aria-hidden="true" class="bi bi-receipt"></i> {{t "contractor.rfqs.quotationCount" n=quotations.length total=suppliers.length}}</div>
   {{#if isAwarded}}
     <div class="card-body border-bottom">
-      <i aria-hidden="true" class="bi bi-trophy text-success"></i> <strong>Awarded.</strong> These deliveries were created from the accepted quotation:
+      <i aria-hidden="true" class="bi bi-trophy text-success"></i> <strong>{{t "contractor.rfqs.awarded"}}</strong> {{t "contractor.rfqs.createdDeliveries"}}
       {{#each deliveries}}<a class="ms-1" href="/deliveries/{{ID}}" hx-boost="true" hx-target="#main">#{{ID}} {{material}}</a> <span class="badge text-bg-light border">{{statusLabel status}}</span>{{/each}}
     </div>
   {{/if}}
   {{#if canAward}}{{#unless duePassed}}
-    <div class="card-body border-bottom small text-muted">The suppliers can still answer until {{due}}. You can accept a quotation now or wait for more.</div>
+    <div class="card-body border-bottom small text-muted">{{t "contractor.rfqs.answerUntil" due=due}}</div>
   {{/unless}}{{/if}}
   {{#if quotations.length}}
   <div class="table-responsive">
     <table class="table align-middle mb-0">
-      <caption class="visually-hidden">Quotations side by side (unit prices in NT$; the lowest price of each material is marked)</caption>
+      <caption class="visually-hidden">{{t "contractor.rfqs.compare"}}</caption>
       <thead><tr>
-        <th scope="col">Supplier</th>
+        <th scope="col">{{t "cols.supplier"}}</th>
         {{#each items}}<th scope="col" class="text-end">{{material}}<div class="small fw-normal text-muted">{{quantity}} {{unit}}, NT$ / {{unit}}</div></th>{{/each}}
-        <th scope="col" class="text-end">Total (NT$)</th>
-        <th scope="col" class="text-end">Lead time</th>
-        <th scope="col">Decision</th>
+        <th scope="col" class="text-end">{{t "contractor.rfqs.total"}}</th>
+        <th scope="col" class="text-end">{{t "contractor.rfqs.leadTime"}}</th>
+        <th scope="col">{{t "contractor.rfqs.decision"}}</th>
       </tr></thead>
       <tbody>
         {{#each quotations}}
         <tr class="{{#if accepted}}table-success{{/if}}{{#if notChosen}}text-muted{{/if}}">
           <td>
-            {{supplier}} {{#if cheapest}}<span class="badge text-bg-success">Cheapest</span>{{/if}}
+            {{supplier}} {{#if cheapest}}<span class="badge text-bg-success">{{t "contractor.rfqs.cheapest"}}</span>{{/if}}
             <div class="small text-muted">{{#if ratingText}}<span class="stars">★</span> {{ratingText}} · {{/if}}{{submittedAt}}</div>
             {{#if note}}<div class="small fst-italic">{{note}}</div>{{/if}}
           </td>
-          {{#each cells}}<td class="text-end{{#if lowest}} fw-bold text-success{{/if}}">{{price}}{{#if lowest}}<span class="visually-hidden"> (lowest)</span>{{/if}}</td>{{/each}}
+          {{#each cells}}<td class="text-end{{#if lowest}} fw-bold text-success{{/if}}">{{price}}{{#if lowest}}<span class="visually-hidden"> {{t "contractor.rfqs.lowest"}}</span>{{/if}}</td>{{/each}}
           <td class="text-end fw-semibold">{{total}}</td>
-          <td class="text-end text-nowrap">{{#if leadTime}}{{leadTime}} days{{else}}-{{/if}}</td>
+          <td class="text-end text-nowrap">{{#if leadTime}}{{t "products.days" n=leadTime}}{{else}}-{{/if}}</td>
           <td class="text-nowrap">
             {{#if ../canAward}}
               <button type="button" class="btn btn-sm btn-success" hx-post="/rfqs/{{../ID}}/award" hx-vals='{"quotation_id": "{{quotationId}}"}' hx-target="#main"
-                      hx-confirm="Accept the quotation of {{supplier}} (total NT$ {{total}})? One delivery per material is created for this supplier, and the other suppliers see that another quotation was chosen. This cannot be undone."
-                      aria-label="Accept the quotation of {{supplier}}">
-                <i aria-hidden="true" class="bi bi-check-circle-fill"></i> Accept
+                      hx-confirm="{{t "contractor.rfqs.acceptConfirm" supplier=supplier total=total}}"
+                      aria-label="{{t "contractor.rfqs.acceptAria" supplier=supplier}}">
+                <i aria-hidden="true" class="bi bi-check-circle-fill"></i> {{t "contractor.rfqs.accept"}}
               </button>
             {{/if}}
-            {{#if accepted}}<span class="badge text-bg-success">Accepted</span>{{/if}}
-            {{#if notChosen}}<span class="badge text-bg-secondary">Not chosen</span>{{/if}}
+            {{#if accepted}}<span class="badge text-bg-success">{{t "contractor.rfqs.accepted"}}</span>{{/if}}
+            {{#if notChosen}}<span class="badge text-bg-secondary">{{t "contractor.rfqs.notChosen"}}</span>{{/if}}
           </td>
         </tr>
         {{/each}}
@@ -211,7 +210,7 @@
     </table>
   </div>
   {{else}}
-    <p class="text-muted text-center my-3">No quotation yet. The invited suppliers see this RFQ in their menu "RFQs".</p>
+    <p class="text-muted text-center my-3">{{t "contractor.rfqs.noQuotation"}}</p>
   {{/if}}
 </div>
 {{/if}}

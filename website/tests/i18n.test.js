@@ -234,3 +234,42 @@ test('the shop, a material page and the product table in Chinese', async t => {
     assert.match(catalog, /供應商評分/);
     assert.doesNotMatch(catalog, /Find products|All categories|Supplier rating/);
 });
+
+// 承包商的詢價單（第 4b 步）/ The RFQs of the contractor (step 4b)
+test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/rfqs');
+
+    const list = (await pm.get('/rfqs')).body;
+    assert.match(list, /<h1 class="h2">詢價單<\/h1>/);
+    assert.match(list, /placeholder="用編號、標題或工程專案搜尋"/);
+    assert.match(list, /交貨日/);
+    assert.match(list, /目前還沒有詢價單。/);
+    assert.doesNotMatch(list, /Requests for quotation|New RFQ/);
+
+    const form = (await pm.get('/rfqs/new')).body;
+    assert.match(form, /報價截止日/);
+    assert.match(form, />選擇工程專案</);
+    assert.doesNotMatch(form, /Create draft|Choose a project/);
+
+    // 建立草稿並加入材料，明細頁全部是中文 / Create a draft with a material: the detail page is all in Chinese
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    const created = await pm.post('/rfqs', { title: '12F 混凝土', project_id: project.project_id,
+        slot_start: '2099-01-10T08:00', slot_end: '2099-01-10T12:00', due_date: '2099-01-05', note: '' });
+    const id = created.body.match(/詢價單 #(\d+)：12F 混凝土/)[1];
+    const detail = (await pm.post('/rfqs/' + id + '/items', { material_id: '90000303', quantity: '5' })).body;
+    assert.match(detail, /這是草稿：/);
+    assert.match(detail, /材料（1）/);
+    assert.match(detail, /受邀的供應商（0）/);
+    assert.match(detail, /hx-confirm="確定刪除草稿詢價單 #\d+，連同它的材料和供應商嗎？"/);
+    assert.match(detail, /aria-label="Rebar SD420 的數量（ton）"/, 'the material name and unit are user data');
+    assert.match(detail, /至少加入一項材料、邀請一家供應商，才能送出。/);
+    assert.doesNotMatch(detail, /This is a draft|Invited suppliers|General data/);
+
+    // 邀請供應商的下拉選單（HTMX 單獨載入的片段）/ The supplier options (a part that HTMX loads on its own)
+    const options = (await pm.get('/rfqs/' + id + '/suppliers?q=Test')).body;
+    assert.match(options, /選擇供應商（找到 1 家）/);
+    assert.match(options, /Test Supplier - 提供 1 項材料中的 0 項/);
+});
