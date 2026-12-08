@@ -192,7 +192,7 @@ app.post('/', async (req, res) => {
         });
         const about = await notify.aboutDelivery(db(), result.insertId);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
-            'New delivery #' + about.ID + ' from ' + about.contractor + ': ' + about.material + ' for ' + about.project + '.', notify.pages.supplier(about.ID), req.user.id);
+            notify.text('newDelivery', { id: about.ID, contractor: about.contractor, material: about.material, project: about.project }), notify.pages.supplier(about.ID), req.user.id);
         await showList(req, res, req.t('msg.delivery.created', { id: result.insertId }));
     }
     catch (err) {
@@ -327,7 +327,7 @@ app.put('/:id', async (req, res) => {
         if (result.affectedRows > 0) {
             const about = await notify.aboutDelivery(db(), id);
             await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
-                'Delivery #' + id + ' (' + about.material + ') was changed by ' + about.contractor + ': please check the quantity and the time slot.',
+                notify.text('changed', { id: id, material: about.material, contractor: about.contractor }),
                 notify.pages.supplier(id), req.user.id);
         }
         res.render('deliveries/rowToast', Object.assign(fresh, { message: req.t('msg.delivery.updated', { id: id }), kind: 'success' }));
@@ -356,7 +356,7 @@ app.delete('/:id', async (req, res) => {
             return fail(res, req.t('msg.delivery.onlyScheduledDelete'), 409);
         }
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
-            'Delivery #' + about.ID + ' (' + about.material + ' for ' + about.project + ') was cancelled by ' + about.contractor + '.', '/assigned', req.user.id);
+            notify.text('cancelled', { id: about.ID, material: about.material, project: about.project, contractor: about.contractor }), '/assigned', req.user.id);
         // Nothing except the message: hx-swap="delete" of the button removes the row (HTMX 4 does not swap an empty response next to a partial) and the message goes to #toast.
         res.render('toast', { message: req.t('msg.delivery.deleted', { id: req.params.id }), kind: 'success' });
     }

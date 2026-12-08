@@ -146,7 +146,7 @@ app.post('/', async (req, res) => {
         }
         // The contractor (and the inspectors, when the delivery waits for the inspection) learn that a document is there.
         await tellAbout(b.delivery_id, about =>
-            about.supplier + ' added a ' + b.doc_type + ' to delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
+            notify.text('docAdded', { supplier: about.supplier, docType: b.doc_type, id: about.ID, material: about.material }), req.user.id);
         await showList(req, res, req.t('msg.document.added', { name: f.name }));
     }
     catch (err) {
@@ -202,11 +202,11 @@ app.put('/:id', async (req, res) => {
         const newType = req.body.doc_type;
         if (f) {
             await tellAbout(row.deliveryId, about =>
-                about.supplier + ' replaced the file of the ' + newType + ' of delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
+                notify.text('docReplaced', { supplier: about.supplier, docType: newType, id: about.ID, material: about.material }), req.user.id);
         }
         else if (newType !== row.docType) {
             await tellAbout(row.deliveryId, about =>
-                about.supplier + ' changed a document of delivery #' + about.ID + ' (' + about.material + ') from ' + row.docType + ' to ' + newType + '.', req.user.id);
+                notify.text('docChanged', { supplier: about.supplier, id: about.ID, material: about.material, oldType: row.docType, newType: newType }), req.user.id);
         }
 
         const fresh = await findDocument(id, orgId);
@@ -232,7 +232,7 @@ app.delete('/:id', async (req, res) => {
         if (row && row.storedName) await removeFiles([row.storedName]);
         // 告訴承包商（與檢驗員）文件被刪了 / Tell the contractor (and the inspectors) that the document is gone
         if (row) await tellAbout(row.deliveryId, about =>
-            about.supplier + ' deleted the ' + row.docType + ' (' + row.fileName + ') of delivery #' + about.ID + ' (' + about.material + ').', req.user.id);
+            notify.text('docDeleted', { supplier: about.supplier, docType: row.docType, file: row.fileName, id: about.ID, material: about.material }), req.user.id);
         // Nothing except the message: hx-swap="delete" of the button removes the row (HTMX 4 does not swap an empty response next to a partial) and the message goes to #toast.
         res.render('toast', { message: req.t('msg.document.deleted', { id: req.params.id }), kind: 'success' });
     }

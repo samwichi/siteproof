@@ -4,6 +4,7 @@
 const express = require('express');
 const { fail } = require('../lib/respond');
 const { readList } = require('../lib/listing');
+const { fromEnglish } = require('../lib/i18n');
 const app = express.Router();
 
 const db = () => app.connection.promise();
@@ -25,13 +26,14 @@ const LIST = {
     defaultOrder: 'n.created_at DESC'
 };
 
-const prepare = row => Object.assign(row, { isNew: Boolean(row.isNew) });
+// 通知存的是英文，依使用者的語言顯示 / The notifications are stored in English and shown in the language of the user
+const prepare = req => row => Object.assign(row, { isNew: Boolean(row.isNew), text: fromEnglish(req.lang, row.text, 'notices') });
 
 const unreadOf = async userId =>
     Number((await db().execute('SELECT COUNT(*) AS n FROM notification WHERE user_id = ? AND read_at IS NULL', [userId]))[0][0].n);
 
 async function showList(req, res, message) {
-    const data = await readList(db(), req, LIST, SELECT_NOTIFICATIONS, [req.user.id], prepare);
+    const data = await readList(db(), req, LIST, SELECT_NOTIFICATIONS, [req.user.id], prepare(req));
     data.unread = await unreadOf(req.user.id);          // the badge of the page is sent with the list (an <hx-partial>)
     res.render('notifications/index', Object.assign(data, { message: message, kind: 'success' }));
 }

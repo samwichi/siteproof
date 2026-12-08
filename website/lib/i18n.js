@@ -69,10 +69,60 @@ function statusHelper(code, ...args) {
     return label(options.data && options.data.root ? options.data.root.lang : DEFAULT, code, prefix);
 }
 
+// ---------- 存成英文的句子，顯示時翻譯 / Sentences stored in English, translated when they are shown ----------
+// 通知存在資料庫裡的是英文句子（lib/notify.js 用 locales 的英文模板組成）。顯示時拿它去比對同一群組的每個英文模板，
+// 對上了就取出參數、填進使用者語言的模板；對不上（例如舊的句型、被截斷的長句）就照原文顯示。資料庫結構不用改。
+// The notifications are stored as English sentences (lib/notify.js builds them from the English templates of the locales).
+// When one is shown, it is compared with every English template of the same group; on a match the values are taken out and
+// put into the template of the language of the user. Without a match (an old wording, a long sentence that was cut) it is
+// shown as it is. The database needs no change.
+
+// 參數本身是英文代碼或英文名稱時，用哪個群組翻譯（反查英文值）/ Values that are English codes or names, and the group that translates them (found by their English value)
+const VALUE_GROUPS = { docType: 'docTypes', oldType: 'docTypes', newType: 'docTypes', decision: 'contractor.deliveries.decisions', role: 'roles' };
+
+// 一個群組的英文模板變成 [key, 正規表示式]，算一次就記住 / The English templates of a group as [key, regular expression], made once
+const PATTERNS = {};
+function patterns(group) {
+    if (!PATTERNS[group]) {
+        const texts = group.split('.').reduce((obj, part) => obj && obj[part], TEXTS[DEFAULT]) || {};
+        PATTERNS[group] = Object.entries(texts).map(([key, text]) => {
+            // 模板的文字照字面比對，{name} 變成具名群組 / The text of the template is matched literally, {name} becomes a named group
+            const source = text.split(/(\{\w+\})/).map(part => {
+                const name = /^\{(\w+)\}$/.exec(part);
+                return name ? '(?<' + name[1] + '>[\\s\\S]+?)' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }).join('');
+            return [key, new RegExp('^' + source + '$')];
+        });
+    }
+    return PATTERNS[group];
+}
+
+// 英文值 → 使用者語言的文字（找不到就照原樣）/ An English value in the language of the user (unchanged when it is not found)
+function translateValue(lang, group, value) {
+    const english = group.split('.').reduce((obj, part) => obj && obj[part], TEXTS[DEFAULT]) || {};
+    const code = Object.keys(english).find(c => english[c] === value);
+    return code === undefined ? value : (lookup(lang, group + '.' + code) ?? value);
+}
+
+// 把群組裡某個英文模板組成的句子翻成 lang / Translate into lang a sentence made from one of the English templates of the group
+function fromEnglish(lang, text, group) {
+    if (!LANGS.includes(lang) || lang === DEFAULT || !text) return text;
+    for (const [key, regex] of patterns(group)) {
+        const match = regex.exec(text);
+        if (!match) continue;
+        const params = {};
+        for (const [name, value] of Object.entries(match.groups || {})) {
+            params[name] = VALUE_GROUPS[name] ? translateValue(lang, VALUE_GROUPS[name], value) : value;
+        }
+        return translate(lang, group + '.' + key, params);
+    }
+    return text;
+}
+
 // 存使用者的選擇（不是登入資料，所以不簽章；讀的時候只接受清單裡的值）
 // Keep the choice of the user (not login data, so it is not signed; only the values of the list are accepted when it is read)
 function remember(res, lang) {
     res.cookie(COOKIE, pick(lang), { maxAge: ONE_YEAR, httpOnly: true, sameSite: 'lax' });
 }
 
-module.exports = { LANGS, DEFAULT, TEXTS, translate, label, middleware, helper, statusHelper, remember };
+module.exports = { LANGS, DEFAULT, TEXTS, translate, label, fromEnglish, middleware, helper, statusHelper, remember };

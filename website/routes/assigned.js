@@ -110,12 +110,12 @@ app.put('/:id', async (req, res) => {
             }));
         }
         const about = await notify.aboutDelivery(db(), id);
-        const words = { PREPARING: 'is being prepared', IN_TRANSIT: 'is on the way', DELIVERED: 'has arrived at the site' };
+        const words = { PREPARING: 'preparing', IN_TRANSIT: 'inTransit', DELIVERED: 'delivered' };     // notices.<key>
         await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM',
-            'Delivery #' + id + ' (' + about.material + ', ' + about.supplier + ') ' + words[to] + '.', notify.pages.contractor(id), req.user.id);
+            notify.text(words[to], { id: id, material: about.material, supplier: about.supplier }), notify.pages.contractor(id), req.user.id);
         if (to === 'DELIVERED') {
             await notify.toInspectors(db(), about.contractorId,
-                'Delivery #' + id + ' (' + about.material + ') arrived at ' + about.project + ': ready to inspect.', notify.pages.inspector(id), req.user.id);
+                notify.text('readyToInspect', { id: id, material: about.material, project: about.project }), notify.pages.inspector(id), req.user.id);
         }
         res.render('assigned/rowToast', Object.assign(fresh, {
             message: req.t('msg.assigned.nowStatus', { id: id, status: req.label(to) }),
@@ -153,7 +153,7 @@ app.put('/:id/decline', async (req, res) => {
     if (result.affectedRows === 0) return fail(res, req.t('msg.assigned.onlyScheduled'), 409);
     const about = await notify.aboutDelivery(db(), req.params.id);
     await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM',
-        about.supplier + ' declined delivery #' + about.ID + ' (' + about.material + '): "' + reason + '". Please change or delete it.',
+        notify.text('declined', { supplier: about.supplier, id: about.ID, material: about.material, reason: reason }),
         notify.pages.contractor(about.ID), req.user.id);
     const fresh = await findAssigned(req.params.id, req.user.orgId);
     res.render('assigned/rowToast', Object.assign(fresh, { message: req.t('msg.assigned.declined', { id: fresh.ID }), kind: 'success' }));
@@ -170,7 +170,7 @@ app.delete('/:id/decline', async (req, res) => {
     if (result.affectedRows === 0) return fail(res, req.t('msg.assigned.notDeclined'), 409);
     const about = await notify.aboutDelivery(db(), req.params.id);
     await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM',
-        about.supplier + ' accepted delivery #' + about.ID + ' (' + about.material + ') after all.', notify.pages.contractor(about.ID), req.user.id);
+        notify.text('acceptedAgain', { supplier: about.supplier, id: about.ID, material: about.material }), notify.pages.contractor(about.ID), req.user.id);
     const fresh = await findAssigned(req.params.id, req.user.orgId);
     res.render('assigned/rowToast', Object.assign(fresh, { message: req.t('msg.assigned.acceptedAgain', { id: fresh.ID }), kind: 'success' }));
 });

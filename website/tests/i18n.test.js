@@ -698,3 +698,45 @@ test('Supplier messages in Chinese: assigned deliveries, products, documents and
 
     assert.match((await supplier.post('/quotations/999999999', {})).body, /找不到這張詢價單。/);
 });
+
+// 通知存英文、顯示時翻譯（第 8a 步）/ Notifications stored in English and translated when shown (step 8a)
+test('every English notification template is translated back, also with commas, dots and brackets in the names', () => {
+    // 名稱裡故意放容易混淆的標點。限制：名稱裡剛好有模板的分隔字（例如公司名含「: 」）時，切點可能錯位
+    // Names with confusing punctuation on purpose. Limit: a name that contains the separator of the template (a company name with ": ") may be split at the wrong place
+    const values = { id: 12, material: 'Rebar SD420 (10 mm)', supplier: 'Formosa Build Co., Ltd.', contractor: 'Taipei Build (North) Co.',
+        project: 'Tower A, Phase 2', reason: 'Too early: "8:00", please', file: 'mill (1).pdf', score: 4, accepted: 3, received: 5,
+        unit: 'ton', docType: 'Mill Certificate', oldType: 'Other', newType: 'Delivery Note', decision: 'Partially accepted' };
+    // 代碼類的值翻成中文 / The values that are codes are translated
+    const chinese = Object.assign({}, values, { docType: '出廠證明書', oldType: '其他', newType: '送貨單', decision: '部分合格' });
+    const keys = Object.keys(i18n.TEXTS.en.notices);
+    assert.ok(keys.length >= 19);
+    for (const key of keys) {
+        const english = i18n.translate('en', 'notices.' + key, values);
+        assert.doesNotMatch(english, /\{\w+\}/, key + ' has all its values');
+        assert.equal(i18n.fromEnglish('zh-TW', english, 'notices'), i18n.translate('zh-TW', 'notices.' + key, chinese), key);
+        assert.equal(i18n.fromEnglish('en', english, 'notices'), english, 'English stays as it is');
+    }
+    // 對不上任何模板的句子照原文 / A sentence that matches no template stays as it is
+    assert.equal(i18n.fromEnglish('zh-TW', 'Something else happened.', 'notices'), 'Something else happened.');
+    assert.equal(i18n.fromEnglish('zh-TW', '', 'notices'), '');
+});
+
+test('a notification about a delivery is shown in Chinese to a Chinese user and in English to an English user', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '2', unit_price: '100', slot_start: '2099-04-10T08:00', slot_end: '2099-04-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    // 存在資料庫裡的是英文 / The database keeps the English sentence
+    const [[stored]] = await db.query('SELECT text FROM notification WHERE text LIKE ? ORDER BY notification_id DESC LIMIT 1', ['New delivery #' + delivery.id + ' %']);
+    assert.equal(stored.text, 'New delivery #' + delivery.id + ' from Test Contractor: Rebar SD420 for Test Tower.');
+    assert.match((await supplier.get('/notifications')).body, new RegExp('New delivery #' + delivery.id + ' from Test Contractor: Rebar SD420 for Test Tower\.'));
+
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    assert.match((await supplier.get('/notifications')).body, new RegExp('Test Contractor 建立了新的交貨 #' + delivery.id + '：Rebar SD420，用於 Test Tower。'));
+});
