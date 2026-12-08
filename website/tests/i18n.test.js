@@ -659,3 +659,31 @@ test('Messages in Chinese: registration, upload, password change and no access',
     assert.match(denied.body, /你沒有權限開啟這個頁面。/);
     assert.match((await pm.get('/files/document/999999999')).body, /找不到這份文件。/);
 });
+
+// 供應商頁的提示訊息（第 7d 步）/ The messages of the supplier pages (step 7d)
+test('Supplier messages in Chinese: assigned deliveries, products, documents and quotations', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '2', unit_price: '100', slot_start: '2099-03-10T08:00', slot_end: '2099-03-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/assigned');
+    // 狀態名稱也是中文 / The status name is in Chinese too
+    assert.match((await supplier.put('/assigned/' + delivery.id, { from: 'SCHEDULED' })).body, new RegExp('交貨 #' + delivery.id + ' 現在是「備貨中」。'));
+    assert.match((await supplier.put('/assigned/' + delivery.id, { from: 'NOPE' })).body, /供應商不能變更這個狀態。/);
+    assert.match((await supplier.put('/assigned/999999999', { from: 'SCHEDULED' })).body, /找不到這筆交貨。/);
+
+    assert.match((await supplier.post('/products', { material_id: '90000303', price_min: '', price_max: '5' })).body, /請輸入最低單價（0 或以上）。/);
+    assert.match((await supplier.put('/products/999999999', { price_min: '1', price_max: '5' })).body, /找不到這個產品。/);
+
+    const form = new FormData();
+    form.append('doc_type', 'NOPE');
+    assert.match((await supplier.post('/documents', form)).body, /請選擇文件類型。/);
+
+    assert.match((await supplier.post('/quotations/999999999', {})).body, /找不到這張詢價單。/);
+});
