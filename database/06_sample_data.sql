@@ -13,6 +13,12 @@
 
 USE siteproof;
 
+-- 時區：和網站一樣用台灣時間（app.js 的 TIME_ZONE）。沒有這行時，MySQL 用容器的時區（UTC），
+-- CURDATE() 在台灣早上 8 點前會是昨天，寫進 TIMESTAMP 欄位的時間（例如交貨歷程）會差 8 小時。
+-- Time zone: Taiwan time, as the website (TIME_ZONE of app.js). Without this line MySQL uses the time zone of the container (UTC):
+-- CURDATE() is yesterday before 8:00 in Taiwan, and the times written into TIMESTAMP columns (the delivery history) are 8 hours off.
+SET time_zone = '+08:00';
+
 -- 6.1 Two contractors and one third-party inspection company. The given file has only suppliers, so these are new (ids 9000000x are not used by the file).
 --     All of them are APPROVED (the default of the column status).
 INSERT INTO organization (org_id, org_name, org_type, address, phone, email) VALUES
