@@ -4,13 +4,11 @@
 const express = require('express');
 const { fail, sqlMessage } = require('../lib/respond');
 const { readList } = require('../lib/listing');
-const { ROLE_NAMES } = require('../lib/auth');
 const { resetPassword } = require('../lib/password');
 const app = express.Router();
 
 const db = () => app.connection.promise();
 
-const TYPE_NAMES = { CONTRACTOR: 'Contractor', SUPPLIER: 'Supplier', INSPECTION: 'Inspection company' };
 const BADGES = { PENDING: 'warning', APPROVED: 'success', REJECTED: 'danger' };
 
 // ---------- the list of all companies (waiting companies first) ----------
@@ -28,19 +26,18 @@ const SELECT_COMPANIES = `
 const HAS_ACCOUNT = 'EXISTS (SELECT 1 FROM user_account u WHERE u.org_id = o.org_id)';
 const HAS_SAME_NAME = 'EXISTS (SELECT 1 FROM organization x WHERE x.org_name = o.org_name AND x.org_id <> o.org_id)';
 
-const LIST = {
+// 篩選選單的文字依使用者的語言，所以每次請求才組出設定 / The texts of the filters are in the language of the user, so the settings are made for each request
+const list = req => ({
     search: ['o.org_id', 'o.org_name', 'o.email', 'o.phone', 'o.address'],
     filters: [
-        { name: 'type', label: 'type', allLabel: 'All types', options: [
-            { value: 'CONTRACTOR', label: TYPE_NAMES.CONTRACTOR, sql: "o.org_type = 'CONTRACTOR'" },
-            { value: 'SUPPLIER', label: TYPE_NAMES.SUPPLIER, sql: "o.org_type = 'SUPPLIER'" },
-            { value: 'INSPECTION', label: TYPE_NAMES.INSPECTION, sql: "o.org_type = 'INSPECTION'" }] },
+        { name: 'type', label: req.t('admin.index.typeFilter'), allLabel: req.t('admin.index.allTypes'), options: ['CONTRACTOR', 'SUPPLIER', 'INSPECTION'].map(type => (
+            { value: type, label: req.label(type, 'orgTypes'), sql: "o.org_type = '" + type + "'" })) },
         // The normal view: the companies that are in use (they have an account) and the ones that wait for the approval.
-        { name: 'scope', label: 'accounts', default: 'registered', options: [
-            { value: 'registered', label: 'With an account', sql: "o.status = 'PENDING' OR " + HAS_ACCOUNT },
-            { value: 'all', label: 'All companies' },
-            { value: 'none', label: 'Without an account', sql: 'NOT ' + HAS_ACCOUNT },
-            { value: 'samename', label: 'Same name as another', sql: HAS_SAME_NAME }] }
+        { name: 'scope', label: req.t('admin.index.scopeFilter'), default: 'registered', options: [
+            { value: 'registered', label: req.t('admin.index.withAccount'), sql: "o.status = 'PENDING' OR " + HAS_ACCOUNT },
+            { value: 'all', label: req.t('admin.index.allCompanies') },
+            { value: 'none', label: req.t('admin.index.withoutAccount'), sql: 'NOT ' + HAS_ACCOUNT },
+            { value: 'samename', label: req.t('admin.index.sameName'), sql: HAS_SAME_NAME }] }
     ],
     statuses: Object.keys(BADGES),
     statusColumn: 'o.status',
@@ -48,20 +45,18 @@ const LIST = {
              registered: 'o.created_at', users: 'users' },
     tieBreak: 'o.org_id',
     defaultOrder: "FIELD(o.status, 'PENDING', 'REJECTED', 'APPROVED'), o.created_at DESC, o.org_name"
-};
+});
 
 function prepare(row) {
-    row.typeName = TYPE_NAMES[row.type];
     row.badge = BADGES[row.status];
     row.encodedName = encodeURIComponent(row.name || '');      // for the link "more with this name"
     return row;
 }
 
 app.get('/', async (req, res) => {
-    const result = await readList(db(), req, LIST, SELECT_COMPANIES, [], prepare);
+    const result = await readList(db(), req, list(req), SELECT_COMPANIES, [], prepare);
     const [[waiting]] = await db().execute("SELECT COUNT(*) AS n FROM organization WHERE status = 'PENDING'");
     result.pending = Number(waiting.n);
-    result.pendingMany = result.pending > 1;
     // In the normal view the companies without an account are not shown: tell how many they are, so that nobody thinks they are lost.
     const scope = result.list.filters.find(f => f.name === 'scope');
     if (scope.value === 'registered') {
@@ -100,7 +95,7 @@ async function showCompany(req, res, message, kind, seconds) {
     const [users] = await db().execute(
         "SELECT full_name AS name, email, role, active, status FROM user_account WHERE org_id = ? AND role <> 'COMPANY' ORDER BY full_name LIMIT " + USERS_SHOWN, [req.params.id]);
     users.forEach(u => {
-        u.roleName = ROLE_NAMES[u.role]; u.isActive = (u.active === 1);
+        u.isActive = (u.active === 1);
         u.isWaiting = (u.status === 'PENDING'); u.isRejected = (u.status === 'REJECTED');
     });
     const [[counted]] = await db().execute("SELECT COUNT(*) AS n FROM user_account WHERE org_id = ? AND role <> 'COMPANY'", [req.params.id]);
@@ -121,7 +116,7 @@ async function showCompany(req, res, message, kind, seconds) {
                      more: Number(n.total) > rows.length };
     }
 
-    res.render('admin/company', { org: org, products: products, sameName: sameName, sameNameMany: sameName.length > 1, accounts: accounts, documents: documents, users: users,
+    res.render('admin/company', { org: org, products: products, sameName: sameName, accounts: accounts, documents: documents, users: users,
                                   userTotal: Number(counted.n), moreUsers: Number(counted.n) > users.length, message: message, kind: kind, seconds: seconds });
 }
 

@@ -442,3 +442,60 @@ test('Company account in Chinese: users, appointments, overview and projects', a
     assert.match(edit, /保留款比例（%）/);
     assert.doesNotMatch(projects + edit, /New project|Retention rate|Update the project/);
 });
+
+// 系統管理員頁（第 5c 步）/ The administrator pages (step 5c)
+test('Administrator in Chinese: companies, one company, all users and all products', async t => {
+    if (guard(t)) return;
+    // 一家同名、等待核准的新公司，以及供應商的一項商品 / A new waiting company with the same name, and one product of the supplier
+    await db.query("INSERT INTO organization (org_id, org_name, org_type, status) VALUES ('90000606', 'Test Supplier', 'SUPPLIER', 'PENDING')");
+    await db.query("INSERT IGNORE INTO supplier_product (org_id, material_id, price_min, price_max) VALUES ('90000202', '90000303', 20000, 20000)");
+    await db.query("UPDATE supplier_product SET lead_time_days = 7, active = 1 WHERE org_id = '90000202' AND material_id = '90000303'");
+
+    const admin = new Browser(baseUrl);
+    await admin.login('admin@test.example.com', testDatabase.PASSWORD);
+    await choose(admin, 'zh-TW', baseUrl + '/admin');
+
+    const list = (await admin.get('/admin')).body;
+    assert.match(list, /<h1 class="h2">公司<\/h1>/);
+    assert.match(list, /有 1 家公司等待你核准（排在最前面）。/);
+    assert.match(list, />所有類型<\/option>/);
+    assert.match(list, />有帳號的公司<\/option>/);
+    assert.match(list, /另有 1 家同名/);
+    assert.match(list, /<td class="text-nowrap">(檢驗公司|供應商)<\/td>/, 'the type is translated');
+    assert.doesNotMatch(list, /waiting for your approval|All types|more with this name|>Supplier<\/td>/);
+
+    // 首頁（檢驗員、公司帳號、系統管理員共用）/ The home page (shared by the inspector, the company account and the administrator)
+    const home = (await admin.get('/')).body;
+    assert.match(home, /，歡迎回來<\/h1>/);
+    assert.match(home, /<p>請用選單中的<strong>公司<\/strong>審核並核准註冊的公司，用<strong>所有使用者<\/strong>查看每個人所屬的公司。<\/p>/);
+    assert.doesNotMatch(home, /Welcome|in the menu/);
+
+    const company = (await admin.get('/admin/companies/90000202')).body;
+    assert.match(company, /<dt class="col-sm-4">類型<\/dt><dd class="col-sm-8">供應商<\/dd>/);
+    assert.match(company, /另有 1 家公司同名<\/h2>/);
+    assert.match(company, /<h2 class="h5">審核<\/h2>/);
+    assert.match(company, /停用這家公司/);
+    assert.match(company, /商品（\d+）/);
+    assert.match(company, />上架中<\/span>/);
+    assert.match(company, /公司的使用者（1）/);
+    assert.match(company, /<td class="text-nowrap">供應商<\/td>/);
+    assert.match(company, />啟用中<\/span>/);
+    assert.doesNotMatch(company, /Decision|Proof documents|Users of the company|>Listed</);
+
+    const users = (await admin.get('/admin/users')).body;
+    assert.match(users, /<h1 class="h2">所有使用者<\/h1>/);
+    assert.match(users, />所有角色<\/option>/);
+    assert.match(users, /aria-label="依角色篩選"/);
+    assert.match(users, /<td class="text-nowrap">檢驗員<\/td>/);
+    assert.doesNotMatch(users, /Everybody who has an account|All roles|>Inspector<\/td>/);
+
+    const products = (await admin.get('/admin/products')).body;
+    assert.match(products, /<h1 class="h2">所有商品<\/h1>/);
+    assert.match(products, />所有上架狀態<\/option>/);
+    assert.match(products, /7 天/);
+    assert.match(products, /交貨天數/);
+    assert.doesNotMatch(products, /All listings|7 days|Lead time/);
+    const one = (await admin.get('/admin/products/company/90000202')).body;
+    assert.match(one, /<h1 class="h2">Test Supplier 的商品<\/h1>/);
+    assert.match(one, /公司頁面<\/a>/);
+});
