@@ -46,12 +46,12 @@ function prepare(row) {
     return row;
 }
 
-async function listSettings() {
+async function listSettings(req) {
     const [categories] = await db().execute('SELECT category_id, category_name FROM material_category ORDER BY category_id');
     return {
         search: ['m.material_name', 'sp.material_id', 's.org_name', 'sp.note'],
-        filters: [{ name: 'category', label: 'category', allLabel: 'All categories',
-                    options: categories.map(c => ({ value: String(c.category_id), label: c.category_name, sql: 'm.category_id = ' + Number(c.category_id) })) }],
+        filters: [{ name: 'category', label: req.t('products.category'), allLabel: req.t('products.allCategories'),
+                    options: categories.map(c => ({ value: String(c.category_id), label: req.label(c.category_name, 'categories'), sql: 'm.category_id = ' + Number(c.category_id) })) }],
         sorts: {
             material: 'm.material_name', supplier: 's.org_name', price: 'sp.price_min', minOrder: 'sp.min_order_qty',
             lead: 'sp.lead_time_days IS NULL, sp.lead_time_days',       // the products without a lead time last
@@ -64,7 +64,7 @@ async function listSettings() {
 
 // ---------- R: search the catalog ----------
 app.get('/', async (req, res) => {
-    res.render('catalog/index', await readList(db(), req, await listSettings(), SELECT_CATALOG, [], prepare));
+    res.render('catalog/index', await readList(db(), req, await listSettings(req), SELECT_CATALOG, [], prepare));
 });
 
 module.exports = app;

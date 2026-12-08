@@ -198,3 +198,39 @@ test('a list in Chinese: search box, filter, clear button and status names', asy
     assert.match(page, /清除/);
     assert.doesNotMatch(page, />All statuses</);
 });
+
+// 承包商的商店與商品表（第 4a 步）/ The shop and the product table of the contractor (step 4a)
+test('the shop, a material page and the product table in Chinese', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/shop');
+
+    const shop = (await pm.get('/shop')).body;
+    assert.match(shop, /歡迎，Test PM/);
+    assert.match(shop, /熱門材料/);
+    assert.match(shop, /我未完成的交貨/);
+    assert.match(shop, /placeholder="搜尋材料或供應商"/);
+    assert.match(shop, /<div class="fw-semibold text-body">材料<\/div>/, 'the category name is translated');
+    assert.match(shop, /0 項材料/, 'the count of a category, with n');
+    assert.doesNotMatch(shop, /Popular materials|My open deliveries|Welcome/);
+
+    // 類別搜尋：標題用翻譯後的類別名稱 / With a category, the heading uses the translated category name
+    assert.match((await pm.get('/shop?q=rebar&category=1')).body, /「材料」中符合「rebar」的材料/);
+
+    const material = (await pm.get('/shop/materials/90000303')).body;
+    assert.match(material, /<a href="\/shop">商店<\/a>/);
+    assert.match(material, /材料 90000303 · 材料 · 計價單位：ton/, 'the unit is user data and stays as it is');
+    assert.match(material, /0 家供應商提供這項材料/);
+    assert.match(material, /目前沒有已核准的供應商提供這項材料。/);
+    assert.match(material, /Rebar SD420/, 'the material name is user data and stays as it is');
+
+    const catalog = (await pm.get('/catalog')).body;
+    assert.match(catalog, /<h1 class="h2">找商品<\/h1>/);
+    assert.match(catalog, /<strong>下單<\/strong>/);
+    assert.match(catalog, /placeholder="用材料、供應商或備註搜尋"/);
+    assert.match(catalog, />所有類別</);
+    assert.match(catalog, /<option value="1"\s*>材料<\/option>/);
+    assert.match(catalog, /供應商評分/);
+    assert.doesNotMatch(catalog, /Find products|All categories|Supplier rating/);
+});

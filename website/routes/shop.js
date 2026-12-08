@@ -21,9 +21,6 @@ const OPEN_DELIVERIES = 3;     // the open deliveries shown on the home page
 const ICONS = { Labor: 'bi-person-gear', Equipment: 'bi-truck-front', Material: 'bi-bricks', Other: 'bi-box-seam' };
 const icon = name => ICONS[name] || 'bi-box-seam';
 
-// "1 supplier", "3 suppliers" (Handlebars cannot compare numbers, so the text is made here).
-const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
-
 const BADGES = { SCHEDULED: 'secondary', PREPARING: 'info', IN_TRANSIT: 'primary', DELIVERED: 'warning', INSPECTED: 'success' };
 
 // The offers of the approved suppliers, one row per material: how many suppliers, the lowest and the highest price.
@@ -43,7 +40,8 @@ const BOUGHT = `
     ) AS counts GROUP BY material_id`;
 
 // The categories with the number of materials that can be bought in each one.
-async function readCategories(chosen) {
+// 數量的文字在這裡用 req.t 組好（Handlebars 不能比較數字）/ The count texts are made here with req.t (Handlebars cannot compare numbers)
+async function readCategories(req, chosen) {
     const [rows] = await db().execute(
         `SELECT c.category_id AS id, c.category_name AS name, COUNT(o.material_id) AS materials
          FROM material_category c
@@ -51,11 +49,11 @@ async function readCategories(chosen) {
          LEFT JOIN (${OFFERS}) o ON o.material_id = m.material_id
          GROUP BY c.category_id, c.category_name
          ORDER BY c.category_id`);
-    return rows.map(c => ({ id: c.id, name: c.name, materials: Number(c.materials), materialsText: plural(Number(c.materials), 'material'), icon: icon(c.name), chosen: String(c.id) === chosen }));
+    return rows.map(c => ({ id: c.id, name: c.name, materials: Number(c.materials), materialsText: req.t('contractor.shop.materials', { n: Number(c.materials) }), icon: icon(c.name), chosen: String(c.id) === chosen }));
 }
 
 // One page of material cards: the popular ones, or those that match the search text and the category. Returns the cards and the pager.
-async function readMaterials(q, category, page) {
+async function readMaterials(req, q, category, page) {
     let where = '';
     const args = [];
     if (q) {
@@ -87,8 +85,8 @@ async function readMaterials(q, category, page) {
          ORDER BY bought DESC, m.material_name, m.material_id
          LIMIT ${PAGE_SIZE} OFFSET ${(current - 1) * PAGE_SIZE}`, args);
     const cards = rows.map(r => Object.assign(r, {
-        suppliers: Number(r.suppliers), bought: Number(r.bought), suppliersText: plural(Number(r.suppliers), 'supplier'),
-        boughtText: plural(Number(r.bought), 'time'), samePrice: Boolean(r.samePrice), icon: icon(r.category)
+        suppliers: Number(r.suppliers), bought: Number(r.bought), suppliersText: req.t('contractor.shop.suppliers', { n: Number(r.suppliers) }),
+        boughtText: req.t('contractor.shop.times', { n: Number(r.bought) }), samePrice: Boolean(r.samePrice), icon: icon(r.category)
     }));
 
     // The address of another page keeps the search and the category.
@@ -129,14 +127,17 @@ async function readOpenDeliveries(orgId) {
 // The home page of the shop. Also used by app.js for the Home page (/) of a contractor.
 async function showHome(req, res) {
     const q = String(req.query.q || '').trim().slice(0, 100);
-    const categories = await readCategories(String(req.query.category || ''));
+    const categories = await readCategories(req, String(req.query.category || ''));
     const chosen = categories.find(c => c.chosen);
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const materials = await readMaterials(q, chosen ? String(chosen.id) : '', page);
+    const materials = await readMaterials(req, q, chosen ? String(chosen.id) : '', page);
+    // 類別名稱顯示翻譯，資料庫的值不變 / The category name is translated for the screen; the database value stays
+    const chosenName = chosen ? req.label(chosen.name, 'categories') : '';
     res.render('shop/index', Object.assign(materials, await readOpenDeliveries(req.user.orgId), {
         q: q, categories: categories, category: chosen || null,
         searching: Boolean(q || chosen),
-        heading: q ? 'Materials for "' + q + '"' + (chosen ? ' in ' + chosen.name : '') : chosen ? chosen.name : 'Popular materials'
+        heading: q ? (chosen ? req.t('contractor.shop.materialsInCategory', { q: q, category: chosenName }) : req.t('contractor.shop.materialsFor', { q: q }))
+               : chosen ? chosenName : req.t('contractor.shop.popularHeading')
     }));
 }
 
@@ -167,8 +168,8 @@ app.get('/materials/:id', async (req, res) => {
     offers.forEach((o, index) => {
         o.samePrice = (o.priceMinRaw === o.priceMaxRaw);
         o.rated = Number(o.rated);
-        o.ratedText = plural(o.rated, 'rating');
-        o.leadText = o.leadTime === null ? null : plural(o.leadTime, 'day');
+        o.ratedText = req.t('suppliers.rated', { n: o.rated });
+        o.leadText = o.leadTime === null ? null : req.t('products.days', { n: o.leadTime });
         o.cheapest = (index === 0 && offers.length > 1);
         if (o.average !== null) {
             o.averageText = o.average.toFixed(1);
@@ -183,10 +184,10 @@ app.get('/materials/:id', async (req, res) => {
                 DATE_FORMAT(MAX(purchase_date), '%Y-%m-%d') AS latest
          FROM purchase WHERE material_id = ?`, [material.id]);
     market.n = Number(market.n);
-    market.text = plural(market.n, 'purchase');
+    market.text = req.t('contractor.shop.purchases', { n: market.n });
 
     res.render('shop/material', Object.assign(material, { offers: offers, market: market.n ? market : null,
-        offersText: offers.length === 1 ? '1 supplier offers this material' : offers.length + ' suppliers offer this material' }));
+        offersText: req.t('contractor.shop.offers', { n: offers.length }) }));
 });
 
 app.showHome = showHome;
