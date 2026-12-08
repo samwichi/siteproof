@@ -1,5 +1,5 @@
 {{!-- The options of the inspection company <select> (also used by GET /company/appointments/search). --}}
-<option value="" selected disabled>{{#if total}}Choose an inspection company ({{#if more}}the first {{shown}} of {{total}}, type to narrow down{{else}}{{total}} found{{/if}}){{else}}No inspection company found{{/if}}</option>
+<option value="" selected disabled>{{#if total}}{{#if more}}{{t "company.appointments.choose" what=(t "contractor.rfqs.supplierFirstOf" shown=shown total=total)}}{{else}}{{t "company.appointments.choose" what=(t "contractor.rfqs.supplierFound" n=total)}}{{/if}}{{else}}{{t "company.appointments.noneFound"}}{{/if}}</option>
 {{#each companies}}
-  <option value="{{org_id}}">{{org_name}} ({{org_id}})</option>
+  <option value="{{org_id}}">{{t "company.appointments.option" name=org_name id=org_id}}</option>
 {{/each}}

@@ -391,3 +391,54 @@ test('Inspections in Chinese: the list with a translated document type, the form
     assert.match(saved, /部分合格<br><small class="text-muted">進場 5，驗收合格 3<\/small>/);
     assert.match(saved, /inspected: Partially accepted\./, 'the message keeps the English decision until step 7');
 });
+
+// 公司管理帳號與工程專案頁（第 5b 步）/ The company account and project pages (step 5b)
+test('Company account in Chinese: users, appointments, overview and projects', async t => {
+    if (guard(t)) return;
+    // 承包商的公司管理帳號、一位待核准的註冊、一家檢驗公司 / The company account of the contractor, a waiting registration and an inspection company
+    const [[pw]] = await db.query("SELECT password FROM user_account WHERE email = 'pm@test.example.com'");
+    await db.query("INSERT INTO user_account (org_id, full_name, email, password, role) VALUES ('90000101', 'Test Office', 'office@test.example.com', ?, 'COMPANY')", [pw.password]);
+    await db.query("INSERT INTO user_account (org_id, full_name, email, password, role, status) VALUES ('90000101', 'New Person', 'new@test.example.com', ?, 'CONTRACTOR_PM', 'PENDING')", [pw.password]);
+    await db.query("INSERT INTO organization (org_id, org_name, org_type, status) VALUES ('90000505', 'Test Lab', 'INSPECTION', 'APPROVED')");
+
+    const office = new Browser(baseUrl);
+    await office.login('office@test.example.com', testDatabase.PASSWORD);
+    await choose(office, 'zh-TW', baseUrl + '/company');
+
+    const users = (await office.get('/company')).body;
+    assert.match(users, /<h1 class="h2">Test Contractor 的使用者<\/h1>/);
+    assert.match(users, /新的註冊<strong>需要你核准<\/strong>：核准前請確認此人確實任職於 Test Contractor/);
+    assert.match(users, />所有使用者<\/option>/);
+    assert.match(users, /title="核准 New Person 的註冊"/);
+    assert.match(users, /確定退回 New Person（new@test\.example\.com）的註冊嗎？/);
+    assert.match(users, />待核准<\/span>/);
+    assert.match(users, /<td>承包商<\/td>/, 'the role is translated');
+    assert.doesNotMatch(users, /Users of|Waiting for approval|Approve|>Contractor</);
+
+    const appointments = (await office.get('/company/appointments')).body;
+    assert.match(appointments, /<h1 class="h2">檢驗公司<\/h1>/);
+    assert.match(appointments, /選擇檢驗公司（找到 1 家）/);
+    assert.match(appointments, /Test Lab（90000505）/);
+    assert.match(appointments, /目前還沒有指派任何檢驗公司。/);
+    assert.doesNotMatch(appointments, /Appoint|Choose an inspection company/);
+
+    // 前面的測試留下一筆部分合格的驗收 / An earlier test left a partially accepted inspection
+    const orders = (await office.get('/company/orders')).body;
+    assert.match(orders, /<h1 class="h2">公司的所有交貨<\/h1>/);
+    assert.match(orders, /所有工程專案的每一筆交貨，不論是哪位專案經理下的訂單。本頁僅供查看/);
+    assert.match(orders, /訂購金額（NT\$）/);
+    assert.match(orders, />所有工程專案<\/option>/);
+    assert.match(orders, /部分合格：進場 5，驗收合格 3 ton/);
+    assert.match(orders, /驗收金額 NT\$ [\d,]+，保留款 NT\$ [\d,]+/);
+    assert.doesNotMatch(orders, /All deliveries|Ordered by|Partially accepted/);
+
+    const projects = (await office.get('/projects')).body;
+    assert.match(projects, /<h1 class="h2">工程專案<\/h1>/);
+    assert.match(projects, /Test Contractor 的專案經理建立交貨時/);
+    assert.match(projects, /title="編輯工程專案「Test Tower」"/);
+    const [[project]] = await db.query("SELECT project_id FROM project WHERE project_name = 'Test Tower'");
+    const edit = (await office.get('/projects/' + project.project_id + '/edit')).body;
+    assert.match(edit, /aria-label="更新工程專案「Test Tower」"/);
+    assert.match(edit, /保留款比例（%）/);
+    assert.doesNotMatch(projects + edit, /New project|Retention rate|Update the project/);
+});

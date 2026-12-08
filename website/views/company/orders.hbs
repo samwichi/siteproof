@@ -1,5 +1,5 @@
 <h1 class="h2">{{title}}</h1>
-<p class="text-muted">{{intro}} Read only: your users do the work on their own pages.</p>
+<p class="text-muted">{{intro}}{{t "company.orders.readOnly"}}</p>
 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 mb-4">
   {{#each cards}}
     <div class="col">
@@ -12,23 +12,23 @@
     </div>
   {{/each}}
 </div>
-{{> list/controls placeholder="Search by ID, project, company, material or person"}}
+{{> list/controls placeholder=(t "company.orders.search")}}
 <div id="list" data-count="{{list.total}}">
   <div class="table-responsive">
     <table class="table table-striped table-hover table-sm align-middle">
       <caption class="visually-hidden">{{title}}</caption>
       <thead>
         <tr>
-          {{> list/th key="ID" label="ID"}}
-          {{> list/th key="project" label="Project"}}
+          {{> list/th key="ID" label=(t "cols.id")}}
+          {{> list/th key="project" label=(t "cols.project")}}
           {{> list/th key="partner" label=partner}}
-          {{> list/th key="material" label="Material"}}
-          <th scope="col" class="text-end">Quantity</th>
-          {{> list/th key="value" label="Value (NT$)" cls="text-end"}}
-          {{> list/th key="day" label="Delivery day"}}
-          {{> list/th key="status" label="Status"}}
-          <th scope="col">Inspection and retention</th>
-          <th scope="col">Rating</th>
+          {{> list/th key="material" label=(t "cols.material")}}
+          <th scope="col" class="text-end">{{t "cols.quantity"}}</th>
+          {{> list/th key="value" label=(t "cols.valueNt") cls="text-end"}}
+          {{> list/th key="day" label=(t "company.orders.day")}}
+          {{> list/th key="status" label=(t "cols.status")}}
+          <th scope="col">{{t "company.orders.inspectionRetention"}}</th>
+          <th scope="col">{{t "cols.rating"}}</th>
           {{#if person}}<th scope="col">{{person}}</th>{{/if}}
         </tr>
       </thead>
@@ -43,7 +43,7 @@
           <td class="text-end">{{value}}</td>
           <td class="text-nowrap">{{day}}</td>
           <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if declined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span>{{/if}}</td>
-          <td class="small">{{#if decision}}{{decision}}: {{accepted}} of {{received}} {{unit}}<div class="text-muted">NT$ {{acceptedValue}} accepted, NT$ {{retention}} kept</div>{{else}}<span class="text-muted">-</span>{{/if}}</td>
+          <td class="small">{{#if decisionKey}}{{t "company.orders.decisionLine" decision=(t "contractor.deliveries.decisions" decisionKey) accepted=accepted received=received unit=unit}}<div class="text-muted">{{t "company.orders.moneyLine" accepted=acceptedValue kept=retention}}</div>{{else}}<span class="text-muted">-</span>{{/if}}</td>
           <td class="text-nowrap">{{#if score}}<span class="stars">★</span> {{score}}/5{{else}}<span class="text-muted">-</span>{{/if}}</td>
           {{#if ../person}}<td>{{person}}</td>{{/if}}
         </tr>
@@ -52,7 +52,7 @@
     </table>
   </div>
   {{#unless rows.length}}
-    <p class="text-muted text-center">{{#if list.filtered}}Nothing matches your search.{{else}}Nothing yet.{{/if}}</p>
+    <p class="text-muted text-center">{{#if list.filtered}}{{t "company.orders.noMatch"}}{{else}}{{t "company.orders.none"}}{{/if}}</p>
   {{/unless}}
   {{> list/pager}}
 </div>
