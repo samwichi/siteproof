@@ -92,7 +92,7 @@
           <a class="nav-link me-3 position-relative d-none d-lg-block" href="/notifications" title="{{t "nav.notifications"}}">
             <i aria-hidden="true" class="bi bi-bell fs-5"></i><span class="visually-hidden">{{t "nav.notifications"}}</span>{{> notifications/badge}}
           </a>
-          <a class="nav-link me-3" href="/account" title="{{t "nav.account"}}"><i aria-hidden="true" class="bi bi-person-circle"></i> {{user.name}} ({{t "roles" user.role}}{{#if user.orgName}}, {{user.orgName}}{{/if}})</a>
+          <a class="nav-link me-3" href="/account" title="{{t "nav.account"}}"><i aria-hidden="true" class="bi bi-person-circle"></i> {{#if user.orgName}}{{t "nav.userWithCompany" name=user.name role=(t "roles" user.role) company=user.orgName}}{{else}}{{t "nav.userAlone" name=user.name role=(t "roles" user.role)}}{{/if}}</a>
           {{!-- The logout form must reload the whole page, so it is not boosted. --}}
           <form action="/logout" method="post" hx-boost="false">
             <button class="btn btn-outline-light btn-sm"><i aria-hidden="true" class="bi bi-box-arrow-right"></i> {{t "nav.signOut"}}</button>

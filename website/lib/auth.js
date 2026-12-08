@@ -66,7 +66,7 @@ function loadUser(db) {
         if (!(Date.now() - c.at < RENEW_AFTER) && !AUTOMATIC.test(req.path)) setLoginCookie(res, u);    // the user works: one more hour
 
         const user = { id: u.user_id, orgId: u.org_id, orgName: u.org_name, orgType: u.org_type, name: u.full_name,
-                       role: u.role, roleName: ROLE_NAMES[u.role],
+                       role: u.role,
                        canMessage: ['CONTRACTOR_PM', 'SUPPLIER', 'INSPECTOR'].includes(u.role) };
         req.user = user;
         res.locals.user = user;

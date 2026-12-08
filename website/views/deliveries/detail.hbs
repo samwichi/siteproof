@@ -12,7 +12,7 @@
 </h1>
 
 {{#if isDeclined}}
-  <div class="alert alert-danger"><i aria-hidden="true" class="bi bi-x-circle"></i> <strong>{{t "contractor.deliveries.declinedBy" supplier=supplier}}</strong> {{declineReason}}
+  <div class="alert alert-danger"><i aria-hidden="true" class="bi bi-x-circle"></i> <strong>{{t "contractor.deliveries.declinedBy" supplier=supplier}}</strong>{{declineReason}}
     <br>{{t "contractor.deliveries.declineHelp"}}</div>
 {{/if}}
 <div class="d-flex flex-wrap gap-1 align-items-center my-3 small">
@@ -30,13 +30,13 @@
     <div class="card h-100">
       <div class="card-header"><i aria-hidden="true" class="bi bi-box-seam"></i> {{t "contractor.deliveries.order"}}</div>
       <ul class="list-group list-group-flush">
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.projectColon"}}</strong> {{project}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.supplierColon"}}</strong> {{supplier}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.materialColon"}}</strong> {{material}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.quantityColon"}}</strong> {{quantity}} {{unit}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.valueColon"}}</strong> NT$ {{value}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.slotColon"}}</strong> {{slotStart}} - {{slotEnd}}{{#if arrival}} <span class="badge text-bg-{{arrival.kind}}">{{arrival.text}}</span>{{/if}}</li>
-        {{#if source}}<li class="list-group-item"><strong>{{t "contractor.deliveries.fromColon"}}</strong> <a href="/rfqs/{{source.rfqId}}" hx-boost="true" hx-target="#main">{{t "seller.rfqLink" id=source.rfqId title=source.rfqTitle}}</a> {{t "contractor.deliveries.acceptedQuotation"}}</li>{{/if}}
+        <li class="list-group-item"><strong>{{t "contractor.deliveries.projectColon"}}</strong>{{project}}</li>
+        <li class="list-group-item"><strong>{{t "contractor.deliveries.supplierColon"}}</strong>{{supplier}}</li>
+        <li class="list-group-item"><strong>{{t "contractor.deliveries.materialColon"}}</strong>{{material}}</li>
+        <li class="list-group-item"><strong>{{t "contractor.deliveries.quantityColon"}}</strong>{{quantity}} {{unit}}</li>
+        <li class="list-group-item"><strong>{{t "contractor.deliveries.valueColon"}}</strong>NT$ {{value}}</li>
+        <li class="list-group-item"><strong>{{t "contractor.deliveries.slotColon"}}</strong>{{slotStart}} - {{slotEnd}}{{#if arrival}} <span class="badge text-bg-{{arrival.kind}}">{{arrival.text}}</span>{{/if}}</li>
+        {{#if source}}<li class="list-group-item"><strong>{{t "contractor.deliveries.fromColon"}}</strong><a href="/rfqs/{{source.rfqId}}" hx-boost="true" hx-target="#main">{{t "seller.rfqLink" id=source.rfqId title=source.rfqTitle}}</a> {{t "contractor.deliveries.acceptedQuotation"}}</li>{{/if}}
       </ul>
     </div>
   </div>
@@ -46,10 +46,10 @@
       <div class="card-header"><i aria-hidden="true" class="bi bi-clipboard-check"></i> {{t "contractor.deliveries.inspectionRetention"}}</div>
       {{#if inspection}}
         <ul class="list-group list-group-flush">
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.decisionColon"}}</strong> {{t "contractor.deliveries.decisions" inspection.decision}} {{t "contractor.deliveries.inspectedBy" name=inspection.inspector}}</li>
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.quantityColon"}}</strong> {{t "contractor.deliveries.receivedAccepted" received=inspection.received accepted=inspection.accepted unit=unit}}</li>
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.acceptedValueColon"}}</strong> NT$ {{inspection.acceptedValue}}</li>
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.retentionColon"}}</strong> NT$ {{inspection.retention}} {{t "contractor.deliveries.retentionPercent" percent=inspection.retentionPercent}}</li>
+          <li class="list-group-item"><strong>{{t "contractor.deliveries.decisionColon"}}</strong>{{t "contractor.deliveries.decisions" inspection.decision}} {{t "contractor.deliveries.inspectedBy" name=inspection.inspector}}</li>
+          <li class="list-group-item"><strong>{{t "contractor.deliveries.quantityColon"}}</strong>{{t "contractor.deliveries.receivedAccepted" received=inspection.received accepted=inspection.accepted unit=unit}}</li>
+          <li class="list-group-item"><strong>{{t "contractor.deliveries.acceptedValueColon"}}</strong>NT$ {{inspection.acceptedValue}}</li>
+          <li class="list-group-item"><strong>{{t "contractor.deliveries.retentionColon"}}</strong>NT$ {{inspection.retention}} {{t "contractor.deliveries.retentionPercent" percent=inspection.retentionPercent}}</li>
         </ul>
       {{else}}
         <div class="card-body text-muted">{{t "contractor.deliveries.notInspected"}}</div>

@@ -8,7 +8,7 @@
 
 {{#if isDraft}}
   <div class="alert alert-secondary py-2">
-    <i aria-hidden="true" class="bi bi-pencil-square"></i> <strong>{{t "contractor.rfqs.draftTitle"}}</strong> {{t "contractor.rfqs.draftNotice"}}
+    <i aria-hidden="true" class="bi bi-pencil-square"></i> <strong>{{t "contractor.rfqs.draftTitle"}}</strong>{{t "contractor.rfqs.draftNotice"}}
   </div>
 {{/if}}
 {{#if isSent}}
@@ -39,10 +39,10 @@
     {{/if}}
   </div>
   <ul class="list-group list-group-flush">
-    <li class="list-group-item"><strong>{{t "contractor.rfqs.projectColon"}}</strong> {{project}}</li>
-    <li class="list-group-item"><strong>{{t "contractor.rfqs.wantedColon"}}</strong> {{slotStart}} - {{slotEnd}}</li>
-    <li class="list-group-item"><strong>{{t "contractor.rfqs.dueColon"}}</strong> {{due}}</li>
-    {{#if note}}<li class="list-group-item"><strong>{{t "contractor.rfqs.noteLabel"}}</strong> {{note}}</li>{{/if}}
+    <li class="list-group-item"><strong>{{t "contractor.rfqs.projectColon"}}</strong>{{project}}</li>
+    <li class="list-group-item"><strong>{{t "contractor.rfqs.wantedColon"}}</strong>{{slotStart}} - {{slotEnd}}</li>
+    <li class="list-group-item"><strong>{{t "contractor.rfqs.dueColon"}}</strong>{{due}}</li>
+    {{#if note}}<li class="list-group-item"><strong>{{t "contractor.rfqs.noteLabel"}}</strong>{{note}}</li>{{/if}}
     <li class="list-group-item text-muted small">{{t "contractor.rfqs.createdBy" name=createdBy}}</li>
   </ul>
   {{#if isDraft}}{{#unless canSend}}<div id="send-help" class="card-footer small text-muted">{{t "contractor.rfqs.sendHelp"}}</div>{{/unless}}{{/if}}
@@ -164,7 +164,7 @@
   <div class="card-header"><i aria-hidden="true" class="bi bi-receipt"></i> {{t "contractor.rfqs.quotationCount" n=quotations.length total=suppliers.length}}</div>
   {{#if isAwarded}}
     <div class="card-body border-bottom">
-      <i aria-hidden="true" class="bi bi-trophy text-success"></i> <strong>{{t "contractor.rfqs.awarded"}}</strong> {{t "contractor.rfqs.createdDeliveries"}}
+      <i aria-hidden="true" class="bi bi-trophy text-success"></i> <strong>{{t "contractor.rfqs.awarded"}}</strong>{{t "contractor.rfqs.createdDeliveries"}}
       {{#each deliveries}}<a class="ms-1" href="/deliveries/{{ID}}" hx-boost="true" hx-target="#main">#{{ID}} {{material}}</a> <span class="badge text-bg-light border">{{statusLabel status}}</span>{{/each}}
     </div>
   {{/if}}

@@ -14,7 +14,7 @@
 {{#if canChange}}<div class="alert alert-primary py-2"><i aria-hidden="true" class="bi bi-check2-circle"></i> {{t "quotations.sentOn" when=submittedAt by=submittedBy date=due}}</div>{{/if}}
 {{#if quotationStatus}}{{#unless canChange}}
   <div class="alert {{#if accepted}}alert-success{{else}}alert-secondary{{/if}} py-2">
-    {{#if accepted}}<i aria-hidden="true" class="bi bi-trophy"></i> <strong>{{t "quotations.accepted"}}</strong> {{t "quotations.acceptedHint"}}{{/if}}
+    {{#if accepted}}<i aria-hidden="true" class="bi bi-trophy"></i> <strong>{{t "quotations.accepted"}}</strong>{{t "quotations.acceptedHint"}}{{/if}}
     {{#if notChosen}}{{t "quotations.notChosen"}}{{/if}}
     {{#if stillSubmitted}}{{#if cancelled}}{{t "quotations.closedPassedOrCancelled"}}{{else}}{{t "quotations.closedPassed"}}{{/if}}{{/if}}
   </div>
@@ -24,10 +24,10 @@
 <div class="card mb-3">
   <div class="card-header"><i aria-hidden="true" class="bi bi-info-circle"></i> {{t "quotations.requestOf" name=contractor}}</div>
   <ul class="list-group list-group-flush">
-    <li class="list-group-item"><strong>{{t "quotations.project"}}</strong> {{project}}</li>
-    <li class="list-group-item"><strong>{{t "quotations.wanted"}}</strong> {{slotStart}} - {{slotEnd}}</li>
-    <li class="list-group-item"><strong>{{t "quotations.lastDay"}}</strong> {{due}}</li>
-    {{#if note}}<li class="list-group-item"><strong>{{t "quotations.contractorNote"}}</strong> {{note}}</li>{{/if}}
+    <li class="list-group-item"><strong>{{t "quotations.project"}}</strong>{{project}}</li>
+    <li class="list-group-item"><strong>{{t "quotations.wanted"}}</strong>{{slotStart}} - {{slotEnd}}</li>
+    <li class="list-group-item"><strong>{{t "quotations.lastDay"}}</strong>{{due}}</li>
+    {{#if note}}<li class="list-group-item"><strong>{{t "quotations.contractorNote"}}</strong>{{note}}</li>{{/if}}
   </ul>
 </div>
 
@@ -45,7 +45,7 @@
         <tr>
           <td>{{material}}
             {{!-- On a phone the catalog column is hidden, so the price range is shown under the material. --}}
-            <div class="d-md-none small text-muted">{{#if inCatalog}}{{t "quotations.catalogLabel"}} {{catalogMin}}{{#unless samePrice}} - {{catalogMax}}{{/unless}} / {{unit}}{{else}}{{t "quotations.notInCatalog"}}{{/if}}</div>
+            <div class="d-md-none small text-muted">{{#if inCatalog}}{{t "quotations.catalogLabel"}}{{catalogMin}}{{#unless samePrice}} - {{catalogMax}}{{/unless}} / {{unit}}{{else}}{{t "quotations.notInCatalog"}}{{/if}}</div>
           </td>
           <td class="text-end text-nowrap">{{quantity}} {{unit}}</td>
           <td class="small text-nowrap d-none d-md-table-cell">{{#if inCatalog}}{{catalogMin}}{{#unless samePrice}} - {{catalogMax}}{{/unless}} / {{unit}}{{else}}<span class="text-muted">{{t "quotations.notInCatalog"}}</span>{{/if}}</td>
@@ -62,7 +62,7 @@
   {{#if canChange}}{{> quotations/formEnd}}{{/if}}
   {{#unless canSubmit}}{{#unless canChange}}{{#if hasQuotation}}
     <div class="card-body border-top small">
-      <strong>{{t "products.leadLabel"}}</strong> {{#if leadTime}}{{t "products.days" n=leadTime}}{{else}}-{{/if}}{{#if quotationNote}} · <strong>{{t "quotations.noteLabel"}}</strong> {{quotationNote}}{{/if}}
+      <strong>{{t "products.leadLabel"}}</strong>{{#if leadTime}}{{t "products.days" n=leadTime}}{{else}}-{{/if}}{{#if quotationNote}} · <strong>{{t "quotations.noteLabel"}}</strong>{{quotationNote}}{{/if}}
     </div>
   {{/if}}{{/unless}}{{/unless}}
 </form>

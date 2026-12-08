@@ -320,7 +320,12 @@ test('My deliveries, the new form and the detail page of a delivery in Chinese',
     const detail = (await pm.get('/deliveries/' + delivery.id)).body;
     assert.match(detail, new RegExp('交貨 #' + delivery.id));
     assert.match(detail, />備貨中</, 'the steps of the progress line');
-    assert.match(detail, /工程專案：<\/strong> Test Tower/);
+    // 全形冒號後不加空格（第 9 步）/ No space after the full-width colon (step 9)
+    assert.match(detail, /工程專案：<\/strong>Test Tower/);
+    assert.doesNotMatch(detail, /：<\/strong> /);
+    // 導覽列的名稱用全形括號與逗號 / The name in the navbar uses full-width brackets and comma
+    const page = await (await fetch(baseUrl + '/deliveries', { headers: { Cookie: pm.cookie } })).text();
+    assert.match(page, /Test PM（承包商，Test Contractor）<\/a>/);
     assert.match(detail, /還沒有驗收。/);
     assert.match(detail, /供應商還沒有加入任何文件。/);
     assert.match(detail, /<strong>建立<\/strong>/, 'the event of the history');
@@ -761,4 +766,17 @@ test('a notification about a delivery is shown in Chinese to a Chinese user and 
 
     await choose(supplier, 'zh-TW', baseUrl + '/notifications');
     assert.match((await supplier.get('/notifications')).body, new RegExp('Test Contractor 建立了新的交貨 #' + delivery.id + '：Rebar SD420，用於 Test Tower。'));
+});
+
+// 全形標點後不加空格（第 9 步）/ No space after full-width punctuation (step 9)
+test('no template puts a space after a Chinese text that ends with full-width punctuation', () => {
+    // 空格放在英文翻譯裡，模板不加（中文全形標點後不空格）/ The space is in the English text, not in the template (Chinese has no space after full-width punctuation)
+    const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+    const found = [];
+    for (const file of walk(path.join(__dirname, '..', 'views')).filter(f => f.endsWith('.hbs'))) {
+        for (const m of fs.readFileSync(file, 'utf8').matchAll(/\{\{t "([\w.]+)"[^}]*\}\}(?:<\/strong>)? /g)) {
+            if (/[：。，）]$/.test(zh[m[1]] || '')) found.push(path.basename(file) + ': ' + m[1]);
+        }
+    }
+    assert.deepEqual(found, []);
 });

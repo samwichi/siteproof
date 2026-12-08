@@ -42,7 +42,9 @@
     "qualityDocuments": "品管文件",
     "myRating": "我的評分與紀錄",
     "temporaryPassword": "你是用臨時密碼登入的。",
-    "changeNow": "立即變更"
+    "changeNow": "立即變更",
+    "userWithCompany": "{name}（{role}，{company}）",
+    "userAlone": "{name}（{role}）"
   },
   "login": {
     "title": "登入",
@@ -367,7 +369,7 @@
     "closedCancelled": "這張詢價單已結束：承包商已取消。",
     "closedDecided": "這張詢價單已結束：已過截止日，或承包商已決定。",
     "requestOf": "{name} 的詢價內容",
-    "project": "專案：",
+    "project": "工程專案：",
     "wanted": "希望交貨時間：",
     "lastDay": "報價截止日：",
     "contractorNote": "承包商備註：",
