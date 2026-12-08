@@ -107,7 +107,7 @@ app.post('/:id', async (req, res) => {
                 [req.user.id, score, req.params.id, req.user.orgId]);
             if (r.affectedRows === 1) {
                 await conn.execute("UPDATE delivery SET status = 'COMPLETED' WHERE delivery_id = ? AND status = 'INSPECTED'", [req.params.id]);
-                await events.record(conn, req.params.id, 'COMPLETED', req.user.id, 'rating ' + score + '/5');
+                await events.record(conn, req.params.id, 'COMPLETED', req.user.id, events.note('rating', { score: score }));
             }
             return r;
         });
@@ -116,7 +116,7 @@ app.post('/:id', async (req, res) => {
         const fresh = await findRow(req.params.id, req.user.orgId);
         const about = await notify.aboutDelivery(db(), req.params.id);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
-            about.contractor + ' completed delivery #' + req.params.id + ' (' + about.material + ') and rated it ' + score + '/5.', '/history', req.user.id);
+            notify.text('rated', { contractor: about.contractor, id: req.params.id, material: about.material, score: score }), '/history', req.user.id);
         fresh.message = req.t('msg.rating.rated', { id: req.params.id, score: score });
         fresh.kind = 'success';
         res.render('ratings/rowToast', fresh);
@@ -154,7 +154,7 @@ app.put('/:id', async (req, res) => {
                  SET r.score = ?, r.rated_by = ?
                  WHERE d.delivery_id = ? AND p.org_id = ? AND d.status = 'COMPLETED'`,
                 [score, req.user.id, req.params.id, req.user.orgId]);
-            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'RATING_CHANGED', req.user.id, 'rating ' + score + '/5');
+            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'RATING_CHANGED', req.user.id, events.note('rating', { score: score }));
             return u;
         });
 
@@ -162,7 +162,7 @@ app.put('/:id', async (req, res) => {
         if (result.affectedRows === 1) {
             const about = await notify.aboutDelivery(db(), req.params.id);
             await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
-                about.contractor + ' changed the rating of delivery #' + req.params.id + ' (' + about.material + ') to ' + score + '/5.', '/history', req.user.id);
+                notify.text('ratingChanged', { contractor: about.contractor, id: req.params.id, material: about.material, score: score }), '/history', req.user.id);
         }
 
         const fresh = await findRow(req.params.id, req.user.orgId);
@@ -197,7 +197,7 @@ app.delete('/:id', async (req, res) => {
         // 交貨不再是 COMPLETED：通知供應商 / The delivery is not completed any more: tell the supplier
         const about = await notify.aboutDelivery(db(), req.params.id);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
-            about.contractor + ' deleted the rating of delivery #' + req.params.id + ' (' + about.material + '): it is not completed any more.', '/history', req.user.id);
+            notify.text('ratingDeleted', { contractor: about.contractor, id: req.params.id, material: about.material }), '/history', req.user.id);
 
         const fresh = await findRow(req.params.id, req.user.orgId);
         fresh.message = req.t('msg.rating.deleted', { id: req.params.id });

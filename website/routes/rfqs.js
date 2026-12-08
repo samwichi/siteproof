@@ -409,8 +409,7 @@ app.post('/:id/send', draftOnly, async (req, res) => {
     if (!Number(counts.datesOk)) return fail(res, req.t('msg.rfq.datesPassed'));
     const [result] = await db().execute("UPDATE rfq SET status = 'SENT', sent_at = NOW() WHERE rfq_id = ? AND status = 'DRAFT'", [rfq.ID]);
     if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.sentMeanwhile'), 409);
-    await toInvited(rfq.ID, req.user.id, about => 'New request for quotation #' + about.ID + ' from ' + about.contractor + ': ' + about.title +
-        '. Please answer until ' + about.due + '.');
+    await toInvited(rfq.ID, req.user.id, about => notify.text('rfqNew', { id: about.ID, contractor: about.contractor, title: about.title, due: about.due }));
     await showDetail(req, res, rfq.ID, req.t('msg.rfq.sent', { id: rfq.ID, n: Number(counts.suppliers), due: rfq.due }));
 });
 
@@ -482,8 +481,8 @@ app.post('/:id/award', async (req, res) => {
     const [answers] = await db().execute('SELECT org_id, status FROM quotation WHERE rfq_id = ?', [rfq.ID]);
     for (const a of answers) {
         await notify.toCompany(db(), a.org_id, 'SUPPLIER', a.status === 'ACCEPTED'
-            ? about.contractor + ' accepted your quotation for RFQ #' + rfq.ID + ' (' + about.title + '): ' + created + ' new deliver' + (created === 1 ? 'y' : 'ies') + '.'
-            : about.contractor + ' chose another quotation for RFQ #' + rfq.ID + ' (' + about.title + ').', '/quotations/' + rfq.ID, req.user.id);
+            ? notify.text('rfqWon', { contractor: about.contractor, id: rfq.ID, title: about.title, n: created })
+            : notify.text('rfqLost', { contractor: about.contractor, id: rfq.ID, title: about.title }), '/quotations/' + rfq.ID, req.user.id);
     }
     await showDetail(req, res, rfq.ID, req.t('msg.rfq.accepted', { name: supplier, n: created }));
 });
@@ -501,7 +500,7 @@ app.post('/:id/cancel', async (req, res) => {
     if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
     const [result] = await db().execute("UPDATE rfq SET status = 'CANCELLED' WHERE rfq_id = ? AND status = 'SENT'", [rfq.ID]);
     if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.notCancellable'), 409);
-    await toInvited(rfq.ID, req.user.id, about => about.contractor + ' cancelled the request for quotation #' + about.ID + ' (' + about.title + ').');
+    await toInvited(rfq.ID, req.user.id, about => notify.text('rfqCancelled', { contractor: about.contractor, id: about.ID, title: about.title }));
     await showDetail(req, res, rfq.ID, req.t('msg.rfq.cancelled', { id: rfq.ID }));
 });
 

@@ -2,6 +2,13 @@
 // The routes call these helpers after their change is saved. A notification is only a help: if writing it fails, the change
 // itself is kept and the error is only written to the log.
 // Every helper sends the notification to all ACTIVE and APPROVED users of one company with one role, except the user who caused it.
+// 通知一律存英文，用 locales 的 notices 模板組成；顯示時 routes/notifications.js 再翻成使用者的語言（lib/i18n.js 的 fromEnglish）
+// The notifications are stored in English, made from the notices templates of the locales; routes/notifications.js translates
+// them into the language of the user when they are shown (fromEnglish of lib/i18n.js).
+const i18n = require('./i18n');
+
+// 英文通知句子：notices.<key> 的模板填入參數 / An English notification: the template notices.<key> with the values
+const text = (key, params) => i18n.translate('en', 'notices.' + key, params);
 
 // Send `text` with the page `link` to the users of company `orgId` with role `role` (except user `exceptUserId`).
 async function toCompany(db, orgId, role, text, link, exceptUserId) {
@@ -74,4 +81,4 @@ async function toUsers(db, userIds, text, link, exceptUserId) {
         [cut(text), link].concat(ids));
 }
 
-module.exports = { toCompany, toInspectors, toUsers, aboutDelivery, aboutRfq, pages };
+module.exports = { toCompany, toInspectors, toUsers, aboutDelivery, aboutRfq, pages, text };

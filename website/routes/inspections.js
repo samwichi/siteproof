@@ -132,7 +132,7 @@ app.post('/:id', async (req, res) => {
                 [req.user.id, received, accepted, req.params.id, ...scope(req.user.orgId)]);
             if (r.affectedRows === 1) {
                 await conn.execute("UPDATE delivery SET status = 'INSPECTED' WHERE delivery_id = ? AND status = 'DELIVERED'", [req.params.id]);
-                await events.record(conn, req.params.id, 'INSPECTED', req.user.id, 'received ' + received + ', accepted ' + accepted);
+                await events.record(conn, req.params.id, 'INSPECTED', req.user.id, events.note('inspection', { received: received, accepted: accepted }));
             }
             return r;
         });
@@ -140,10 +140,10 @@ app.post('/:id', async (req, res) => {
 
         const fresh = await findRow(req.params.id, req.user.orgId);
         const about = await notify.aboutDelivery(db(), req.params.id);
-        const result2 = 'Delivery #' + req.params.id + ' (' + about.material + ') inspected: ' + fresh.decision + ', ' + accepted + ' of ' + received + ' ' + fresh.unit + ' accepted.';
+        const result2 = notify.text('inspected', { id: req.params.id, material: about.material, decision: fresh.decision, accepted: accepted, received: received, unit: fresh.unit });
         await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', result2, notify.pages.contractor(req.params.id), req.user.id);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER', result2, '/history', req.user.id);
-        // 驗收結果用使用者的語言（通知的英文 decision 留到第 8 步）/ The decision in the language of the user (the English decision of the notification waits for step 8)
+        // 驗收結果用使用者的語言（通知存英文，顯示時再翻）/ The decision in the language of the user (the notification is stored in English and translated when shown)
         fresh.message = req.t('msg.inspection.inspected', { id: req.params.id, decision: req.t('contractor.deliveries.decisions.' + fresh.decisionKey) });
         fresh.kind = 'success';
         res.render('inspections/rowToast', fresh);
@@ -183,7 +183,7 @@ app.put('/:id', async (req, res) => {
                  SET i.received_quantity = ?, i.accepted_quantity = ?, i.inspector_id = ?
                  WHERE d.delivery_id = ? AND ${SCOPE} AND d.status = 'INSPECTED'`,
                 [received, accepted, req.user.id, req.params.id, ...scope(req.user.orgId)]);
-            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'INSPECTION_CHANGED', req.user.id, 'received ' + received + ', accepted ' + accepted);
+            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'INSPECTION_CHANGED', req.user.id, events.note('inspection', { received: received, accepted: accepted }));
             return u;
         });
 
@@ -191,8 +191,7 @@ app.put('/:id', async (req, res) => {
         // 驗收數量改了，接受金額與保留款也跟著變：通知承包商與供應商 / The accepted value and the retention change: tell the contractor and the supplier
         if (result.affectedRows === 1) {
             const about = await notify.aboutDelivery(db(), req.params.id);
-            const text = 'Inspection of delivery #' + req.params.id + ' (' + about.material + ') changed: ' + fresh.decision + ', ' +
-                accepted + ' of ' + received + ' ' + fresh.unit + ' accepted.';
+            const text = notify.text('inspectionChanged', { id: req.params.id, material: about.material, decision: fresh.decision, accepted: accepted, received: received, unit: fresh.unit });
             await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', text, notify.pages.contractor(req.params.id), req.user.id);
             await notify.toCompany(db(), about.supplierId, 'SUPPLIER', text, '/history', req.user.id);
         }
@@ -226,7 +225,7 @@ app.delete('/:id', async (req, res) => {
 
         // 交貨退回 DELIVERED：通知承包商、供應商，以及可再次驗收的檢驗員 / Back to DELIVERED: tell the contractor, the supplier and the inspectors
         const about = await notify.aboutDelivery(db(), req.params.id);
-        const text = 'Inspection of delivery #' + req.params.id + ' (' + about.material + ') was deleted: the delivery waits for inspection again.';
+        const text = notify.text('inspectionDeleted', { id: req.params.id, material: about.material });
         await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', text, notify.pages.contractor(req.params.id), req.user.id);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER', text, '/history', req.user.id);
         await notify.toInspectors(db(), about.contractorId, text, notify.pages.inspector(req.params.id), req.user.id);

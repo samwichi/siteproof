@@ -371,6 +371,24 @@ test('Complete and rate in Chinese: the list, the form and a rated delivery', as
         ordered_quantity: '5', unit_price: '-1', slot_start: '2099-02-10T08:00', slot_end: '2099-02-10T12:00' });
     assert.match(late.body, /單價不能是負數。/);
     assert.match((await pm.delete('/deliveries/' + delivery.id)).body, /只有你的工程專案中「已排定」的交貨可以刪除。/);
+
+    // 交貨歷程的系統備註：存英文、顯示中文（第 8c 步）/ The system note of the history: stored in English, shown in Chinese (step 8c)
+    const [[stored]] = await db.query("SELECT note FROM delivery_event WHERE delivery_id = ? AND event = 'COMPLETED'", [delivery.id]);
+    assert.equal(stored.note, 'rating 4/5');
+    assert.match((await pm.get('/deliveries/' + delivery.id)).body, /· 評分 4\/5<\/span>/);
+});
+
+test('every system note of the delivery history is translated back; a decline reason is never translated', () => {
+    const values = { received: 5, accepted: 3, score: 4, quantity: 12.5, unit: 'm3', price: '2,100', start: '2099-01-10 08:00', end: '2099-01-10 12:00', id: 7 };
+    for (const key of Object.keys(i18n.TEXTS.en.eventNotes)) {
+        const english = i18n.translate('en', 'eventNotes.' + key, values);
+        assert.equal(i18n.fromEnglish('zh-TW', english, 'eventNotes'), i18n.translate('zh-TW', 'eventNotes.' + key, values), key);
+    }
+    // 範例資料（06_sample_data.sql）用 SQL 組成的同樣句子 / The same sentences made by the SQL of the sample data (06_sample_data.sql)
+    assert.equal(i18n.fromEnglish('zh-TW', 'received 20, accepted 18.5', 'eventNotes'), '進場 20，驗收合格 18.5');
+    assert.equal(i18n.fromEnglish('zh-TW', 'From the accepted quotation of RFQ #3', 'eventNotes'), '來自詢價單 #3 接受的報價單');
+    // 退單原因在路由裡就不經過翻譯（routes/deliveries.js）；這裡只確認一般句子不會被誤翻 / Decline reasons skip the translation in the route; here only check that ordinary text is left alone
+    assert.equal(i18n.fromEnglish('zh-TW', 'Truck is broken, please move it to Friday', 'eventNotes'), 'Truck is broken, please move it to Friday');
 });
 
 // 檢驗員的驗收頁（第 5a 步）/ The inspection pages of the inspector (step 5a)
@@ -531,7 +549,7 @@ test('Administrator in Chinese: companies, one company, all users and all produc
 });
 
 // 訊息與通知頁的外框（第 5d 步）/ The frame of the messages and notifications pages (step 5d)
-test('Messages and notifications in Chinese: the frame is translated, the notification text stays English', async t => {
+test('Messages and notifications in Chinese: the frame and the notification text are translated', async t => {
     if (guard(t)) return;
     const [[delivery]] = await db.query('SELECT MIN(delivery_id) AS id FROM delivery');
     const [[status]] = await db.query('SELECT status FROM delivery WHERE delivery_id = ?', [delivery.id]);
@@ -564,7 +582,9 @@ test('Messages and notifications in Chinese: the frame is translated, the notifi
     assert.match(notes, /全部標為已讀/);
     assert.match(notes, /<span class="visually-hidden">（新）<\/span>/);
     assert.match(notes, /title="刪除這則通知"/);
-    assert.match(notes, /wrote about Delivery #/, 'the notification text stays English until step 8');
+    // 通知存英文、顯示中文（第 8b 步）/ The notification is stored in English and shown in Chinese (step 8b)
+    assert.match(notes, new RegExp('Test PM（Test Contractor）在交貨 #' + delivery.id + '（Rebar SD420）的對話留言：「Can you come one hour earlier\\?」'));
+    assert.doesNotMatch(notes, /wrote about/);
     assert.match(notes, /<span class="visually-hidden"> 則新通知<\/span>/);
 });
 
@@ -697,4 +717,48 @@ test('Supplier messages in Chinese: assigned deliveries, products, documents and
     assert.match((await supplier.post('/documents', form)).body, /請選擇文件類型。/);
 
     assert.match((await supplier.post('/quotations/999999999', {})).body, /找不到這張詢價單。/);
+});
+
+// 通知存英文、顯示時翻譯（第 8a 步）/ Notifications stored in English and translated when shown (step 8a)
+test('every English notification template is translated back, also with commas, dots and brackets in the names', () => {
+    // 名稱裡故意放容易混淆的標點。限制：名稱裡剛好有模板的分隔字（例如公司名含「: 」）時，切點可能錯位
+    // Names with confusing punctuation on purpose. Limit: a name that contains the separator of the template (a company name with ": ") may be split at the wrong place
+    const values = { id: 12, material: 'Rebar SD420 (10 mm)', supplier: 'Formosa Build Co., Ltd.', contractor: 'Taipei Build (North) Co.',
+        project: 'Tower A, Phase 2', reason: 'Too early: "8:00", please', file: 'mill (1).pdf', score: 4, accepted: 3, received: 5,
+        unit: 'ton', docType: 'Mill Certificate', oldType: 'Other', newType: 'Delivery Note', decision: 'Partially accepted',
+        title: 'Concrete (12F). Urgent', due: '2099-01-05', n: 2, name: 'Lin Wei-Ting', org: 'Formosa Build Co., Ltd.', subject: 'Rebar SD420',
+        body: 'See you at 8:00 (gate B)...', email: 'lin@example.com', role: 'Contractor' };
+    // 代碼類的值翻成中文 / The values that are codes are translated
+    const chinese = Object.assign({}, values, { docType: '出廠證明書', oldType: '其他', newType: '送貨單', decision: '部分合格', role: '承包商' });
+    const keys = Object.keys(i18n.TEXTS.en.notices);
+    assert.ok(keys.length >= 30);
+    for (const key of keys) {
+        const english = i18n.translate('en', 'notices.' + key, values);
+        assert.doesNotMatch(english, /\{\w+\}/, key + ' has all its values');
+        assert.equal(i18n.fromEnglish('zh-TW', english, 'notices'), i18n.translate('zh-TW', 'notices.' + key, chinese), key);
+        assert.equal(i18n.fromEnglish('en', english, 'notices'), english, 'English stays as it is');
+    }
+    // 對不上任何模板的句子照原文 / A sentence that matches no template stays as it is
+    assert.equal(i18n.fromEnglish('zh-TW', 'Something else happened.', 'notices'), 'Something else happened.');
+    assert.equal(i18n.fromEnglish('zh-TW', '', 'notices'), '');
+});
+
+test('a notification about a delivery is shown in Chinese to a Chinese user and in English to an English user', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '2', unit_price: '100', slot_start: '2099-04-10T08:00', slot_end: '2099-04-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    // 存在資料庫裡的是英文 / The database keeps the English sentence
+    const [[stored]] = await db.query('SELECT text FROM notification WHERE text LIKE ? ORDER BY notification_id DESC LIMIT 1', ['New delivery #' + delivery.id + ' %']);
+    assert.equal(stored.text, 'New delivery #' + delivery.id + ' from Test Contractor: Rebar SD420 for Test Tower.');
+    assert.match((await supplier.get('/notifications')).body, new RegExp('New delivery #' + delivery.id + ' from Test Contractor: Rebar SD420 for Test Tower\.'));
+
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    assert.match((await supplier.get('/notifications')).body, new RegExp('Test Contractor 建立了新的交貨 #' + delivery.id + '：Rebar SD420，用於 Test Tower。'));
 });

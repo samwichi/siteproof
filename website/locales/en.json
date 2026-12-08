@@ -1268,5 +1268,43 @@
       "readDeletedMany": "{n} read notifications deleted.",
       "deleted": "Notification deleted."
     }
+  },
+  "notices": {
+    "preparing": "Delivery #{id} ({material}, {supplier}) is being prepared.",
+    "inTransit": "Delivery #{id} ({material}, {supplier}) is on the way.",
+    "delivered": "Delivery #{id} ({material}, {supplier}) has arrived at the site.",
+    "readyToInspect": "Delivery #{id} ({material}) arrived at {project}: ready to inspect.",
+    "declined": "{supplier} declined delivery #{id} ({material}): \"{reason}\". Please change or delete it.",
+    "acceptedAgain": "{supplier} accepted delivery #{id} ({material}) after all.",
+    "newDelivery": "New delivery #{id} from {contractor}: {material} for {project}.",
+    "changed": "Delivery #{id} ({material}) was changed by {contractor}: please check the quantity and the time slot.",
+    "cancelled": "Delivery #{id} ({material} for {project}) was cancelled by {contractor}.",
+    "docAdded": "{supplier} added a {docType} to delivery #{id} ({material}).",
+    "docReplaced": "{supplier} replaced the file of the {docType} of delivery #{id} ({material}).",
+    "docChanged": "{supplier} changed a document of delivery #{id} ({material}) from {oldType} to {newType}.",
+    "docDeleted": "{supplier} deleted the {docType} ({file}) of delivery #{id} ({material}).",
+    "inspected": "Delivery #{id} ({material}) inspected: {decision}, {accepted} of {received} {unit} accepted.",
+    "inspectionChanged": "Inspection of delivery #{id} ({material}) changed: {decision}, {accepted} of {received} {unit} accepted.",
+    "inspectionDeleted": "Inspection of delivery #{id} ({material}) was deleted: the delivery waits for inspection again.",
+    "rated": "{contractor} completed delivery #{id} ({material}) and rated it {score}/5.",
+    "ratingChanged": "{contractor} changed the rating of delivery #{id} ({material}) to {score}/5.",
+    "ratingDeleted": "{contractor} deleted the rating of delivery #{id} ({material}): it is not completed any more.",
+    "rfqNew": "New request for quotation #{id} from {contractor}: {title}. Please answer until {due}.",
+    "rfqWonOne": "{contractor} accepted your quotation for RFQ #{id} ({title}): {n} new delivery.",
+    "rfqWonMany": "{contractor} accepted your quotation for RFQ #{id} ({title}): {n} new deliveries.",
+    "rfqLost": "{contractor} chose another quotation for RFQ #{id} ({title}).",
+    "rfqCancelled": "{contractor} cancelled the request for quotation #{id} ({title}).",
+    "quoteSent": "{supplier} sent a quotation for RFQ #{id} ({title}).",
+    "quoteChanged": "{supplier} changed its quotation for RFQ #{id} ({title}).",
+    "quoteWithdrawn": "{supplier} withdrew its quotation for RFQ #{id} ({title}).",
+    "wroteDelivery": "{name} ({org}) wrote about Delivery #{id} ({subject}): \"{body}\"",
+    "wroteRfq": "{name} ({org}) wrote about RFQ #{id} ({subject}): \"{body}\"",
+    "registered": "{name} ({email}) registered as {role} and waits for your approval."
+  },
+  "eventNotes": {
+    "inspection": "received {received}, accepted {accepted}",
+    "rating": "rating {score}/5",
+    "changed": "{quantity} {unit} x NT$ {price}, {start} - {end}",
+    "fromRfq": "From the accepted quotation of RFQ #{id}"
   }
 }

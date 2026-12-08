@@ -1268,5 +1268,43 @@
       "readDeletedMany": "已刪除 {n} 則已讀通知。",
       "deleted": "通知已刪除。"
     }
+  },
+  "notices": {
+    "preparing": "交貨 #{id}（{material}，{supplier}）備貨中。",
+    "inTransit": "交貨 #{id}（{material}，{supplier}）運送中。",
+    "delivered": "交貨 #{id}（{material}，{supplier}）已到場。",
+    "readyToInspect": "交貨 #{id}（{material}）已到達 {project}，可以驗收了。",
+    "declined": "{supplier} 退單交貨 #{id}（{material}）：「{reason}」。請修改或刪除這筆交貨。",
+    "acceptedAgain": "{supplier} 重新接單交貨 #{id}（{material}）。",
+    "newDelivery": "{contractor} 建立了新的交貨 #{id}：{material}，用於 {project}。",
+    "changed": "{contractor} 修改了交貨 #{id}（{material}），請確認數量和交貨時段。",
+    "cancelled": "{contractor} 取消了交貨 #{id}（{material}，{project}）。",
+    "docAdded": "{supplier} 為交貨 #{id}（{material}）加入了{docType}。",
+    "docReplaced": "{supplier} 替換了交貨 #{id}（{material}）的{docType}檔案。",
+    "docChanged": "{supplier} 把交貨 #{id}（{material}）的一份文件從{oldType}改為{newType}。",
+    "docDeleted": "{supplier} 刪除了交貨 #{id}（{material}）的{docType}（{file}）。",
+    "inspected": "交貨 #{id}（{material}）已驗收：{decision}，進場 {received}，驗收合格 {accepted} {unit}。",
+    "inspectionChanged": "交貨 #{id}（{material}）的驗收已修改：{decision}，進場 {received}，驗收合格 {accepted} {unit}。",
+    "inspectionDeleted": "交貨 #{id}（{material}）的驗收已刪除，這筆交貨重新等待驗收。",
+    "rated": "{contractor} 完成了交貨 #{id}（{material}），評分 {score}/5。",
+    "ratingChanged": "{contractor} 把交貨 #{id}（{material}）的評分改為 {score}/5。",
+    "ratingDeleted": "{contractor} 刪除了交貨 #{id}（{material}）的評分，這筆交貨不再是已完成。",
+    "rfqNew": "{contractor} 發出了新的詢價單 #{id}：{title}。請在 {due} 之前報價。",
+    "rfqWonOne": "{contractor} 接受了你對詢價單 #{id}（{title}）的報價單：新增 {n} 筆交貨。",
+    "rfqWonMany": "{contractor} 接受了你對詢價單 #{id}（{title}）的報價單：新增 {n} 筆交貨。",
+    "rfqLost": "{contractor} 選擇了詢價單 #{id}（{title}）的其他報價單。",
+    "rfqCancelled": "{contractor} 取消了詢價單 #{id}（{title}）。",
+    "quoteSent": "{supplier} 送出了詢價單 #{id}（{title}）的報價單。",
+    "quoteChanged": "{supplier} 修改了詢價單 #{id}（{title}）的報價單。",
+    "quoteWithdrawn": "{supplier} 撤回了詢價單 #{id}（{title}）的報價單。",
+    "wroteDelivery": "{name}（{org}）在交貨 #{id}（{subject}）的對話留言：「{body}」",
+    "wroteRfq": "{name}（{org}）在詢價單 #{id}（{subject}）的對話留言：「{body}」",
+    "registered": "{name}（{email}）註冊為{role}，等待你核准。"
+  },
+  "eventNotes": {
+    "inspection": "進場 {received}，驗收合格 {accepted}",
+    "rating": "評分 {score}/5",
+    "changed": "{quantity} {unit} × NT$ {price}，{start} 至 {end}",
+    "fromRfq": "來自詢價單 #{id} 接受的報價單"
   }
 }
