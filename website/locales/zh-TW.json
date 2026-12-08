@@ -1088,7 +1088,7 @@
       "duePast": "報價截止日不能是過去的日期。",
       "slotPast": "交貨時段必須在未來。",
       "dueAfterSlot": "報價單必須在交貨前收到：報價截止日必須在交貨日當天或之前。",
-      "chooseProject": "請選擇你的一個專案。",
+      "chooseProject": "請選擇你的一個工程專案。",
       "created": "已建立詢價單草稿 #{id}。接下來請加入材料並邀請供應商。",
       "sentMeanwhileChange": "這張詢價單在這期間已經發出，不能再修改。",
       "updated": "詢價單 #{id} 已更新。",
@@ -1119,6 +1119,36 @@
       "acceptedMany": "已接受 {name} 的報價單：在你的交貨中建立了 {n} 筆交貨（已排定）。",
       "notCancellable": "只有已發出、還沒決標的詢價單可以取消。",
       "cancelled": "詢價單 #{id} 已取消。"
+    },
+    "delivery": {
+      "quantity": "數量必須大於 0。",
+      "price": "單價不能是負數。",
+      "enterSlot": "請輸入交貨時段。",
+      "slotOrder": "時段的結束時間必須晚於開始時間。",
+      "slotPast": "交貨時段必須在未來。",
+      "chooseSupplier": "請選擇供應商。",
+      "chooseMaterial": "請選擇材料。",
+      "chooseProject": "請選擇你的一個工程專案。",
+      "supplierFromList": "請從名單中選擇供應商。",
+      "created": "已建立交貨 #{id}。",
+      "notFound": "找不到這筆交貨。",
+      "onlyScheduled": "只有狀態為「已排定」的交貨可以修改。",
+      "changedMeanwhile": "狀態在這期間已經改變：只有「已排定」的交貨可以修改。",
+      "updated": "交貨 #{id} 已更新。",
+      "onlyScheduledDelete": "只有你的工程專案中「已排定」的交貨可以刪除。",
+      "deleted": "交貨 #{id} 已刪除。"
+    },
+    "rating": {
+      "onlyInspected": "只有「已驗收」的交貨可以評分。",
+      "chooseScore": "請選擇 1 到 5 分。",
+      "rated": "交貨 #{id} 已完成，評分 {score}/5。",
+      "onlyCompleted": "只有「已完成」交貨的評分可以修改。",
+      "changed": "交貨 #{id} 的評分已改為 {score}/5。",
+      "onlyCompletedDelete": "只有「已完成」交貨的評分可以刪除。",
+      "deleted": "交貨 #{id} 的評分已刪除。這筆交貨要重新評分才會完成。"
+    },
+    "shop": {
+      "materialNotFound": "找不到這項材料。"
     }
   }
 }

@@ -148,7 +148,7 @@ app.get('/materials/:id', async (req, res) => {
     const [found] = await db().execute(
         `SELECT m.material_id AS id, m.material_name AS name, m.unit, c.category_id AS categoryId, c.category_name AS category
          FROM material m JOIN material_category c ON c.category_id = m.category_id WHERE m.material_id = ?`, [req.params.id]);
-    if (found.length !== 1) return fail(res, 'Material not found.', 404);
+    if (found.length !== 1) return fail(res, req.t('msg.shop.materialNotFound'), 404);
     const material = found[0];
     material.icon = icon(material.category);
 

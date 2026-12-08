@@ -361,6 +361,16 @@ test('Complete and rate in Chinese: the list, the form and a rated delivery', as
     assert.match(rated, /aria-label="5 分中的 4 分"/);
     assert.match(rated, /評分者：Test PM/);
     assert.match(rated, />已完成</);
+
+    // 提示訊息（第 7c 步）/ The messages (step 7c)
+    assert.match(rated, new RegExp('交貨 #' + delivery.id + ' 已完成，評分 4/5。'));
+    assert.match((await pm.put('/ratings/' + delivery.id, { score: '9', action: 'save' })).body, /請選擇 1 到 5 分。/);
+    assert.match((await pm.post('/ratings/' + delivery.id, { score: '3', action: 'save' })).body, /只有「已驗收」的交貨可以評分。/);
+    assert.match((await pm.get('/ratings/999999999/new')).body, /找不到這筆交貨。/);
+    const late = await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '-1', slot_start: '2099-02-10T08:00', slot_end: '2099-02-10T12:00' });
+    assert.match(late.body, /單價不能是負數。/);
+    assert.match((await pm.delete('/deliveries/' + delivery.id)).body, /只有你的工程專案中「已排定」的交貨可以刪除。/);
 });
 
 // 檢驗員的驗收頁（第 5a 步）/ The inspection pages of the inspector (step 5a)

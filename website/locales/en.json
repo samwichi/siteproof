@@ -1119,6 +1119,36 @@
       "acceptedMany": "Quotation of {name} accepted: {n} deliveries were created in your deliveries (SCHEDULED).",
       "notCancellable": "Only a sent RFQ that is not awarded can be cancelled.",
       "cancelled": "RFQ #{id} cancelled."
+    },
+    "delivery": {
+      "quantity": "The quantity must be more than 0.",
+      "price": "The unit price cannot be negative.",
+      "enterSlot": "Please enter the time slot.",
+      "slotOrder": "The end of the time slot must be after its start.",
+      "slotPast": "The time slot must be in the future.",
+      "chooseSupplier": "Please choose a supplier.",
+      "chooseMaterial": "Please choose a material.",
+      "chooseProject": "Please choose one of your projects.",
+      "supplierFromList": "Please choose a supplier from the list.",
+      "created": "Delivery #{id} created.",
+      "notFound": "Delivery not found.",
+      "onlyScheduled": "Only deliveries with status SCHEDULED can be edited.",
+      "changedMeanwhile": "The status changed meanwhile: only SCHEDULED deliveries can be edited.",
+      "updated": "Delivery #{id} updated.",
+      "onlyScheduledDelete": "Only SCHEDULED deliveries of your projects can be deleted.",
+      "deleted": "Delivery #{id} deleted."
+    },
+    "rating": {
+      "onlyInspected": "Only INSPECTED deliveries can be rated.",
+      "chooseScore": "Please choose a score from 1 to 5.",
+      "rated": "Delivery #{id} completed and rated {score}/5.",
+      "onlyCompleted": "Only the rating of a COMPLETED delivery can be changed.",
+      "changed": "Rating of delivery #{id} changed to {score}/5.",
+      "onlyCompletedDelete": "Only the rating of a COMPLETED delivery can be deleted.",
+      "deleted": "Rating of delivery #{id} deleted. The delivery must be rated again to be completed."
+    },
+    "shop": {
+      "materialNotFound": "Material not found."
     }
   }
 }
