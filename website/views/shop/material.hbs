@@ -43,8 +43,8 @@
           </div>
           <div class="fs-5 fw-semibold">NT$ {{#if samePrice}}{{priceMin}}{{else}}{{priceMin}} - {{priceMax}}{{/if}} <span class="fs-6 text-muted fw-normal">/ {{../unit}}</span></div>
           <ul class="list-unstyled small text-muted mb-3">
-            <li><i aria-hidden="true" class="bi bi-clock"></i> {{t "products.leadLabel"}} {{#if leadText}}{{leadText}}{{else}}{{t "products.notGiven"}}{{/if}}</li>
-            <li><i aria-hidden="true" class="bi bi-boxes"></i> {{t "products.minOrderLabel"}} {{#if minOrder}}{{minOrder}} {{../unit}}{{else}}{{t "products.noMinimum"}}{{/if}}</li>
+            <li><i aria-hidden="true" class="bi bi-clock"></i> {{t "products.leadLabel"}}{{#if leadText}}{{leadText}}{{else}}{{t "products.notGiven"}}{{/if}}</li>
+            <li><i aria-hidden="true" class="bi bi-boxes"></i> {{t "products.minOrderLabel"}}{{#if minOrder}}{{minOrder}} {{../unit}}{{else}}{{t "products.noMinimum"}}{{/if}}</li>
             {{#if note}}<li><i aria-hidden="true" class="bi bi-info-circle"></i> {{note}}</li>{{/if}}
           </ul>
           <a class="btn btn-success mt-auto" href="/deliveries/new?product={{ID}}" aria-label="{{t "contractor.shop.orderAria" material=../name supplier=supplier}}">

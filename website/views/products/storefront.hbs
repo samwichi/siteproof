@@ -39,8 +39,8 @@
           <div class="small text-muted mb-2">{{t "products.categoryPer" category=(statusLabel category "categories") unit=unit}}</div>
           <div class="fw-semibold">NT$ {{#if samePrice}}{{priceMin}}{{else}}{{priceMin}} - {{priceMax}}{{/if}} <span class="small text-muted fw-normal">/ {{unit}}</span></div>
           <ul class="list-unstyled small text-muted mb-2">
-            <li>{{t "products.leadLabel"}} {{#if leadText}}{{leadText}}{{else}}{{t "products.notGiven"}}{{/if}}</li>
-            <li>{{t "products.minOrderLabel"}} {{#if minOrder}}{{minOrder}} {{unit}}{{else}}{{t "products.noMinimum"}}{{/if}}</li>
+            <li>{{t "products.leadLabel"}}{{#if leadText}}{{leadText}}{{else}}{{t "products.notGiven"}}{{/if}}</li>
+            <li>{{t "products.minOrderLabel"}}{{#if minOrder}}{{minOrder}} {{unit}}{{else}}{{t "products.noMinimum"}}{{/if}}</li>
           </ul>
           <div class="mt-auto">
             <span class="badge {{#if cheapest}}text-bg-success{{else if alone}}text-bg-info{{else}}text-bg-light border{{/if}}">{{placeText}}</span>
@@ -51,6 +51,6 @@
     {{/each}}
   </div>
   {{else}}
-  <p class="text-muted">{{t "products.noneListed"}} <a href="/products">{{t "products.addFirst"}}</a></p>
+  <p class="text-muted">{{t "products.noneListed"}}<a href="/products">{{t "products.addFirst"}}</a></p>
   {{/if}}
 </div>

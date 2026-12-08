@@ -21,7 +21,7 @@
     <div class="card border-success">
       <div class="card-body py-2">
         <div class="small text-muted">{{t "contractor.deliveries.fromCatalog"}}</div>
-        <strong>{{product.material}}</strong> {{t "contractor.deliveries.inUnit" unit=product.unit}} {{t "contractor.deliveries.fromSupplier"}} <strong>{{product.supplier}}</strong>
+        <strong>{{product.material}}</strong> {{t "contractor.deliveries.inUnit" unit=product.unit}}{{t "contractor.deliveries.fromSupplier"}}<strong>{{product.supplier}}</strong>
         <div class="small">{{t "contractor.deliveries.priceRange"}} {{product.priceMinText}}{{#unless product.samePrice}} - {{product.priceMaxText}}{{/unless}} NT$ / {{product.unit}}{{#if product.minOrder}} · {{t "contractor.deliveries.minimumOrder" qty=product.minOrder unit=product.unit}}{{/if}}{{#if product.leadTime}} · {{t "contractor.deliveries.leadDays" n=product.leadTime}}{{/if}}</div>
         {{#if product.note}}<div class="small text-muted">{{product.note}}</div>{{/if}}
         <a class="small" href="/deliveries/new" hx-boost="true" hx-target="#main">{{t "contractor.deliveries.chooseAnother"}}</a>
