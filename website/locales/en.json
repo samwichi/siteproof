@@ -1197,6 +1197,76 @@
       "none": "Your company has not answered this RFQ yet.",
       "updated": "Quotation updated.",
       "withdrawn": "Quotation withdrawn. You can send a new one until {due}."
+    },
+    "inspection": {
+      "receivedNegative": "The received quantity cannot be negative.",
+      "acceptedNegative": "The accepted quantity cannot be negative.",
+      "moreThanReceived": "The accepted quantity cannot be more than the received quantity.",
+      "moreThanOrdered": "The accepted quantity cannot be more than the ordered quantity.",
+      "onlyDelivered": "Only DELIVERED deliveries can be inspected.",
+      "inspected": "Delivery #{id} inspected: {decision}.",
+      "onlyInspected": "Only INSPECTED deliveries can be changed.",
+      "updated": "Inspection of delivery #{id} updated: {decision}.",
+      "onlyInspectedDelete": "Only inspections of INSPECTED deliveries can be deleted.",
+      "deleted": "Inspection of delivery #{id} deleted. The delivery is waiting for inspection again."
+    },
+    "company": {
+      "userNotFound": "User not found.",
+      "onlyActive": "Only an active user can get a new password.",
+      "notReset": "The password of {name} could not be reset.",
+      "temporary": "Temporary password of {name}: {password} . Give it to the person now (it is shown only once); the old password does not work any more, and the new one must be changed after the sign in.",
+      "decideFirst": "Approve or reject the registration of {name} first.",
+      "switchedOn": "{name} can sign in again.",
+      "switchedOff": "{name} is switched off and cannot sign in.",
+      "decide": "Please approve or reject the registration.",
+      "onlyWaiting": "Only a waiting registration can be rejected. Switch the account off instead.",
+      "alreadyApproved": "{name} is already approved.",
+      "changedMeanwhile": "The registration of {name} changed meanwhile. Nothing was changed.",
+      "approved": "{name} is approved and can sign in now.",
+      "rejected": "The registration of {name} is rejected. The person cannot sign in.",
+      "appointmentsOnly": "Appointments are only for contractors and inspection companies.",
+      "onlyContractorAppoints": "Only a contractor can appoint an inspection company.",
+      "chooseInspection": "Please choose an inspection company.",
+      "inspectionFromList": "Please choose an inspection company from the list.",
+      "appointed": "{name} is appointed. Its inspectors can now inspect your deliveries.",
+      "onlyContractorChanges": "Only a contractor can change the appointments.",
+      "notAppointed": "This inspection company is not appointed.",
+      "appointmentRemoved": "The appointment is removed. Its inspectors cannot see your deliveries any more."
+    },
+    "project": {
+      "onlyContractor": "Only a contractor has projects.",
+      "enterName": "Please enter the name of the project.",
+      "nameLong": "The name of the project can have at most 100 characters.",
+      "rate": "The retention rate must be a number from 0 to 100 (%).",
+      "rateDecimal": "The retention rate can have at most one decimal (for example 5.5).",
+      "created": "Project \"{name}\" created. Your project managers can now create deliveries for it.",
+      "notFound": "Project not found.",
+      "rateNote": " The new retention rate is used for the next inspections; the recorded inspections keep their rate.",
+      "updated": "Project \"{name}\" updated.",
+      "onlyEmpty": "Only a project of your company without deliveries can be deleted.",
+      "deleted": "Project deleted."
+    },
+    "admin": {
+      "companyNotFound": "Company not found.",
+      "accountNotFound": "Company account not found.",
+      "temporary": "Temporary password of the company account: {password} . Give it to the company now (it is shown only once); it must be changed after the sign in.",
+      "approved": "The company is approved. Its users can sign in.",
+      "rejected": "The company is rejected. Nobody of it can sign in.",
+      "supplierNotFound": "Supplier not found."
+    },
+    "message": {
+      "notFound": "Conversation not found.",
+      "enter": "Please write a message.",
+      "long": "A message can have at most 1000 characters.",
+      "onlyOwn": "You can delete only your own messages.",
+      "deleted": "Message deleted."
+    },
+    "notification": {
+      "notFound": "Notification not found.",
+      "allRead": "All notifications are marked as read.",
+      "readDeletedOne": "{n} read notification deleted.",
+      "readDeletedMany": "{n} read notifications deleted.",
+      "deleted": "Notification deleted."
     }
   }
 }

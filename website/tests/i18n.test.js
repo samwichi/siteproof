@@ -405,10 +405,11 @@ test('Inspections in Chinese: the list with a translated document type, the form
     assert.match(form, /進場數量（ton）/);
     assert.match(form, /全數合格：進場的全部合格。/);
 
-    // 存檔後：畫面是中文的驗收結果；提示訊息（第 7 步）還是英文 / After saving: the decision on the page is Chinese; the message (step 7) is still English
+    // 存檔後：畫面與提示訊息都是中文的驗收結果（第 7e 步）/ After saving: the decision on the page and in the message is Chinese (step 7e)
     const saved = (await inspector.post('/inspections/' + delivery.id, { received_quantity: '5', accepted_quantity: '3', action: 'save' })).body;
     assert.match(saved, /部分合格<br><small class="text-muted">進場 5，驗收合格 3<\/small>/);
-    assert.match(saved, /inspected: Partially accepted\./, 'the message keeps the English decision until step 7');
+    assert.match(saved, new RegExp('交貨 #' + delivery.id + ' 已驗收：部分合格。'));
+    assert.match((await inspector.put('/inspections/' + delivery.id, { received_quantity: '5', accepted_quantity: '6', action: 'save' })).body, /驗收合格數量不能多於進場數量。/);
 });
 
 // 公司管理帳號與工程專案頁（第 5b 步）/ The company account and project pages (step 5b)
@@ -460,6 +461,16 @@ test('Company account in Chinese: users, appointments, overview and projects', a
     assert.match(edit, /aria-label="更新工程專案「Test Tower」"/);
     assert.match(edit, /保留款比例（%）/);
     assert.doesNotMatch(projects + edit, /New project|Retention rate|Update the project/);
+
+    // 提示訊息（第 7e 步）/ The messages (step 7e)
+    assert.match((await office.post('/projects', { project_name: '', retention_percent: '5' })).body, /請輸入工程專案名稱。/);
+    assert.match((await office.put('/projects/999999999', { project_name: 'X', retention_percent: '5' })).body, /找不到這個工程專案。/);
+    assert.match((await office.post('/company/appointments', { inspection_id: '90000505' })).body, /已指派 Test Lab，它的檢驗員現在可以驗收你的交貨。/);
+    assert.match((await office.delete('/company/appointments/90000505')).body, /已取消指派，它的檢驗員不會再看到你的交貨。/);
+    assert.match((await office.put('/company/users/999999999', { active: '1' })).body, /找不到這位使用者。/);
+    assert.match((await office.put('/notifications/read')).body, /所有通知都已標為已讀。/);
+    assert.match((await office.delete('/notifications/read')).body, /已刪除 \d+ 則已讀通知。/);
+    assert.match((await office.delete('/notifications/999999999')).body, /找不到這則通知。/);
 });
 
 // 系統管理員頁（第 5c 步）/ The administrator pages (step 5c)

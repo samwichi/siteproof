@@ -72,7 +72,7 @@ const PRODUCTS_SHOWN = 10;
 async function showCompany(req, res, message, kind, seconds) {
     // 註冊日期由 MySQL 以台灣時間（連線時區 +08:00）格式化，與公司列表一致 / The date of registration is formatted by MySQL in Taiwan time (connection time zone +08:00), as in the list of companies
     const [orgs] = await db().execute("SELECT *, DATE_FORMAT(created_at, '%Y-%m-%d') AS registered FROM organization WHERE org_id = ?", [req.params.id]);
-    if (orgs.length === 0) return fail(res, 'Company not found.', 404);
+    if (orgs.length === 0) return fail(res, req.t('msg.admin.companyNotFound'), 404);
     const org = prepare({ ID: orgs[0].org_id, name: orgs[0].org_name, type: orgs[0].org_type, status: orgs[0].status });
     Object.assign(org, {
         address: orgs[0].address, phone: orgs[0].phone, email: orgs[0].email, note: orgs[0].review_note,
@@ -123,9 +123,8 @@ async function showCompany(req, res, message, kind, seconds) {
 // A temporary password for a company account that forgot its password (shown once, for the administrator to pass on).
 app.put('/companies/:id/accounts/:userId/password', async (req, res) => {
     const temporary = await resetPassword(db(), req.params.userId, "org_id = ? AND role = 'COMPANY'", [req.params.id]);
-    if (!temporary) return fail(res, 'Company account not found.', 404);
-    await showCompany(req, res, 'Temporary password of the company account: ' + temporary + ' . Give it to the company now (it is shown only once); '
-        + 'it must be changed after the sign in.', 'warning', 120);
+    if (!temporary) return fail(res, req.t('msg.admin.accountNotFound'), 404);
+    await showCompany(req, res, req.t('msg.admin.temporary', { password: temporary }), 'warning', 120);
 });
 
 app.get('/companies/:id', async (req, res) => {
@@ -137,8 +136,8 @@ app.get('/companies/:id', async (req, res) => {
 app.post('/companies/:id/approve', async (req, res) => {
     try {
         const [result] = await db().execute("UPDATE organization SET status = 'APPROVED', review_note = NULL WHERE org_id = ?", [req.params.id]);
-        if (result.affectedRows === 0) return fail(res, 'Company not found.', 404);
-        await showCompany(req, res, 'The company is approved. Its users can sign in.', 'success');
+        if (result.affectedRows === 0) return fail(res, req.t('msg.admin.companyNotFound'), 404);
+        await showCompany(req, res, req.t('msg.admin.approved'), 'success');
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -147,11 +146,11 @@ app.post('/companies/:id/approve', async (req, res) => {
 
 app.post('/companies/:id/reject', async (req, res) => {
     const note = String(req.body.note || '').trim();
-    if (note.length > 200) return fail(res, 'The reason can have at most 200 characters.');
+    if (note.length > 200) return fail(res, req.t('msg.assigned.reasonLong'));
     try {
         const [result] = await db().execute("UPDATE organization SET status = 'REJECTED', review_note = ? WHERE org_id = ?", [note || null, req.params.id]);
-        if (result.affectedRows === 0) return fail(res, 'Company not found.', 404);
-        await showCompany(req, res, 'The company is rejected. Nobody of it can sign in.', 'success');
+        if (result.affectedRows === 0) return fail(res, req.t('msg.admin.companyNotFound'), 404);
+        await showCompany(req, res, req.t('msg.admin.rejected'), 'success');
     }
     catch (err) {
         fail(res, sqlMessage(err, req));

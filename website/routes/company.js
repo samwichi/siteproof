@@ -53,13 +53,12 @@ app.get('/', async (req, res) => {
 // Make a temporary password for a user of the company who forgot his password (shown once, for the company account to pass on).
 app.put('/users/:id/password', async (req, res) => {
     const user = await findUser(req.params.id, req.user.orgId);
-    if (!user) return fail(res, 'User not found.', 404);
-    if (!user.isActive) return fail(res, 'Only an active user can get a new password.', 409);
+    if (!user) return fail(res, req.t('msg.company.userNotFound'), 404);
+    if (!user.isActive) return fail(res, req.t('msg.company.onlyActive'), 409);
     const temporary = await resetPassword(db(), user.ID, "org_id = ? AND role <> 'COMPANY' AND status = 'APPROVED' AND active = 1", [req.user.orgId]);
-    if (!temporary) return fail(res, 'The password of ' + user.name + ' could not be reset.', 409);
+    if (!temporary) return fail(res, req.t('msg.company.notReset', { name: user.name }), 409);
     res.render('company/rowToast', Object.assign(user, {
-        message: 'Temporary password of ' + user.name + ': ' + temporary + ' . Give it to the person now (it is shown only once); '
-            + 'the old password does not work any more, and the new one must be changed after the sign in.',
+        message: req.t('msg.company.temporary', { name: user.name, password: temporary }),
         kind: 'warning', seconds: 120
     }));
 });
@@ -67,14 +66,14 @@ app.put('/users/:id/password', async (req, res) => {
 // Switch a user of the company off or on. A switched off user cannot sign in, and the pages stop working at his next click.
 app.put('/users/:id', async (req, res) => {
     const user = await findUser(req.params.id, req.user.orgId);
-    if (!user) return fail(res, 'User not found.', 404);
-    if (user.approval !== 'APPROVED') return fail(res, 'Approve or reject the registration of ' + user.name + ' first.', 409);
+    if (!user) return fail(res, req.t('msg.company.userNotFound'), 404);
+    if (user.approval !== 'APPROVED') return fail(res, req.t('msg.company.decideFirst', { name: user.name }), 409);
     const active = (req.body.active === '1') ? 1 : 0;
     try {
         await db().execute("UPDATE user_account SET active = ? WHERE user_id = ? AND org_id = ? AND role <> 'COMPANY' AND status = 'APPROVED'",
             [active, req.params.id, req.user.orgId]);
         const fresh = await findUser(req.params.id, req.user.orgId);
-        fresh.message = active ? fresh.name + ' can sign in again.' : fresh.name + ' is switched off and cannot sign in.';
+        fresh.message = active ? req.t('msg.company.switchedOn', { name: fresh.name }) : req.t('msg.company.switchedOff', { name: fresh.name });
         fresh.kind = 'success';
         res.render('company/rowToast', fresh);
     }
@@ -86,11 +85,11 @@ app.put('/users/:id', async (req, res) => {
 // ---------- U: approve or reject a new registration (PENDING -> APPROVED or REJECTED; a rejected person can still be approved later) ----------
 app.put('/users/:id/approval', async (req, res) => {
     const user = await findUser(req.params.id, req.user.orgId);
-    if (!user) return fail(res, 'User not found.', 404);
+    if (!user) return fail(res, req.t('msg.company.userNotFound'), 404);
     const decision = req.body.decision;
-    if (decision !== 'APPROVED' && decision !== 'REJECTED') return fail(res, 'Please approve or reject the registration.');
-    if (decision === 'REJECTED' && user.approval !== 'PENDING') return fail(res, 'Only a waiting registration can be rejected. Switch the account off instead.', 409);
-    if (decision === 'APPROVED' && user.approval === 'APPROVED') return fail(res, user.name + ' is already approved.', 409);
+    if (decision !== 'APPROVED' && decision !== 'REJECTED') return fail(res, req.t('msg.company.decide'));
+    if (decision === 'REJECTED' && user.approval !== 'PENDING') return fail(res, req.t('msg.company.onlyWaiting'), 409);
+    if (decision === 'APPROVED' && user.approval === 'APPROVED') return fail(res, req.t('msg.company.alreadyApproved', { name: user.name }), 409);
     try {
         // The condition on the old status makes sure that a double click or a decision made meanwhile does not change anything.
         const [result] = await db().execute(
@@ -98,11 +97,11 @@ app.put('/users/:id/approval', async (req, res) => {
             [decision, req.params.id, req.user.orgId, user.approval]);
         const fresh = await findUser(req.params.id, req.user.orgId);
         if (result.affectedRows === 0) {
-            return res.render('company/rowToast', Object.assign(fresh, { message: 'The registration of ' + fresh.name + ' changed meanwhile. Nothing was changed.', kind: 'warning' }));
+            return res.render('company/rowToast', Object.assign(fresh, { message: req.t('msg.company.changedMeanwhile', { name: fresh.name }), kind: 'warning' }));
         }
         fresh.message = decision === 'APPROVED'
-            ? fresh.name + ' is approved and can sign in now.'
-            : 'The registration of ' + fresh.name + ' is rejected. The person cannot sign in.';
+            ? req.t('msg.company.approved', { name: fresh.name })
+            : req.t('msg.company.rejected', { name: fresh.name });
         fresh.kind = 'success';
         // The new number of waiting registrations, for the badge in the menu (company/rowToast sends it with an <hx-partial>).
         const [[w]] = await db().execute("SELECT COUNT(*) AS n FROM user_account WHERE org_id = ? AND status = 'PENDING'", [req.user.orgId]);
@@ -133,7 +132,7 @@ async function showAppointments(req, res, message) {
              WHERE a.inspection_id = ? ORDER BY o.org_name`, [orgId]);
         return res.render('company/appointments', { isContractor: false, appointed: appointed });
     }
-    fail(res, 'Appointments are only for contractors and inspection companies.', 404);
+    fail(res, req.t('msg.company.appointmentsOnly'), 404);
 }
 
 // The approved inspection companies (not appointed yet) whose name or ID contains the text. The first 50 are sent.
@@ -155,19 +154,19 @@ app.get('/appointments', async (req, res) => {
 });
 
 app.get('/appointments/search', async (req, res) => {
-    if (req.user.orgType !== 'CONTRACTOR') return fail(res, 'Only a contractor can appoint an inspection company.', 403);
+    if (req.user.orgType !== 'CONTRACTOR') return fail(res, req.t('msg.company.onlyContractorAppoints'), 403);
     res.render('company/inspectionOptions', await findInspectionCompanies(req.user.orgId, req.query.q));
 });
 
 app.post('/appointments', async (req, res) => {
-    if (req.user.orgType !== 'CONTRACTOR') return fail(res, 'Only a contractor can appoint an inspection company.', 403);
+    if (req.user.orgType !== 'CONTRACTOR') return fail(res, req.t('msg.company.onlyContractorAppoints'), 403);
     const id = String(req.body.inspection_id || '').trim();
-    if (!id) return fail(res, 'Please choose an inspection company.');
+    if (!id) return fail(res, req.t('msg.company.chooseInspection'));
     try {
         const [orgs] = await db().execute("SELECT org_name FROM organization WHERE org_id = ? AND org_type = 'INSPECTION' AND status = 'APPROVED'", [id]);
-        if (orgs.length === 0) return fail(res, 'Please choose an inspection company from the list.', 404);
+        if (orgs.length === 0) return fail(res, req.t('msg.company.inspectionFromList'), 404);
         await db().execute('INSERT IGNORE INTO inspection_appointment (contractor_id, inspection_id) VALUES (?, ?)', [req.user.orgId, id]);
-        await showAppointments(req, res, orgs[0].org_name + ' is appointed. Its inspectors can now inspect your deliveries.');
+        await showAppointments(req, res, req.t('msg.company.appointed', { name: orgs[0].org_name }));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -175,12 +174,12 @@ app.post('/appointments', async (req, res) => {
 });
 
 app.delete('/appointments/:id', async (req, res) => {
-    if (req.user.orgType !== 'CONTRACTOR') return fail(res, 'Only a contractor can change the appointments.', 403);
+    if (req.user.orgType !== 'CONTRACTOR') return fail(res, req.t('msg.company.onlyContractorChanges'), 403);
     try {
         const [result] = await db().execute('DELETE FROM inspection_appointment WHERE contractor_id = ? AND inspection_id = ?', [req.user.orgId, req.params.id]);
-        if (result.affectedRows === 0) return fail(res, 'This inspection company is not appointed.', 404);
+        if (result.affectedRows === 0) return fail(res, req.t('msg.company.notAppointed'), 404);
         // Nothing except the message: hx-swap="delete" of the button removes the row (HTMX 4 does not swap an empty response next to a partial) and the message goes to #toast.
-        res.render('toast', { message: 'The appointment is removed. Its inspectors cannot see your deliveries any more.', kind: 'success' });
+        res.render('toast', { message: req.t('msg.company.appointmentRemoved'), kind: 'success' });
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
