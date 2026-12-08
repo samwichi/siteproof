@@ -89,3 +89,30 @@ test('fuzz: random addresses never break the list and never reach the SQL text',
         assert.ok(/LIMIT 10 OFFSET \d+$/.test(sql), sql);
     }
 });
+
+// searchIds：搜尋改由路由找出符合的 ID（通知存英文、顯示中文）/ searchIds: the route finds the matching IDs (notifications are stored in English, shown in Chinese)
+test('searchIds: the IDs it finds become parameters of IN, and the search text never reaches the SQL', async () => {
+    const db = fakeDb(2);
+    const asked = [];
+    const cfg = Object.assign({}, CFG, { searchIds: { column: 'd.delivery_id', find: async q => { asked.push(q); return [7, '9', 'x; DROP TABLE delivery'] } } });
+    await readList(db, request({ q: "交貨' OR 1=1 --", status: 'DELIVERED' }), cfg, SELECT, [42], r => r);
+    assert.deepEqual(asked, ["交貨' OR 1=1 --"]);
+    for (const call of db.calls) {
+        assert.ok(call.sql.includes('AND d.delivery_id IN (?,?) AND d.status = ?'), call.sql);
+        assert.ok(!call.sql.includes('LIKE') && !call.sql.includes('DROP') && !call.sql.includes('交貨'));
+        assert.deepEqual(call.args, [42, 7, 9, 'DELIVERED']);       // 不是數字的 ID 被丟掉 / An ID that is not a number is dropped
+    }
+});
+
+test('searchIds: nothing found shows an empty list, and without a search text find is not asked', async () => {
+    const db = fakeDb(0);
+    const cfg = Object.assign({}, CFG, { searchIds: { column: 'd.delivery_id', find: async () => [] } });
+    const { list } = await readList(db, request({ q: '沒有這個' }), cfg, SELECT, [42], r => r);
+    assert.ok(db.calls[0].sql.includes('AND FALSE'));
+    assert.equal(list.total, 0);
+
+    const db2 = fakeDb(3);
+    const never = Object.assign({}, CFG, { searchIds: { column: 'd.delivery_id', find: async () => assert.fail('find must not be asked') } });
+    await readList(db2, request({}), never, SELECT, [42], r => r);
+    assert.deepEqual(db2.calls[1].args, [42]);
+});

@@ -18,7 +18,6 @@ const SELECT_NOTIFICATIONS = `
     WHERE n.user_id = ?`;
 
 const LIST = {
-    search: ['n.text'],
     statuses: ['NEW', 'READ'],
     statusColumn: "IF(n.read_at IS NULL, 'NEW', 'READ')",
     sorts: { created: 'n.created_at', status: 'n.read_at IS NULL' },
@@ -29,11 +28,25 @@ const LIST = {
 // 通知存的是英文，依使用者的語言顯示 / The notifications are stored in English and shown in the language of the user
 const prepare = req => row => Object.assign(row, { isNew: Boolean(row.isNew), text: fromEnglish(req.lang, row.text, 'notices') });
 
+// 搜尋比對畫面上的文字（使用者的語言）和英文原文，不分大小寫；SQL 的 LIKE 只看得到英文
+// The search compares the shown text (the language of the user) and the English original, without case; LIKE in SQL sees only the English
+const listFor = req => Object.assign({}, LIST, {
+    searchIds: {
+        column: 'n.notification_id',
+        find: async q => {
+            const [rows] = await db().execute('SELECT notification_id, text FROM notification WHERE user_id = ?', [req.user.id]);
+            const wanted = q.toLocaleLowerCase();
+            return rows.filter(r => [r.text, fromEnglish(req.lang, r.text, 'notices')]
+                .some(text => String(text || '').toLocaleLowerCase().includes(wanted))).map(r => r.notification_id);
+        }
+    }
+});
+
 const unreadOf = async userId =>
     Number((await db().execute('SELECT COUNT(*) AS n FROM notification WHERE user_id = ? AND read_at IS NULL', [userId]))[0][0].n);
 
 async function showList(req, res, message) {
-    const data = await readList(db(), req, LIST, SELECT_NOTIFICATIONS, [req.user.id], prepare(req));
+    const data = await readList(db(), req, listFor(req), SELECT_NOTIFICATIONS, [req.user.id], prepare(req));
     data.unread = await unreadOf(req.user.id);          // the badge of the page is sent with the list (an <hx-partial>)
     res.render('notifications/index', Object.assign(data, { message: message, kind: 'success' }));
 }

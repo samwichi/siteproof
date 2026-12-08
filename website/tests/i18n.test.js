@@ -768,6 +768,38 @@ test('a notification about a delivery is shown in Chinese to a Chinese user and 
     assert.match((await supplier.get('/notifications')).body, new RegExp('Test Contractor 建立了新的交貨 #' + delivery.id + '：Rebar SD420，用於 Test Tower。'));
 });
 
+// 通知頁用中文關鍵字搜尋（通知存英文）/ Searching the notifications with Chinese words (they are stored in English)
+test('the notifications are found with the words the user sees, in Chinese or in English', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '3', unit_price: '100', slot_start: '2099-05-10T08:00', slot_end: '2099-05-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+    const shown = new RegExp('建立了新的交貨 #' + delivery.id + '：');
+    const english = new RegExp('New delivery #' + delivery.id + ' ');
+    const search = (browser, query) => browser.get('/notifications?' + new URLSearchParams(query)).then(r => r.body);
+
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    assert.match(await search(supplier, { q: '建立了新的交貨 #' + delivery.id }), shown, 'Chinese words');
+    assert.match(await search(supplier, { q: 'new DELIVERY #' + delivery.id }), shown, 'English words of the original, any case');
+    assert.match(await search(supplier, { q: '交貨 #' + delivery.id, status: 'NEW' }), shown, 'with the status filter');
+    assert.doesNotMatch(await search(supplier, { q: '交貨 #' + delivery.id, status: 'READ' }), shown, 'it is not read yet');
+    assert.doesNotMatch(await search(supplier, { q: '100%_沒有這則' }), shown, '% and _ are normal characters');
+
+    // 英文介面看不到中文字，所以中文關鍵字找不到 / The English page has no Chinese words, so a Chinese word finds nothing
+    await choose(supplier, 'en', baseUrl + '/notifications');
+    assert.doesNotMatch(await search(supplier, { q: '建立了新的交貨 #' + delivery.id }), english);
+    assert.match(await search(supplier, { q: 'New delivery #' + delivery.id }), english);
+
+    // 只搜得到自己的通知 / Only the own notifications are searched
+    await choose(pm, 'zh-TW', baseUrl + '/notifications');
+    assert.doesNotMatch(await search(pm, { q: '交貨 #' + delivery.id }), shown);
+});
+
 // 全形標點後不加空格（第 9 步）/ No space after full-width punctuation (step 9)
 test('no template puts a space after a Chinese text that ends with full-width punctuation', () => {
     // 空格放在英文翻譯裡，模板不加（中文全形標點後不空格）/ The space is in the English text, not in the template (Chinese has no space after full-width punctuation)

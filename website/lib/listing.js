@@ -52,6 +52,8 @@ function href(path, state, changes, cfg) {
 //   db      the promise version of the connection pool
 //   cfg     { search: [SQL expressions], statuses: [...], statusColumn, sorts: { key: SQL expression }, tieBreak, defaultOrder,
 //             and optional: path, filterLabel, allLabel, statusPrefix (the locales group of the status names, default "status"; e.g. "roles"),
+//             searchIds: { column, find: async q => [IDs] }   搜尋改由 find 找出符合的 ID，用在 SQL 存的文字和畫面不同時（例：通知存英文）
+//                                                             the search asks find for the matching IDs, for text that is stored differently from how it is shown
 //             filters: [{ name, label, allLabel?, default?, options: [{ value, label, sql }] }]   more filters next to the status
 //             (allLabel adds the option "all" with the value ''; default is the value that is used when the address has none) }
 //   select  the SELECT of the list, ending with its WHERE condition (the helper adds AND ...)
@@ -66,7 +68,12 @@ async function readList(db, req, cfg, select, params, prepare) {
 
     let where = '';
     const args = params.slice();
-    if (s.q) {
+    if (s.q && cfg.searchIds) {
+        // 由路由在 JS 裡找出符合的 ID（例：先翻譯再比對）/ The route finds the matching IDs in JS (e.g. it translates first, then compares)
+        const ids = (await cfg.searchIds.find(s.q)).map(Number).filter(Number.isSafeInteger);
+        where += ids.length ? ' AND ' + cfg.searchIds.column + ' IN (' + ids.map(() => '?').join(',') + ')' : ' AND FALSE';
+        args.push(...ids);
+    } else if (s.q) {
         where += ' AND (' + cfg.search.map(e => e + ' LIKE ?').join(' OR ') + ')';
         cfg.search.forEach(() => args.push(like(s.q)));
     }
