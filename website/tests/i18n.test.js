@@ -281,6 +281,15 @@ test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
     const options = (await pm.get('/rfqs/' + id + '/suppliers?q=Test')).body;
     assert.match(options, /選擇供應商（找到 1 家）/);
     assert.match(options, /Test Supplier - 提供 1 項材料中的 0 項/);
+
+    // 提示訊息（第 7b 步）/ The messages (step 7b)
+    assert.match(created.body, new RegExp('已建立詢價單草稿 #' + id + '。接下來請加入材料並邀請供應商。'));
+    assert.match(detail, /已加入材料。/);
+    assert.match((await pm.post('/rfqs', { title: '' })).body, /請輸入標題，例如「12 樓混凝土」。/);
+    assert.match((await pm.post('/rfqs/' + id + '/send')).body, /發出詢價單前，請至少邀請一家供應商。/);
+    assert.match((await pm.post('/rfqs/' + id + '/suppliers', { org_id: '90000202' })).body, /已邀請 Test Supplier。/);
+    assert.match((await pm.post('/rfqs/' + id + '/send')).body, new RegExp('詢價單 #' + id + ' 已發給 1 家供應商，報價截止日為 2099-01-05。'));
+    assert.match((await pm.post('/rfqs/' + id + '/cancel')).body, new RegExp('詢價單 #' + id + ' 已取消。'));
 });
 
 // 承包商的我的交貨（第 4c 步）/ My deliveries of the contractor (step 4c)
