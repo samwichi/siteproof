@@ -17,13 +17,10 @@ const LIST = {
     sorts: { name: 'u.full_name', email: 'u.email', role: 'u.role', company: 'o.org_name', status: 'u.active', registered: 'u.created_at' },
     tieBreak: 'u.user_id',
     defaultOrder: 'o.org_name, u.full_name',
-    filterLabel: 'role',
-    statusPrefix: 'roles',          // 這個清單的「狀態」其實是角色 / The "statuses" of this list are the roles
-    allLabel: 'All roles'
+    statusPrefix: 'roles'           // 這個清單的「狀態」其實是角色 / The "statuses" of this list are the roles
 };
 
 function prepare(row) {
-    row.roleName = ROLE_NAMES[row.role];
     row.isActive = (row.active === 1);
     row.isWaiting = (row.approval === 'PENDING');
     row.isRejected = (row.approval === 'REJECTED');
@@ -31,7 +28,9 @@ function prepare(row) {
 }
 
 app.get('/', async (req, res) => {
-    res.render('admin/users', await readList(app.connection.promise(), req, LIST, SELECT_USERS, [], prepare));
+    // 篩選選單的文字依使用者的語言 / The texts of the filter in the language of the user
+    const list = Object.assign({}, LIST, { filterLabel: req.t('admin.users.roleFilter'), allLabel: req.t('admin.users.allRoles') });
+    res.render('admin/users', await readList(app.connection.promise(), req, list, SELECT_USERS, [], prepare));
 });
 
 module.exports = app;

@@ -48,12 +48,11 @@ const JOINS = `
 // What each kind of company sees: the list, its filters and sorting, and the totals.
 const VIEWS = {
     CONTRACTOR: {
-        title: 'All deliveries of the company',
-        intro: 'Every delivery of every project, whoever of your project managers ordered it.',
+        title: 'titleDeliveries', intro: 'introContractor',          // company.orders 的翻譯鍵 / keys of company.orders
         select: `SELECT ${COMMON}, s.org_name AS partner, u.full_name AS person ${JOINS}
                  JOIN user_account u ON u.user_id = d.created_by
                  WHERE p.org_id = ?`,
-        partner: 'Supplier', person: 'Ordered by',
+        partner: 'cols.supplier', person: 'company.orders.orderedBy',
         search: ['CAST(d.delivery_id AS CHAR)', 'p.project_name', 's.org_name', 'm.material_name', 'u.full_name'],
         projects: 'SELECT project_id AS id, project_name AS name FROM project WHERE org_id = ? ORDER BY project_name',
         totals: `SELECT COUNT(*) AS deliveries,
@@ -65,22 +64,22 @@ const VIEWS = {
                         (SELECT COUNT(*) FROM rfq x JOIN project px ON px.project_id = x.project_id WHERE px.org_id = ? AND x.status = 'SENT') AS openRfqs
                  FROM delivery d JOIN project p ON p.project_id = d.project_id LEFT JOIN inspection i ON i.delivery_id = d.delivery_id
                  WHERE p.org_id = ?`,
+        // label 是 company.orders.cards 的翻譯鍵 / label is a key of company.orders.cards
         cards: t => [
-            { label: 'Deliveries not completed', value: t.open, icon: 'truck' },
-            { label: 'Declined by a supplier', value: t.declined, icon: 'x-circle', warn: Number(t.declined) > 0 },
-            { label: 'Ordered value (NT$)', value: t.ordered, icon: 'cash-stack' },
-            { label: 'Accepted value (NT$)', value: t.acceptedValue, icon: 'check2-circle' },
-            { label: 'Retention kept (NT$)', value: t.retention, icon: 'safe' },
-            { label: 'RFQs waiting for quotations', value: t.openRfqs, icon: 'envelope-paper' }
+            { label: 'notCompleted', value: t.open, icon: 'truck' },
+            { label: 'declined', value: t.declined, icon: 'x-circle', warn: Number(t.declined) > 0 },
+            { label: 'orderedValue', value: t.ordered, icon: 'cash-stack' },
+            { label: 'acceptedValue', value: t.acceptedValue, icon: 'check2-circle' },
+            { label: 'retention', value: t.retention, icon: 'safe' },
+            { label: 'openRfqs', value: t.openRfqs, icon: 'envelope-paper' }
         ],
         totalArgs: orgId => [orgId, orgId]
     },
     SUPPLIER: {
-        title: 'All deliveries of the company',
-        intro: 'Every delivery that the contractors ordered from your company.',
+        title: 'titleDeliveries', intro: 'introSupplier',
         select: `SELECT ${COMMON}, c.org_name AS partner, NULL AS person ${JOINS}
                  WHERE d.org_id = ?`,
-        partner: 'Contractor', person: null,
+        partner: 'cols.contractor', person: null,
         search: ['CAST(d.delivery_id AS CHAR)', 'p.project_name', 'c.org_name', 'm.material_name'],
         totals: `SELECT COUNT(*) AS deliveries,
                         SUM(d.status NOT IN ('DELIVERED', 'INSPECTED', 'COMPLETED')) AS toDeliver,
@@ -92,21 +91,20 @@ const VIEWS = {
                  FROM delivery d LEFT JOIN inspection i ON i.delivery_id = d.delivery_id
                  WHERE d.org_id = ?`,
         cards: t => [
-            { label: 'Deliveries to prepare or bring', value: t.toDeliver, icon: 'truck' },
-            { label: 'Value of completed deliveries (NT$)', value: t.completedValue, icon: 'cash-stack' },
-            { label: 'Average rating', value: t.rating === null ? '-' : t.rating + ' / 5', icon: 'star-half' },
-            { label: 'Quotations sent / accepted', value: t.quotations + ' / ' + t.won, icon: 'receipt' },
-            { label: 'Listed products', value: t.products, icon: 'boxes' }
+            { label: 'toDeliver', value: t.toDeliver, icon: 'truck' },
+            { label: 'completedValue', value: t.completedValue, icon: 'cash-stack' },
+            { label: 'averageRating', value: t.rating === null ? '-' : t.rating + ' / 5', icon: 'star-half' },
+            { label: 'quotations', value: t.quotations + ' / ' + t.won, icon: 'receipt' },
+            { label: 'products', value: t.products, icon: 'boxes' }
         ],
         totalArgs: orgId => [orgId, orgId, orgId, orgId, orgId]
     },
     INSPECTION: {
-        title: 'All inspections of the company',
-        intro: 'Every delivery that one of your inspectors inspected, for all the contractors that appointed you.',
+        title: 'titleInspections', intro: 'introInspection',
         select: `SELECT ${COMMON}, c.org_name AS partner, u.full_name AS person ${JOINS}
                  JOIN user_account u ON u.user_id = i.inspector_id
                  WHERE u.org_id = ?`,
-        partner: 'Contractor', person: 'Inspector',
+        partner: 'cols.contractor', person: 'roles.INSPECTOR',
         search: ['CAST(d.delivery_id AS CHAR)', 'p.project_name', 'c.org_name', 's.org_name', 'm.material_name', 'u.full_name'],
         totals: `SELECT COUNT(*) AS inspections,
                         SUM(i.accepted_quantity = 0) AS rejected,
@@ -118,10 +116,10 @@ const VIEWS = {
                  JOIN delivery d ON d.delivery_id = i.delivery_id JOIN project p ON p.project_id = d.project_id
                  WHERE u.org_id = ?`,
         cards: t => [
-            { label: 'Deliveries waiting for an inspection', value: t.waiting, icon: 'hourglass-split', warn: Number(t.waiting) > 0 },
-            { label: 'Inspections recorded', value: t.inspections, icon: 'clipboard-check' },
-            { label: 'Rejected deliveries', value: t.rejected || 0, icon: 'x-octagon' },
-            { label: 'Contractors served', value: t.contractors, icon: 'buildings' }
+            { label: 'waiting', value: t.waiting, icon: 'hourglass-split', warn: Number(t.waiting) > 0 },
+            { label: 'inspections', value: t.inspections, icon: 'clipboard-check' },
+            { label: 'rejected', value: t.rejected || 0, icon: 'x-octagon' },
+            { label: 'contractors', value: t.contractors, icon: 'buildings' }
         ],
         totalArgs: orgId => [orgId, orgId]
     }
@@ -131,7 +129,8 @@ function prepare(row) {
     row.badge = BADGES[row.status];
     row.declined = Boolean(row.declined);
     if (row.accepted !== null) {
-        row.decision = row.accepted === 0 ? 'Rejected' : row.accepted === row.received ? 'Accepted' : 'Partially accepted';
+        // 驗收結果的代碼，畫面用 contractor.deliveries.decisions 翻譯 / The code of the result; the page translates it with contractor.deliveries.decisions
+        row.decisionKey = row.accepted === 0 ? 'rejected' : row.accepted === row.received ? 'accepted' : 'partial';
     }
     return row;
 }
@@ -142,7 +141,7 @@ app.get('/', async (req, res) => {
     const filters = [];
     if (view.projects) {
         const [projects] = await db().execute(view.projects, [orgId]);
-        filters.push({ name: 'project', label: 'project', allLabel: 'All projects',
+        filters.push({ name: 'project', label: req.t('company.orders.projectFilter'), allLabel: req.t('company.orders.allProjects'),
                        options: projects.map(p => ({ value: String(p.id), label: p.name, sql: 'p.project_id = ' + Number(p.id) })) });
     }
     const list = {
@@ -157,8 +156,11 @@ app.get('/', async (req, res) => {
     };
     const data = await readList(db(), req, list, view.select, [orgId], prepare);
     const [[totals]] = await db().execute(view.totals, view.totalArgs(orgId));
+    // 標題、說明、欄名與卡片依使用者的語言 / The title, intro, column names and cards in the language of the user
     res.render('company/orders', Object.assign(data, {
-        title: view.title, intro: view.intro, partner: view.partner, person: view.person, cards: view.cards(totals)
+        title: req.t('company.orders.' + view.title), intro: req.t('company.orders.' + view.intro),
+        partner: req.t(view.partner), person: view.person && req.t(view.person),
+        cards: view.cards(totals).map(c => Object.assign(c, { label: req.t('company.orders.cards.' + c.label) }))
     }));
 });
 

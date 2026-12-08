@@ -3,54 +3,54 @@
     {{#if isWaiting}}
       <button type="button" class="btn btn-sm btn-success"
             hx-put="/company/users/{{ID}}/approval" hx-vals='{"decision": "APPROVED"}' hx-target="closest tr" hx-swap="outerHTML"
-            title="Approve the registration of {{name}}" aria-label="Approve the registration of {{name}}">
-        <i aria-hidden="true" class="bi bi-check-lg"></i> Approve
+            title="{{t "company.users.approveTitle" name=name}}" aria-label="{{t "company.users.approveTitle" name=name}}">
+        <i aria-hidden="true" class="bi bi-check-lg"></i> {{t "company.users.approve"}}
       </button>
       <button type="button" class="btn btn-sm btn-outline-danger"
             hx-put="/company/users/{{ID}}/approval" hx-vals='{"decision": "REJECTED"}' hx-target="closest tr" hx-swap="outerHTML"
-            hx-confirm="Reject the registration of {{name}} ({{email}})? The person cannot sign in."
-            title="Reject the registration of {{name}}" aria-label="Reject the registration of {{name}}">
-        <i aria-hidden="true" class="bi bi-x-lg"></i> Reject
+            hx-confirm="{{t "company.users.rejectConfirm" name=name email=email}}"
+            title="{{t "company.users.rejectTitle" name=name}}" aria-label="{{t "company.users.rejectTitle" name=name}}">
+        <i aria-hidden="true" class="bi bi-x-lg"></i> {{t "company.users.reject"}}
       </button>
     {{/if}}
     {{#if isRejected}}
       <button type="button" class="btn btn-sm btn-outline-success"
             hx-put="/company/users/{{ID}}/approval" hx-vals='{"decision": "APPROVED"}' hx-target="closest tr" hx-swap="outerHTML"
-            hx-confirm="Approve {{name}} after all? The person can then sign in."
-            title="Approve {{name}} after all" aria-label="Approve {{name}} after all">
-        <i aria-hidden="true" class="bi bi-arrow-counterclockwise"></i> Approve
+            hx-confirm="{{t "company.users.approveAgainConfirm" name=name}}"
+            title="{{t "company.users.approveAgainTitle" name=name}}" aria-label="{{t "company.users.approveAgainTitle" name=name}}">
+        <i aria-hidden="true" class="bi bi-arrow-counterclockwise"></i> {{t "company.users.approve"}}
       </button>
     {{/if}}
     {{#if isActive}}
       <button type="button" class="btn btn-sm btn-outline-secondary"
             hx-put="/company/users/{{ID}}/password" hx-target="closest tr" hx-swap="outerHTML"
-            hx-confirm="Make a temporary password for {{name}}? The current password stops working."
-            title="Reset the password of {{name}}" aria-label="Reset the password of {{name}}">
+            hx-confirm="{{t "company.users.resetConfirm" name=name}}"
+            title="{{t "company.users.resetTitle" name=name}}" aria-label="{{t "company.users.resetTitle" name=name}}">
         <i aria-hidden="true" class="bi bi-key"></i>
       </button>
       <button type="button" class="btn btn-sm btn-danger"
             hx-put="/company/users/{{ID}}" hx-vals='{"active": "0"}' hx-target="closest tr" hx-swap="outerHTML"
-            hx-confirm="Switch off the account of {{name}}? The person cannot sign in any more."
-            title="Switch off the account of {{name}}" aria-label="Switch off the account of {{name}}">
+            hx-confirm="{{t "company.users.offConfirm" name=name}}"
+            title="{{t "company.users.offTitle" name=name}}" aria-label="{{t "company.users.offTitle" name=name}}">
         <i aria-hidden="true" class="bi bi-person-slash"></i>
       </button>
     {{/if}}
     {{#if isOff}}
       <button type="button" class="btn btn-sm btn-success"
             hx-put="/company/users/{{ID}}" hx-vals='{"active": "1"}' hx-target="closest tr" hx-swap="outerHTML"
-            title="Switch on the account of {{name}}" aria-label="Switch on the account of {{name}}">
+            title="{{t "company.users.onTitle" name=name}}" aria-label="{{t "company.users.onTitle" name=name}}">
         <i aria-hidden="true" class="bi bi-person-check"></i>
       </button>
     {{/if}}
   </td>
   <td>{{name}}</td>
   <td>{{email}}</td>
-  <td>{{roleName}}</td>
+  <td>{{statusLabel role "roles"}}</td>
   <td>
-    {{#if isWaiting}}<span class="badge text-bg-warning">Waiting for approval</span>{{/if}}
-    {{#if isActive}}<span class="badge text-bg-success">Active</span>{{/if}}
-    {{#if isOff}}<span class="badge text-bg-secondary">Switched off</span>{{/if}}
-    {{#if isRejected}}<span class="badge text-bg-danger">Rejected</span>{{/if}}
+    {{#if isWaiting}}<span class="badge text-bg-warning">{{t "company.users.badges.waiting"}}</span>{{/if}}
+    {{#if isActive}}<span class="badge text-bg-success">{{t "company.users.badges.active"}}</span>{{/if}}
+    {{#if isOff}}<span class="badge text-bg-secondary">{{t "company.users.badges.off"}}</span>{{/if}}
+    {{#if isRejected}}<span class="badge text-bg-danger">{{t "company.users.badges.rejected"}}</span>{{/if}}
   </td>
   <td class="text-nowrap">{{registered}}</td>
 </tr>

@@ -353,3 +353,187 @@ test('Complete and rate in Chinese: the list, the form and a rated delivery', as
     assert.match(rated, /評分者：Test PM/);
     assert.match(rated, />已完成</);
 });
+
+// 檢驗員的驗收頁（第 5a 步）/ The inspection pages of the inspector (step 5a)
+test('Inspections in Chinese: the list with a translated document type, the form and the decision', async t => {
+    if (guard(t)) return;
+    // 一筆已到場、附一份出廠證明書的交貨 / A delivery on site with one mill certificate
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '20000', slot_start: '2099-03-10T08:00', slot_end: '2099-03-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+    const [[supplier]] = await db.query("SELECT user_id FROM user_account WHERE role = 'SUPPLIER'");
+    await db.query("UPDATE delivery SET status = 'DELIVERED' WHERE delivery_id = ?", [delivery.id]);
+    await db.query("INSERT INTO delivery_document (delivery_id, uploaded_by, doc_type, file_name) VALUES (?, ?, 'Mill Certificate', 'mill_d.pdf')",
+        [delivery.id, supplier.user_id]);
+
+    const inspector = new Browser(baseUrl);
+    await inspector.login('inspector@test.example.com', testDatabase.PASSWORD);
+    await choose(inspector, 'zh-TW', baseUrl + '/inspections');
+
+    const list = (await inspector.get('/inspections')).body;
+    assert.match(list, /<h1 class="h2">驗收<\/h1>/);
+    assert.match(list, /驗收金額／保留款（NT\$）/);
+    assert.match(list, /出廠證明書：mill_d\.pdf/, 'the document type is translated, the file name stays');
+    assert.match(list, /待驗收/);
+    assert.match(list, new RegExp('title="驗收交貨 #' + delivery.id + '"'));
+    assert.doesNotMatch(list, /Inspections<|Quality documents|Mill Certificate|Waiting/);
+
+    const form = (await inspector.get('/inspections/' + delivery.id + '/new')).body;
+    assert.match(form, /Test Tower）。訂購量：5 ton/);
+    assert.match(form, /進場數量（ton）/);
+    assert.match(form, /全數合格：進場的全部合格。/);
+
+    // 存檔後：畫面是中文的驗收結果；提示訊息（第 7 步）還是英文 / After saving: the decision on the page is Chinese; the message (step 7) is still English
+    const saved = (await inspector.post('/inspections/' + delivery.id, { received_quantity: '5', accepted_quantity: '3', action: 'save' })).body;
+    assert.match(saved, /部分合格<br><small class="text-muted">進場 5，驗收合格 3<\/small>/);
+    assert.match(saved, /inspected: Partially accepted\./, 'the message keeps the English decision until step 7');
+});
+
+// 公司管理帳號與工程專案頁（第 5b 步）/ The company account and project pages (step 5b)
+test('Company account in Chinese: users, appointments, overview and projects', async t => {
+    if (guard(t)) return;
+    // 承包商的公司管理帳號、一位待核准的註冊、一家檢驗公司 / The company account of the contractor, a waiting registration and an inspection company
+    const [[pw]] = await db.query("SELECT password FROM user_account WHERE email = 'pm@test.example.com'");
+    await db.query("INSERT INTO user_account (org_id, full_name, email, password, role) VALUES ('90000101', 'Test Office', 'office@test.example.com', ?, 'COMPANY')", [pw.password]);
+    await db.query("INSERT INTO user_account (org_id, full_name, email, password, role, status) VALUES ('90000101', 'New Person', 'new@test.example.com', ?, 'CONTRACTOR_PM', 'PENDING')", [pw.password]);
+    await db.query("INSERT INTO organization (org_id, org_name, org_type, status) VALUES ('90000505', 'Test Lab', 'INSPECTION', 'APPROVED')");
+
+    const office = new Browser(baseUrl);
+    await office.login('office@test.example.com', testDatabase.PASSWORD);
+    await choose(office, 'zh-TW', baseUrl + '/company');
+
+    const users = (await office.get('/company')).body;
+    assert.match(users, /<h1 class="h2">Test Contractor 的使用者<\/h1>/);
+    assert.match(users, /新的註冊<strong>需要你核准<\/strong>：核准前請確認此人確實任職於 Test Contractor/);
+    assert.match(users, />所有使用者<\/option>/);
+    assert.match(users, /title="核准 New Person 的註冊"/);
+    assert.match(users, /確定退回 New Person（new@test\.example\.com）的註冊嗎？/);
+    assert.match(users, />待核准<\/span>/);
+    assert.match(users, /<td>承包商<\/td>/, 'the role is translated');
+    assert.doesNotMatch(users, /Users of|Waiting for approval|Approve|>Contractor</);
+
+    const appointments = (await office.get('/company/appointments')).body;
+    assert.match(appointments, /<h1 class="h2">檢驗公司<\/h1>/);
+    assert.match(appointments, /選擇檢驗公司（找到 1 家）/);
+    assert.match(appointments, /Test Lab（90000505）/);
+    assert.match(appointments, /目前還沒有指派任何檢驗公司。/);
+    assert.doesNotMatch(appointments, /Appoint|Choose an inspection company/);
+
+    // 前面的測試留下一筆部分合格的驗收 / An earlier test left a partially accepted inspection
+    const orders = (await office.get('/company/orders')).body;
+    assert.match(orders, /<h1 class="h2">公司的所有交貨<\/h1>/);
+    assert.match(orders, /所有工程專案的每一筆交貨，不論是哪位專案經理下的訂單。本頁僅供查看/);
+    assert.match(orders, /訂購金額（NT\$）/);
+    assert.match(orders, />所有工程專案<\/option>/);
+    assert.match(orders, /部分合格：進場 5，驗收合格 3 ton/);
+    assert.match(orders, /驗收金額 NT\$ [\d,]+，保留款 NT\$ [\d,]+/);
+    assert.doesNotMatch(orders, /All deliveries|Ordered by|Partially accepted/);
+
+    const projects = (await office.get('/projects')).body;
+    assert.match(projects, /<h1 class="h2">工程專案<\/h1>/);
+    assert.match(projects, /Test Contractor 的專案經理建立交貨時/);
+    assert.match(projects, /title="編輯工程專案「Test Tower」"/);
+    const [[project]] = await db.query("SELECT project_id FROM project WHERE project_name = 'Test Tower'");
+    const edit = (await office.get('/projects/' + project.project_id + '/edit')).body;
+    assert.match(edit, /aria-label="更新工程專案「Test Tower」"/);
+    assert.match(edit, /保留款比例（%）/);
+    assert.doesNotMatch(projects + edit, /New project|Retention rate|Update the project/);
+});
+
+// 系統管理員頁（第 5c 步）/ The administrator pages (step 5c)
+test('Administrator in Chinese: companies, one company, all users and all products', async t => {
+    if (guard(t)) return;
+    // 一家同名、等待核准的新公司，以及供應商的一項商品 / A new waiting company with the same name, and one product of the supplier
+    await db.query("INSERT INTO organization (org_id, org_name, org_type, status) VALUES ('90000606', 'Test Supplier', 'SUPPLIER', 'PENDING')");
+    await db.query("INSERT IGNORE INTO supplier_product (org_id, material_id, price_min, price_max) VALUES ('90000202', '90000303', 20000, 20000)");
+    await db.query("UPDATE supplier_product SET lead_time_days = 7, active = 1 WHERE org_id = '90000202' AND material_id = '90000303'");
+
+    const admin = new Browser(baseUrl);
+    await admin.login('admin@test.example.com', testDatabase.PASSWORD);
+    await choose(admin, 'zh-TW', baseUrl + '/admin');
+
+    const list = (await admin.get('/admin')).body;
+    assert.match(list, /<h1 class="h2">公司<\/h1>/);
+    assert.match(list, /有 1 家公司等待你核准（排在最前面）。/);
+    assert.match(list, />所有類型<\/option>/);
+    assert.match(list, />有帳號的公司<\/option>/);
+    assert.match(list, /另有 1 家同名/);
+    assert.match(list, /<td class="text-nowrap">(檢驗公司|供應商)<\/td>/, 'the type is translated');
+    assert.doesNotMatch(list, /waiting for your approval|All types|more with this name|>Supplier<\/td>/);
+
+    // 首頁（檢驗員、公司帳號、系統管理員共用）/ The home page (shared by the inspector, the company account and the administrator)
+    const home = (await admin.get('/')).body;
+    assert.match(home, /，歡迎回來<\/h1>/);
+    assert.match(home, /<p>請用選單中的<strong>公司<\/strong>審核並核准註冊的公司，用<strong>所有使用者<\/strong>查看每個人所屬的公司。<\/p>/);
+    assert.doesNotMatch(home, /Welcome|in the menu/);
+
+    const company = (await admin.get('/admin/companies/90000202')).body;
+    assert.match(company, /<dt class="col-sm-4">類型<\/dt><dd class="col-sm-8">供應商<\/dd>/);
+    assert.match(company, /另有 1 家公司同名<\/h2>/);
+    assert.match(company, /<h2 class="h5">審核<\/h2>/);
+    assert.match(company, /停用這家公司/);
+    assert.match(company, /商品（\d+）/);
+    assert.match(company, />上架中<\/span>/);
+    assert.match(company, /公司的使用者（1）/);
+    assert.match(company, /<td class="text-nowrap">供應商<\/td>/);
+    assert.match(company, />啟用中<\/span>/);
+    assert.doesNotMatch(company, /Decision|Proof documents|Users of the company|>Listed</);
+
+    const users = (await admin.get('/admin/users')).body;
+    assert.match(users, /<h1 class="h2">所有使用者<\/h1>/);
+    assert.match(users, />所有角色<\/option>/);
+    assert.match(users, /aria-label="依角色篩選"/);
+    assert.match(users, /<td class="text-nowrap">檢驗員<\/td>/);
+    assert.doesNotMatch(users, /Everybody who has an account|All roles|>Inspector<\/td>/);
+
+    const products = (await admin.get('/admin/products')).body;
+    assert.match(products, /<h1 class="h2">所有商品<\/h1>/);
+    assert.match(products, />所有上架狀態<\/option>/);
+    assert.match(products, /7 天/);
+    assert.match(products, /交貨天數/);
+    assert.doesNotMatch(products, /All listings|7 days|Lead time/);
+    const one = (await admin.get('/admin/products/company/90000202')).body;
+    assert.match(one, /<h1 class="h2">Test Supplier 的商品<\/h1>/);
+    assert.match(one, /公司頁面<\/a>/);
+});
+
+// 訊息與通知頁的外框（第 5d 步）/ The frame of the messages and notifications pages (step 5d)
+test('Messages and notifications in Chinese: the frame is translated, the notification text stays English', async t => {
+    if (guard(t)) return;
+    const [[delivery]] = await db.query('SELECT MIN(delivery_id) AS id FROM delivery');
+    const [[status]] = await db.query('SELECT status FROM delivery WHERE delivery_id = ?', [delivery.id]);
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/messages');
+
+    const thread = (await pm.post('/messages/delivery/' + delivery.id, { body: 'Can you come one hour earlier?' })).body;
+    assert.match(thread, new RegExp('<h1 class="h2">交貨 #' + delivery.id + '：Rebar SD420</h1>'));
+    assert.match(thread, new RegExp('Test Tower · Test Contractor → Test Supplier · ' + i18n.label('zh-TW', status.status)));
+    assert.match(thread, /<strong class="text-body">你<\/strong> · 承包商，Test Contractor · /);
+    assert.match(thread, /aria-label="刪除你在 [\d-]+ [\d:]+ 的訊息">刪除<\/button>/);
+    assert.match(thread, /<label class="form-label" for="body">你的訊息<\/label>/);
+    assert.match(thread, /所有對話<\/a>/);
+    assert.doesNotMatch(thread, /Your message|All conversations|>You</);
+
+    const inbox = (await pm.get('/messages')).body;
+    assert.match(inbox, /<h1 class="h2">訊息<\/h1>/);
+    assert.match(inbox, new RegExp('<strong>交貨 #' + delivery.id + '：Rebar SD420</strong>'));
+    assert.match(inbox, /· 1 則訊息/);
+    assert.doesNotMatch(inbox, /Delivery #|1 message/);
+    // 搜尋仍比對 SQL 裡的英文標題 / The search still matches the English title of the SQL
+    assert.match((await pm.get('/messages?q=Rebar')).body, /1 則訊息/);
+
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    const notes = (await supplier.get('/notifications')).body;
+    assert.match(notes, /<h1 class="h2">通知<\/h1>/);
+    assert.match(notes, /全部標為已讀/);
+    assert.match(notes, /<span class="visually-hidden">（新）<\/span>/);
+    assert.match(notes, /title="刪除這則通知"/);
+    assert.match(notes, /wrote about Delivery #/, 'the notification text stays English until step 8');
+    assert.match(notes, /<span class="visually-hidden"> 則新通知<\/span>/);
+});

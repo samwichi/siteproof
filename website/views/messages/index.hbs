@@ -1,6 +1,6 @@
-<h1 class="h2">Messages</h1>
-<p class="text-muted">Your conversations about deliveries and requests for quotation, the newest first. To start one, open a delivery or an RFQ and click "Messages".</p>
-{{> list/controls placeholder="Search in the conversations"}}
+<h1 class="h2">{{t "nav.messages"}}</h1>
+<p class="text-muted">{{t "messages.intro"}}</p>
+{{> list/controls placeholder=(t "messages.search")}}
 <div id="list" data-count="{{list.total}}">
   <div class="list-group mb-3">
     {{#each rows}}
@@ -15,7 +15,7 @@
     {{/each}}
   </div>
   {{#unless rows.length}}
-    <p class="text-muted text-center">{{#if list.filtered}}No conversation matches your search.{{else}}No conversation yet.{{/if}}</p>
+    <p class="text-muted text-center">{{#if list.filtered}}{{t "messages.noMatch"}}{{else}}{{t "messages.none"}}{{/if}}</p>
   {{/unless}}
   {{> list/pager}}
 </div>

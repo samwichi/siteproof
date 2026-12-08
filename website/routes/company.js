@@ -5,7 +5,6 @@
 const express = require('express');
 const { fail, sqlMessage } = require('../lib/respond');
 const { readList, like } = require('../lib/listing');
-const { ROLE_NAMES } = require('../lib/auth');
 const { resetPassword } = require('../lib/password');
 const app = express.Router();
 
@@ -29,12 +28,10 @@ const LIST = {
     sorts: { name: 'u.full_name', email: 'u.email', role: 'u.role', status: "FIELD(" + USER_STATE + ", 'WAITING', 'ACTIVE', 'SWITCHED OFF', 'REJECTED')",
              registered: 'u.created_at' },
     tieBreak: 'u.user_id',
-    defaultOrder: "u.status = 'PENDING' DESC, u.full_name",      // the registrations that wait for a decision first
-    allLabel: 'All users'
+    defaultOrder: "u.status = 'PENDING' DESC, u.full_name"       // the registrations that wait for a decision first
 };
 
 function prepare(row) {
-    row.roleName = ROLE_NAMES[row.role];
     row.isWaiting = (row.approval === 'PENDING');
     row.isRejected = (row.approval === 'REJECTED');
     row.isActive = (row.approval === 'APPROVED' && row.active === 1);
@@ -48,7 +45,9 @@ async function findUser(id, orgId) {
 }
 
 app.get('/', async (req, res) => {
-    res.render('company/index', await readList(db(), req, LIST, SELECT_USERS, [req.user.orgId], prepare));
+    // 「所有使用者」依使用者的語言 / "All users" in the language of the user
+    const list = Object.assign({}, LIST, { allLabel: req.t('company.users.all') });
+    res.render('company/index', await readList(db(), req, list, SELECT_USERS, [req.user.orgId], prepare));
 });
 
 // Make a temporary password for a user of the company who forgot his password (shown once, for the company account to pass on).

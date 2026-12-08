@@ -43,15 +43,16 @@ function prepare(row) {
     return row;
 }
 
-async function listSettings() {
+async function listSettings(req) {
     const [categories] = await db().execute('SELECT category_id, category_name FROM material_category ORDER BY category_id');
     return {
         search: ['m.material_name', 'sp.material_id', 's.org_name', 's.org_id', 'sp.note'],
         filters: [
-            { name: 'listed', label: 'listing', allLabel: 'All listings',
-              options: [{ value: 'yes', label: 'Listed', sql: 'sp.active = 1' }, { value: 'no', label: 'Unlisted', sql: 'sp.active = 0' }] },
-            { name: 'category', label: 'category', allLabel: 'All categories',
-              options: categories.map(c => ({ value: String(c.category_id), label: c.category_name, sql: 'm.category_id = ' + Number(c.category_id) })) }
+            // 篩選選單的文字依使用者的語言 / The texts of the filters in the language of the user
+            { name: 'listed', label: req.t('admin.products.listingFilter'), allLabel: req.t('admin.products.allListings'),
+              options: [{ value: 'yes', label: req.t('admin.listed'), sql: 'sp.active = 1' }, { value: 'no', label: req.t('admin.unlisted'), sql: 'sp.active = 0' }] },
+            { name: 'category', label: req.t('products.category'), allLabel: req.t('products.allCategories'),
+              options: categories.map(c => ({ value: String(c.category_id), label: req.label(c.category_name, 'categories'), sql: 'm.category_id = ' + Number(c.category_id) })) }
         ],
         sorts: {
             material: 'm.material_name', supplier: 's.org_name', price: 'sp.price_min', minOrder: 'sp.min_order_qty',
@@ -64,14 +65,14 @@ async function listSettings() {
 
 // ---------- R: all products of all suppliers ----------
 app.get('/', async (req, res) => {
-    res.render('admin/products', await readList(db(), req, await listSettings(), SELECT_PRODUCTS, [], prepare));
+    res.render('admin/products', await readList(db(), req, await listSettings(req), SELECT_PRODUCTS, [], prepare));
 });
 
 // ---------- R: the products of one supplier (same list, with the company fixed) ----------
 app.get('/company/:id', async (req, res) => {
     const [orgs] = await db().execute("SELECT org_id, org_name FROM organization WHERE org_id = ? AND org_type = 'SUPPLIER'", [req.params.id]);
     if (orgs.length === 0) return fail(res, 'Supplier not found.', 404);
-    const settings = Object.assign(await listSettings(), { path: '/admin/products/company/' + orgs[0].org_id });
+    const settings = Object.assign(await listSettings(req), { path: '/admin/products/company/' + orgs[0].org_id });
     const result = await readList(db(), req, settings, SELECT_PRODUCTS + ' AND sp.org_id = ?', [orgs[0].org_id], prepare);
     result.company = { ID: orgs[0].org_id, name: orgs[0].org_name };
     res.render('admin/products', result);

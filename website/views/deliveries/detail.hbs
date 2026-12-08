@@ -63,7 +63,7 @@
       {{#if documents.length}}
         <ul class="list-group list-group-flush">
           {{#each documents}}
-            <li class="list-group-item"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{t "contractor.deliveries.docLabel" type=(statusLabel doc_type "docTypes")}} {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{file_name}}</a>{{else}}{{file_name}} <span class="text-muted small">{{t "contractor.deliveries.fileMissing"}}</span>{{/if}}</li>
+            <li class="list-group-item"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{t "contractor.deliveries.docLabel" type=(statusLabel doc_type "docTypes")}}{{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{file_name}}</a>{{else}}{{file_name}} <span class="text-muted small">{{t "contractor.deliveries.fileMissing"}}</span>{{/if}}</li>
           {{/each}}
         </ul>
       {{else}}

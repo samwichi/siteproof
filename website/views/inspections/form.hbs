@@ -5,32 +5,32 @@
           {{#if isNew}}hx-post="/inspections/{{ID}}"{{else}}hx-put="/inspections/{{ID}}"{{/if}}
           hx-target="closest tr" hx-swap="outerHTML" hx-disable="findAll button">
       <div class="col-12">
-        <strong>Delivery #{{ID}}</strong> - {{material}} ({{supplier}}, {{project}}). Ordered: {{ordered}} {{unit}}
+        <strong>{{t "contractor.deliveries.editHeading" id=ID}}</strong> - {{t "contractor.deliveries.editContext" material=material supplier=supplier project=project}}{{t "inspector.orderedColon" qty=ordered unit=unit}}
       </div>
       <div class="col-12 small">
-        Quality documents:
+        {{t "inspector.documentsColon"}}
         {{#each documents}}
-          <span class="badge text-bg-light border"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{label}}</a>{{else}}{{label}}{{/if}}</span>
+          <span class="badge text-bg-light border"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}</a>{{else}}{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}{{/if}}</span>
         {{else}}
-          <span class="text-danger">the supplier has not added any document yet.</span>
+          <span class="text-danger">{{t "inspector.noDocumentYet"}}</span>
         {{/each}}
       </div>
       <div class="col-md-3">
-        <label class="form-label" for="received-{{ID}}">Received quantity ({{unit}})</label>
+        <label class="form-label" for="received-{{ID}}">{{t "inspector.received" unit=unit}}</label>
         <input class="form-control" id="received-{{ID}}" autofocus type="number" name="received_quantity" value="{{received}}" min="0" step="0.01" required>
       </div>
       <div class="col-md-3">
-        <label class="form-label" for="accepted-{{ID}}">Accepted quantity ({{unit}})</label>
+        <label class="form-label" for="accepted-{{ID}}">{{t "inspector.accepted" unit=unit}}</label>
         <input class="form-control" id="accepted-{{ID}}" type="number" name="accepted_quantity" value="{{accepted}}" min="0" step="0.01" required>
       </div>
       <div class="col-md-4 small text-muted">
-        Accepted = all received. Partially accepted = less than received. Rejected = 0.
+        {{t "inspector.help"}}
       </div>
       <div class="col-md-2 text-nowrap">
-        <button type="submit" class="btn btn-success" title="Save" aria-label="Save inspection of delivery #{{ID}}" name="action" value="save">
+        <button type="submit" class="btn btn-success" title="{{t "contractor.ratings.save"}}" aria-label="{{t "inspector.saveAria" id=ID}}" name="action" value="save">
           <i aria-hidden="true" class="bi bi-check-lg"></i>
         </button>
-        <button type="submit" class="btn btn-warning" title="Cancel" aria-label="Cancel" name="action" value="cancel" formnovalidate>
+        <button type="submit" class="btn btn-warning" title="{{t "common.cancel"}}" aria-label="{{t "common.cancel"}}" name="action" value="cancel" formnovalidate>
           <i aria-hidden="true" class="bi bi-x-lg"></i>
         </button>
       </div>
