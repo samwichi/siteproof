@@ -1,58 +1,58 @@
-<h1 class="h2 mb-3">Register a company</h1>
-<p class="text-muted">The company account is the account of the person who manages the company on SiteProof. The administrator checks the company before it can be used.</p>
+<h1 class="h2 mb-3">{{t "register.companyTitle"}}</h1>
+<p class="text-muted">{{t "register.companyIntro"}}</p>
 {{!-- multipart: the proof documents are files. Errors come back as a message in the corner and the form keeps what was typed. --}}
 <form class="row g-3" hx-post="/register/company" hx-encoding="multipart/form-data" hx-target="#main" hx-disable="findAll button">
   <fieldset class="col-12">
-    <legend class="form-label fs-6">Type of company</legend>
+    <legend class="form-label fs-6">{{t "register.typeLegend"}}</legend>
     {{#each types}}
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="org_type" id="type-{{value}}" value="{{value}}" required>
-        <label class="form-check-label" for="type-{{value}}">{{label}}</label>
+        <input class="form-check-input" type="radio" name="org_type" id="type-{{this}}" value="{{this}}" required>
+        <label class="form-check-label" for="type-{{this}}">{{t "register.types" this}}</label>
       </div>
     {{/each}}
   </fieldset>
   <div class="col-12">
-    <label class="form-label" for="org_name">Company name</label>
+    <label class="form-label" for="org_name">{{t "register.orgName"}}</label>
     <input class="form-control" id="org_name" name="org_name" maxlength="100" aria-describedby="org-name-help" required autofocus>
-    <div id="org-name-help" class="form-text">The company ID (8 digits) is given by SiteProof after the registration.</div>
+    <div id="org-name-help" class="form-text">{{t "register.orgNameHelp"}}</div>
   </div>
   <div class="col-md-6">
-    <label class="form-label" for="address">Address <span class="text-muted">(optional)</span></label>
+    <label class="form-label" for="address">{{t "cols.address"}}<span class="text-muted">{{t "register.optional"}}</span></label>
     <input class="form-control" id="address" name="address" maxlength="200">
   </div>
   <div class="col-md-3">
-    <label class="form-label" for="phone">Phone <span class="text-muted">(optional)</span></label>
+    <label class="form-label" for="phone">{{t "cols.phone"}}<span class="text-muted">{{t "register.optional"}}</span></label>
     <input class="form-control" id="phone" name="phone" maxlength="30" type="tel">
   </div>
   <div class="col-md-3">
-    <label class="form-label" for="org_email">Company e-mail <span class="text-muted">(optional)</span></label>
+    <label class="form-label" for="org_email">{{t "register.orgEmail"}}<span class="text-muted">{{t "register.optional"}}</span></label>
     <input class="form-control" id="org_email" name="org_email" maxlength="100" type="email">
   </div>
   <div class="col-12">
-    <label class="form-label" for="proof">Proof documents <span class="text-muted">(optional, up to {{maxFiles}} files)</span></label>
+    <label class="form-label" for="proof">{{t "admin.company.proofDocuments"}}<span class="text-muted">{{t "register.proofOptional" max=maxFiles}}</span></label>
     <input class="form-control" id="proof" name="proof" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="proof-help">
-    <div id="proof-help" class="form-text">For example the business registration or the contractor licence. PDF, JPG or PNG, at most 5 MB each. Only the administrator can open them.</div>
+    <div id="proof-help" class="form-text">{{t "register.proofHelp"}}</div>
   </div>
-  <h2 class="h5 mt-4">Company account</h2>
+  <h2 class="h5 mt-4">{{t "roles.COMPANY"}}</h2>
   <div class="col-md-6">
-    <label class="form-label" for="full_name">Your name</label>
+    <label class="form-label" for="full_name">{{t "register.yourName"}}</label>
     <input class="form-control" id="full_name" name="full_name" maxlength="100" autocomplete="name" required>
   </div>
   <div class="col-md-6">
-    <label class="form-label" for="email">E-mail (to sign in)</label>
+    <label class="form-label" for="email">{{t "register.email"}}</label>
     <input class="form-control" id="email" name="email" type="email" maxlength="100" autocomplete="email" required>
   </div>
   <div class="col-md-6">
-    <label class="form-label" for="password">Password</label>
+    <label class="form-label" for="password">{{t "login.password"}}</label>
     <input class="form-control" id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="password-help" required>
-    <div id="password-help" class="form-text">At least 8 characters.</div>
+    <div id="password-help" class="form-text">{{t "register.passwordHelp"}}</div>
   </div>
   <div class="col-md-6">
-    <label class="form-label" for="password2">Password again</label>
+    <label class="form-label" for="password2">{{t "register.password2"}}</label>
     <input class="form-control" id="password2" name="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
   </div>
   <div class="col-12">
-    <button class="btn btn-success"><i aria-hidden="true" class="bi bi-send-fill"></i> Send the registration</button>
-    <a class="btn btn-secondary" href="/register" hx-boost="true" hx-target="#main">Cancel</a>
+    <button class="btn btn-success"><i aria-hidden="true" class="bi bi-send-fill"></i> {{t "register.send"}}</button>
+    <a class="btn btn-secondary" href="/register" hx-boost="true" hx-target="#main">{{t "common.cancel"}}</a>
   </div>
 </form>

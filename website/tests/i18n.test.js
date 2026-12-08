@@ -537,3 +537,75 @@ test('Messages and notifications in Chinese: the frame is translated, the notifi
     assert.match(notes, /wrote about Delivery #/, 'the notification text stays English until step 8');
     assert.match(notes, /<span class="visually-hidden"> 則新通知<\/span>/);
 });
+
+// 註冊頁（第 6a 步）/ The registration pages (step 6a)
+test('Registration in Chinese: the choice, both forms, the company list and both done pages', async t => {
+    if (guard(t)) return;
+    const visitor = new Browser(baseUrl);
+    await choose(visitor, 'zh-TW', baseUrl + '/register');
+
+    const index = (await visitor.get('/register')).body;
+    assert.match(index, /<h1 class="h2 mb-3">註冊<\/h1>/);
+    assert.match(index, /適用於第一次使用 SiteProof 的<strong>承包商<\/strong>、<strong>供應商<\/strong>或<strong>第三方檢驗公司<\/strong>。你會取得<em>公司管理帳號<\/em>/);
+    assert.match(index, />以使用者身分註冊<\/a>/);
+    assert.doesNotMatch(index, /Register a company|For a |Already have an account/);
+
+    const company = (await visitor.get('/register/company')).body;
+    assert.match(company, /<label class="form-check-label" for="type-INSPECTION">第三方檢驗公司<\/label>/);
+    assert.match(company, /地址<span class="text-muted">（選填）<\/span>/);
+    assert.match(company, /證明文件<span class="text-muted">（選填，最多 \d+ 個檔案）<\/span>/);
+    assert.doesNotMatch(company, /Type of company|optional|Send the registration/);
+
+    const user = (await visitor.get('/register/user')).body;
+    assert.match(user, /<option value="CONTRACTOR_PM">承包商（專案經理）<\/option>/);
+    assert.match(user, />請先選擇角色<\/option>/);
+    assert.doesNotMatch(user, /Your role|Choose your role first|Create my account/);
+
+    // 檢驗員可以選承包商或檢驗公司，所以名單上有類型 / An inspector can choose a contractor or an inspection company, so the list shows the type
+    const [[pw]] = await db.query("SELECT password FROM user_account WHERE email = 'pm@test.example.com'");
+    await db.query("INSERT IGNORE INTO user_account (org_id, full_name, email, password, role) VALUES ('90000101', 'Test Office', 'office@test.example.com', ?, 'COMPANY')", [pw.password]);
+    const options = (await visitor.get('/register/companies?role=INSPECTOR&q=Test%20Contractor')).body;
+    assert.match(options, /選擇公司（找到 1 家）/);
+    assert.match(options, /Test Contractor（90000101） - 承包商<\/option>/);
+
+    const done = (await visitor.post('/register/user', { role: 'INSPECTOR', org_id: '90000101', full_name: 'New Inspector',
+        email: 'new.inspector@test.example.com', password: 'new-password-1', password2: 'new-password-1' })).body;
+    assert.match(done, /<h1 class="h2">註冊已送出<\/h1>/);
+    assert.match(done, /謝謝你，<strong>New Inspector<\/strong>。你的註冊正在等待 <strong>Test Contractor<\/strong> 的公司管理帳號核准。/);
+
+    const form = new FormData();
+    for (const [key, value] of Object.entries({ org_type: 'SUPPLIER', org_name: 'Chinese Steel', full_name: 'Chinese Office',
+        email: 'office@chinese-steel.example.com', password: 'new-password-1', password2: 'new-password-1' })) form.append(key, value);
+    form.append('proof', new Blob(['%PDF-1.4 test']), 'licence.pdf');
+    const companyDone = (await visitor.post('/register/company', form)).body;
+    assert.match(companyDone, /公司 <strong>Chinese Steel<\/strong> 的公司編號是 <strong class="fs-4">\d{8}<\/strong>，請妥善保存。/);
+    assert.match(companyDone, /正在等待系統管理員核准（已送出 1 份文件）。/);
+    assert.match(companyDone, />前往登入頁<\/a>/);
+
+    // 刪掉測試上傳的檔案，不留在 uploads 資料夾 / Remove the uploaded test file so it does not stay in the uploads folder
+    const [files] = await db.query("SELECT d.stored_name FROM org_document d JOIN organization o ON o.org_id = d.org_id WHERE o.org_name = 'Chinese Steel'");
+    await require('../lib/upload').removeFiles(files.map(f => f.stored_name));
+});
+
+// 我的帳號頁（第 6b 步）/ The My account page (step 6b)
+test('My account in Chinese: the details, the temporary password notice and the form', async t => {
+    if (guard(t)) return;
+    // 用臨時密碼登入的狀態 / Signed in with a temporary password
+    await db.query("UPDATE user_account SET must_change_password = 1 WHERE email = 'supplier@test.example.com'");
+    try {
+        const supplier = new Browser(baseUrl);
+        await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+        await choose(supplier, 'zh-TW', baseUrl + '/account');
+        const page = (await supplier.get('/account')).body;
+        assert.match(page, /<h1 class="h2">我的帳號<\/h1>/);
+        assert.match(page, /<strong>姓名：<\/strong>Test Supplier<\/li>/, 'no space after the Chinese colon');
+        assert.match(page, /<strong>角色：<\/strong>供應商（Test Supplier）<\/li>/);
+        assert.match(page, /註冊日期：\d{4}-\d{2}-\d{2}/);
+        assert.match(page, /你是用<strong>臨時密碼<\/strong>登入的，請現在設定你自己的密碼。/);
+        assert.match(page, /<label class="form-label" for="password2">再輸入一次新密碼<\/label>/);
+        assert.doesNotMatch(page, /My account|Name:|temporary password|Change the password/);
+    }
+    finally {
+        await db.query("UPDATE user_account SET must_change_password = 0 WHERE email = 'supplier@test.example.com'");
+    }
+});

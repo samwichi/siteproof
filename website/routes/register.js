@@ -15,11 +15,8 @@ const app = express.Router();
 
 const db = () => app.connection.promise();
 
-const COMPANY_TYPES = {
-    CONTRACTOR: 'Contractor',
-    SUPPLIER: 'Supplier',
-    INSPECTION: 'Third-party inspection company'
-};
+// 公司類型的代碼；畫面用 register.types 翻譯 / The codes of the company types; the pages translate them with register.types
+const COMPANY_TYPES = ['CONTRACTOR', 'SUPPLIER', 'INSPECTION'];
 
 // Which kind of company can a user of each role work for?
 const ROLE_COMPANIES = {
@@ -70,7 +67,7 @@ app.get('/', (req, res) => {
 
 // ---------- company account ----------
 app.get('/company', (req, res) => {
-    res.render('register/company', { types: Object.entries(COMPANY_TYPES).map(([value, label]) => ({ value, label })), maxFiles: MAX_FILES });
+    res.render('register/company', { types: COMPANY_TYPES, maxFiles: MAX_FILES });
 });
 
 app.post('/company', async (req, res) => {
@@ -82,7 +79,7 @@ app.post('/company', async (req, res) => {
     const address = text(b.address), phone = text(b.phone), orgEmail = text(b.org_email);
     const person = text(b.full_name), email = text(b.email).toLowerCase();
 
-    if (!Object.hasOwn(COMPANY_TYPES, type)) return fail(res, 'Please choose the type of your company.');
+    if (!COMPANY_TYPES.includes(type)) return fail(res, 'Please choose the type of your company.');
     if (!name) return fail(res, 'Please enter the name of the company.');
     if (name.length > 100) return fail(res, 'The company name can have at most 100 characters.');
     if (address.length > 200) return fail(res, 'The address can have at most 200 characters.');
@@ -139,8 +136,8 @@ async function findCompanies(role, textToFind) {
     const [[counted]] = await db().execute('SELECT COUNT(*) AS n FROM organization' + where, args);
     const [rows] = await db().execute('SELECT org_id, org_name, org_type FROM organization' + where + ' ORDER BY org_name LIMIT ' + COMPANY_LIMIT, args);
     const total = Number(counted.n);
-    // The type is shown only when the role can work for more than one type of company.
-    const companies = rows.map(r => ({ org_id: r.org_id, org_name: r.org_name, typeLabel: types.length > 1 ? COMPANY_TYPES[r.org_type] : '' }));
+    // The type is shown only when the role can work for more than one type of company (畫面翻譯 / translated by the page).
+    const companies = rows.map(r => ({ org_id: r.org_id, org_name: r.org_name, type: types.length > 1 ? r.org_type : '' }));
     return { chosen: true, companies: companies, total: total, shown: companies.length, more: total > companies.length };
 }
 

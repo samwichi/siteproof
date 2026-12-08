@@ -1,28 +1,28 @@
-<h1 class="h2">My account</h1>
+<h1 class="h2">{{t "account.title"}}</h1>
 <div class="card mb-4">
   <ul class="list-group list-group-flush">
-    <li class="list-group-item"><strong>Name:</strong> {{name}}</li>
-    <li class="list-group-item"><strong>E-mail (to sign in):</strong> {{email}}</li>
-    <li class="list-group-item"><strong>Role:</strong> {{user.roleName}}{{#if user.orgName}} at {{user.orgName}}{{/if}}</li>
-    <li class="list-group-item text-muted small">Registered on {{created}}</li>
+    <li class="list-group-item"><strong>{{t "account.name"}}</strong>{{name}}</li>
+    <li class="list-group-item"><strong>{{t "account.email"}}</strong>{{email}}</li>
+    <li class="list-group-item"><strong>{{t "account.role"}}</strong>{{statusLabel user.role "roles"}}{{#if user.orgName}}{{t "account.atCompany" company=user.orgName}}{{/if}}</li>
+    <li class="list-group-item text-muted small">{{t "account.registered" date=created}}</li>
   </ul>
 </div>
-{{#if mustChange}}<div class="alert alert-warning"><i aria-hidden="true" class="bi bi-key"></i> You signed in with a <strong>temporary password</strong>. Please choose your own password now.</div>{{/if}}
-<h2 class="h4">Change the password</h2>
+{{#if mustChange}}<div class="alert alert-warning"><i aria-hidden="true" class="bi bi-key"></i> {{t "account.temporary1"}}<strong>{{t "account.temporary"}}</strong>{{t "account.temporary2"}}</div>{{/if}}
+<h2 class="h4">{{t "account.change"}}</h2>
 <form class="row g-3" hx-put="/account/password" hx-target="#main" hx-disable="findAll button" style="max-width: 32rem;">
   <div class="col-12">
-    <label class="form-label" for="current">Current password</label>
+    <label class="form-label" for="current">{{t "account.current"}}</label>
     <input class="form-control" type="password" id="current" name="current" autocomplete="current-password" required>
   </div>
   <div class="col-12">
-    <label class="form-label" for="password">New password</label>
+    <label class="form-label" for="password">{{t "account.new"}}</label>
     <input class="form-control" type="password" id="password" name="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-help">
-    <div id="pw-help" class="form-text">At least 8 characters.</div>
+    <div id="pw-help" class="form-text">{{t "register.passwordHelp"}}</div>
   </div>
   <div class="col-12">
-    <label class="form-label" for="password2">New password again</label>
+    <label class="form-label" for="password2">{{t "account.new2"}}</label>
     <input class="form-control" type="password" id="password2" name="password2" autocomplete="new-password" minlength="8" required>
   </div>
-  <div class="col-12"><button class="btn btn-primary"><i aria-hidden="true" class="bi bi-key"></i> Change the password</button></div>
+  <div class="col-12"><button class="btn btn-primary"><i aria-hidden="true" class="bi bi-key"></i> {{t "account.change"}}</button></div>
 </form>
 {{#if message}}{{> toast}}{{/if}}
