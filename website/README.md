@@ -199,6 +199,17 @@ Rules:
 * **My products** has two views: **Table** (to add, edit and unlist products) and **As contractors see them** (`/products?view=shop`), the listed products as cards, like the contractors see them in the shop, with the **place of the price** among the approved suppliers of the same material ("Lowest price of 4 suppliers", "Price place 2 of 3 suppliers", "Only supplier of this material").
 * Every number is limited to the company of the user. Read only, no database change.
 
+## 2.16 Supplier ratings (menu of a contractor: Supplier ratings)
+
+* One row for each supplier that delivered to a project of the company: the number of deliveries, the average rating that the company gave, the average rating of all contractors, the share of the delivered value that was accepted at the inspection (delivery value x accepted / ordered quantity, only inspected deliveries) and the last delivery. Search by name or company ID and sorting like the other lists; the best rated first.
+* A click on a supplier opens its page: the cards over all contractors (average, on time, completed, the scores; `lib/supplierStats.js`, the same numbers that the supplier sees) and the deliveries of the company with this supplier, with a link to each delivery.
+* Every row is limited to the projects of the company of the user. Read only, no database change.
+
+## 2.17 Language (EN / 中文 at the top of every page)
+
+* The texts are in `locales/en.json` and `locales/zh-TW.json`; templates use `{{t "key"}}`, routes use `req.t('key')`. The choice is kept in the cookie `lang` (English by default). A text without a translation is shown in English.
+* Translated so far: the menu, the sign in, the supplier pages and Supplier ratings. The terms follow `locales/GLOSSARY.md`.
+
 ## 3. Folders
 
 ```
@@ -216,6 +227,7 @@ website/
 │   ├── adminProducts.js   administrator: the products of all suppliers, or of one supplier (link on its company page), also unlisted ones (read only)
 │   ├── adminDocuments.js  administrator: opens a proof document (a normal link, mounted before the wildcard route)
 │   ├── deliveries.js      UC2, UC3  contractor: create, list, edit, delete delivery records, and the detail page of one delivery   <-- first CRUD
+│   ├── shop.js            contractor: the shop (home page): search, categories, popular materials, open deliveries, and the page of one material with its suppliers (read only)
 │   ├── catalog.js         contractor: "Find products": search the listed products of the approved suppliers; "Order" opens the new delivery form
 │   ├── rfqs.js            contractor: requests for quotation: create, list, edit, delete (only drafts), materials, invited suppliers, send, cancel; compare the quotations and accept one (creates the deliveries)
 │   ├── inspections.js     UC8-UC10  inspector: see the supplier's quality documents, record received / accepted quantity (accepted value and retention are calculated)
@@ -223,6 +235,7 @@ website/
 │   ├── suppliers.js       UC3  contractor: "Supplier ratings": the suppliers of the company's projects with the company's rating, the rating of all contractors and the accepted value; the detail of one supplier (read only)
 │   ├── assigned.js        UC5  supplier: list the assigned deliveries and move each one forward (PREPARING, IN_TRANSIT, DELIVERED), or decline a SCHEDULED one
 │   ├── history.js         UC7  supplier: own average rating, score distribution and delivery history (read only)
+│   ├── seller.js          supplier: the seller center (home page): work to do, performance, products, latest ratings (read only)
 │   ├── documents.js       UC6  supplier: upload quality documents (the file) at any time; edit (also replace the file) or delete them until the delivery is inspected
 │   ├── files.js           opens the file of a quality document for the supplier, the contractor and the inspectors of that delivery (a normal link)
 │   ├── products.js        supplier: the product catalog of the company ("My products"): add, list, edit, unlist / list again, delete
@@ -240,6 +253,8 @@ website/
 │   ├── password.js        temporary password for a forgotten password
 │   ├── events.js          the history of a delivery: record() a step or a change with its user (delivery_event)
 │   ├── transaction.js     inTransaction(): several statements saved together or not at all
+│   ├── i18n.js            the two languages: req.t(), the {{t}} and {{statusLabel}} helpers, the cookie "lang" (texts in locales/)
+│   ├── supplierStats.js   summary(): average rating, completed and on-time deliveries of a supplier (My rating and history, seller center, Supplier ratings)
 │   ├── notify.js          writes the notifications for the routes (to the users of a company with one role, or to the inspectors of a contractor)
 │   └── materials.js       findMaterials(): the material picker (category buttons + search box) of the new delivery form and of "My products"
 ├── views/
@@ -247,6 +262,8 @@ website/
 │   ├── navbar.hbs, home.hbs, login.hbs, toast.hbs
 │   ├── list/              the parts that every list shares: controls.hbs (search box and status filter), th.hbs (sortable column header), pager.hbs
 │   └── deliveries/, inspections/, ratings/, assigned/, history/, documents/, register/, company/, admin/     one folder for each route (index, row, rowToast, new/form, edit)
+├── locales/              en.json and zh-TW.json (the texts of the interface) and GLOSSARY.md (the terms used in Chinese)
+├── tests/                the automated tests (see "Automated tests" below)
 ├── scripts/create-admin.js   creates a website administrator in the database
 ├── uploads/               the proof documents of the companies (not in Git)
 └── public/                our own CSS / JS / images
@@ -303,6 +320,7 @@ npm test
 | `tests/shop.test.js` | The shop of the contractor: only listed products of approved suppliers, the most bought first, categories, search (also `%` and strange addresses), pages of 12 (boundary values), the page of a material with the cheapest offer first and Order, the open deliveries of the own company only, other roles get 403 | yes |
 | `tests/seller.test.js` | The seller center of a supplier: the cards count only the work of the own company (RFQs not answered yet, deliveries to ship soon, without a document, declined), the next deliveries, the performance (the same numbers as My rating and history), the products and ratings, the storefront view of My products with the place of the price; other roles get 403 | yes |
 | `tests/suppliers.test.js` | Supplier ratings of the contractor: only the suppliers of the own projects, the company's rating, the rating of all contractors and the accepted value; search, sorting, the detail of a supplier, and what must be refused (other roles, a company that is not a supplier) | yes |
+| `tests/i18n.test.js` | The two languages: both translation files have the same keys and placeholders, every key used in a template or a route exists, every status code has a name; the switch EN / 中文 keeps the page and only accepts a path of the website | for the language switch |
 | `tests/closedLoop.test.js` | The whole closed loop through the real routes: create, status steps, document upload, inspection with retention, rating, history, notifications; and what must be refused at each step | yes |
 | `tests/registration.test.js` | Demo steps 1 to 4: a supplier company registers with a proof document, the administrator approves (or rejects with a reason), a person registers for the company and its company account approves, the new supplier lists, unlists and lists again a product that contractors find; and what must be refused at each step (wrong values, wrong role or company type, another company) | yes |
 | `tests/rfq.test.js` | Demo steps 5 to 7: draft RFQ with materials and invited suppliers, send, quotations (send, change, withdraw), comparison (cheapest first), acceptance that creates one SCHEDULED delivery per material, notifications; cancel, the last day for the quotations (boundary), delete of a draft; and what must be refused at each step | yes |
