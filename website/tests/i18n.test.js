@@ -499,3 +499,41 @@ test('Administrator in Chinese: companies, one company, all users and all produc
     assert.match(one, /<h1 class="h2">Test Supplier 的商品<\/h1>/);
     assert.match(one, /公司頁面<\/a>/);
 });
+
+// 訊息與通知頁的外框（第 5d 步）/ The frame of the messages and notifications pages (step 5d)
+test('Messages and notifications in Chinese: the frame is translated, the notification text stays English', async t => {
+    if (guard(t)) return;
+    const [[delivery]] = await db.query('SELECT MIN(delivery_id) AS id FROM delivery');
+    const [[status]] = await db.query('SELECT status FROM delivery WHERE delivery_id = ?', [delivery.id]);
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/messages');
+
+    const thread = (await pm.post('/messages/delivery/' + delivery.id, { body: 'Can you come one hour earlier?' })).body;
+    assert.match(thread, new RegExp('<h1 class="h2">交貨 #' + delivery.id + '：Rebar SD420</h1>'));
+    assert.match(thread, new RegExp('Test Tower · Test Contractor → Test Supplier · ' + i18n.label('zh-TW', status.status)));
+    assert.match(thread, /<strong class="text-body">你<\/strong> · 承包商，Test Contractor · /);
+    assert.match(thread, /aria-label="刪除你在 [\d-]+ [\d:]+ 的訊息">刪除<\/button>/);
+    assert.match(thread, /<label class="form-label" for="body">你的訊息<\/label>/);
+    assert.match(thread, /所有對話<\/a>/);
+    assert.doesNotMatch(thread, /Your message|All conversations|>You</);
+
+    const inbox = (await pm.get('/messages')).body;
+    assert.match(inbox, /<h1 class="h2">訊息<\/h1>/);
+    assert.match(inbox, new RegExp('<strong>交貨 #' + delivery.id + '：Rebar SD420</strong>'));
+    assert.match(inbox, /· 1 則訊息/);
+    assert.doesNotMatch(inbox, /Delivery #|1 message/);
+    // 搜尋仍比對 SQL 裡的英文標題 / The search still matches the English title of the SQL
+    assert.match((await pm.get('/messages?q=Rebar')).body, /1 則訊息/);
+
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    const notes = (await supplier.get('/notifications')).body;
+    assert.match(notes, /<h1 class="h2">通知<\/h1>/);
+    assert.match(notes, /全部標為已讀/);
+    assert.match(notes, /<span class="visually-hidden">（新）<\/span>/);
+    assert.match(notes, /title="刪除這則通知"/);
+    assert.match(notes, /wrote about Delivery #/, 'the notification text stays English until step 8');
+    assert.match(notes, /<span class="visually-hidden"> 則新通知<\/span>/);
+});

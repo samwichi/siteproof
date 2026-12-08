@@ -919,5 +919,40 @@
     "out2": " to continue, or ",
     "register": "register",
     "out3": " if you are new."
+  },
+  "messages": {
+    "intro": "Your conversations about deliveries and requests for quotation, the newest first. To start one, open a delivery or an RFQ and click \"Messages\".",
+    "search": "Search in the conversations",
+    "noMatch": "No conversation matches your search.",
+    "none": "No conversation yet.",
+    "deliveryTitle": "Delivery #{id}: {name}",
+    "rfqTitle": "RFQ #{id}: {name}",
+    "rfqSubtitle": "Private conversation between {contractor} and {supplier}",
+    "countOne": "{n} message",
+    "countMany": "{n} messages",
+    "you": "You",
+    "senderInfo": "{role}, {company}",
+    "deleteConfirm": "Delete your message?",
+    "deleteAria": "Delete your message of {date}",
+    "delete": "Delete",
+    "noMessage": "No message yet. Write the first one below.",
+    "back": "Back",
+    "all": "All conversations",
+    "yourMessage": "Your message",
+    "placeholder": "For example: can you deliver one hour earlier? / The pump truck needs the gate on Neihu Rd.",
+    "send": "Send",
+    "help": "The other side gets a notification. Everybody in this conversation can read it."
+  },
+  "notifications": {
+    "intro": "What happened to your deliveries and requests for quotation. Click a notification to open its page; it is then marked as read.",
+    "markAll": "Mark all as read",
+    "deleteRead": "Delete the read ones",
+    "deleteReadConfirm": "Delete all the notifications that you have read?",
+    "search": "Search in the notifications",
+    "newHidden": " (new)",
+    "deleteTitle": "Delete this notification",
+    "deleteAria": "Delete the notification: {text}",
+    "noMatch": "No notification matches your search.",
+    "none": "No notification yet."
   }
 }

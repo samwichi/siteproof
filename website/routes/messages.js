@@ -29,7 +29,10 @@ const BACK = {
 };
 
 // ---------- the two kinds of conversation ----------
-async function findDeliveryThread(user, id) {
+// 標題與副標題依使用者的語言（req.t、req.label）；notice 給通知用，第 8 步再翻
+// The title and subtitle in the language of the user (req.t, req.label); notice is for the notifications, translated in step 8
+async function findDeliveryThread(req, id) {
+    const user = req.user;
     const access = deliveryAccess(user);
     const [rows] = await db().execute(
         `SELECT d.delivery_id AS ID, m.material_name AS material, p.project_name AS project, d.status,
@@ -44,14 +47,15 @@ async function findDeliveryThread(user, id) {
     const t = rows[0];
     return {
         kind: 'delivery', key: { delivery_id: t.ID }, url: '/messages/delivery/' + t.ID,
-        title: 'Delivery #' + t.ID + ': ' + t.material,
-        subtitle: t.project + ' · ' + t.contractor + ' → ' + t.supplier + ' · ' + t.status,
+        title: req.t('messages.deliveryTitle', { id: t.ID, name: t.material }),
+        subtitle: t.project + ' · ' + t.contractor + ' → ' + t.supplier + ' · ' + req.label(t.status),
         back: BACK.delivery[user.role](t.ID), contractorId: t.contractorId, supplierId: t.supplierId,
         notice: 'Delivery #' + t.ID + ' (' + t.material + ')'
     };
 }
 
-async function findRfqThread(user, rfqId, supplierId) {
+async function findRfqThread(req, rfqId, supplierId) {
+    const user = req.user;
     // The contractor may open the conversation with each invited supplier; a supplier only its own one.
     if (user.role === 'SUPPLIER' && supplierId !== user.orgId) return null;
     if (user.role !== 'SUPPLIER' && user.role !== 'CONTRACTOR_PM') return null;
@@ -68,8 +72,8 @@ async function findRfqThread(user, rfqId, supplierId) {
     const t = rows[0];
     return {
         kind: 'rfq', key: { rfq_id: t.ID, supplier_id: t.supplierId }, url: '/messages/rfq/' + t.ID + '/' + t.supplierId,
-        title: 'RFQ #' + t.ID + ': ' + t.title,
-        subtitle: 'Private conversation between ' + t.contractor + ' and ' + t.supplier + ' · ' + t.status,
+        title: req.t('messages.rfqTitle', { id: t.ID, name: t.title }),
+        subtitle: req.t('messages.rfqSubtitle', { contractor: t.contractor, supplier: t.supplier }) + ' · ' + req.label(t.status),
         back: BACK.rfq[user.role](t.ID), contractorId: t.contractorId, supplierId: t.supplierId,
         notice: 'RFQ #' + t.ID + ' (' + t.title + ')'
     };
@@ -80,8 +84,6 @@ const threadWhere = t => t.kind === 'delivery'
     ? { sql: 'msg.delivery_id = ?', args: [t.key.delivery_id] }
     : { sql: 'msg.rfq_id = ? AND msg.supplier_id = ?', args: [t.key.rfq_id, t.key.supplier_id] };
 
-const ROLE_SHORT = { CONTRACTOR_PM: 'Contractor', SUPPLIER: 'Supplier', INSPECTOR: 'Inspector' };
-
 async function readMessages(t, user) {
     const w = threadWhere(t);
     const [messages] = await db().execute(
@@ -90,10 +92,7 @@ async function readMessages(t, user) {
          FROM message msg JOIN user_account u ON u.user_id = msg.sender_id JOIN organization o ON o.org_id = u.org_id
          WHERE ${w.sql}
          ORDER BY msg.created_at, msg.message_id`, w.args);
-    messages.forEach(m => {
-        m.mine = (m.senderId === user.id);
-        m.roleName = ROLE_SHORT[m.role] || m.role;
-    });
+    messages.forEach(m => { m.mine = (m.senderId === user.id); });        // 角色由畫面翻譯（roles）/ The page translates the role (roles)
     return messages;
 }
 
@@ -105,8 +104,8 @@ async function showThread(req, res, t, message, kind) {
 // Find the conversation of the request (/delivery/:id or /rfq/:rfqId/:supplierId) or answer "not found".
 async function thread(req, res) {
     const t = req.params.kind === 'delivery'
-        ? await findDeliveryThread(req.user, req.params.id)
-        : req.params.kind === 'rfq' ? await findRfqThread(req.user, req.params.id, req.params.supplierId) : null;
+        ? await findDeliveryThread(req, req.params.id)
+        : req.params.kind === 'rfq' ? await findRfqThread(req, req.params.id, req.params.supplierId) : null;
     if (!t) fail(res, 'Conversation not found.', 404);
     return t;
 }
@@ -130,7 +129,7 @@ async function notifyOthers(t, user, body) {
 function inboxSelect(user) {
     const access = deliveryAccess(user);
     const parts = [`
-        SELECT 'delivery' AS kind, d.delivery_id AS ID, NULL AS supplierId,
+        SELECT 'delivery' AS kind, d.delivery_id AS ID, NULL AS supplierId, m.material_name AS name,
                CONCAT('Delivery #', d.delivery_id, ': ', m.material_name) AS title,
                CONCAT(p.project_name, ' · ', c.org_name, ' → ', s.org_name) AS subtitle,
                COUNT(*) AS messages, MAX(msg.created_at) AS lastAt, DATE_FORMAT(MAX(msg.created_at), '%Y-%m-%d %H:%i') AS last,
@@ -146,7 +145,7 @@ function inboxSelect(user) {
     const args = access.args.slice();
     if (user.role !== 'INSPECTOR') {
         parts.push(`
-        SELECT 'rfq' AS kind, r.rfq_id AS ID, msg.supplier_id AS supplierId,
+        SELECT 'rfq' AS kind, r.rfq_id AS ID, msg.supplier_id AS supplierId, r.title AS name,
                CONCAT('RFQ #', r.rfq_id, ': ', r.title) AS title,
                CONCAT(c.org_name, ' ↔ ', s.org_name) AS subtitle,
                COUNT(*) AS messages, MAX(msg.created_at) AS lastAt, DATE_FORMAT(MAX(msg.created_at), '%Y-%m-%d %H:%i') AS last,
@@ -174,8 +173,10 @@ app.get('/', async (req, res) => {
     const inbox = inboxSelect(req.user);
     const data = await readList(db(), req, INBOX, inbox.sql, inbox.args, row => Object.assign(row, {
         url: row.kind === 'delivery' ? '/messages/delivery/' + row.ID : '/messages/rfq/' + row.ID + '/' + row.supplierId,
+        // 搜尋比對的是 SQL 的英文 title；畫面顯示翻譯後的標題 / The search uses the English title of the SQL; the page shows the translated one
+        title: req.t('messages.' + row.kind + 'Title', { id: row.ID, name: row.name }),
         messages: Number(row.messages),
-        count: Number(row.messages) === 1 ? '1 message' : row.messages + ' messages'
+        count: req.t('messages.count', { n: Number(row.messages) })
     }));
     res.render('messages/index', data);
 });

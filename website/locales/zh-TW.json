@@ -919,5 +919,40 @@
     "out2": "再繼續；第一次使用請先",
     "register": "註冊",
     "out3": "。"
+  },
+  "messages": {
+    "intro": "你在交貨與詢價單上的對話，最新的在最前面。要開始對話，請打開一筆交貨或一張詢價單，再點「訊息」。",
+    "search": "搜尋對話內容",
+    "noMatch": "沒有符合搜尋條件的對話。",
+    "none": "目前還沒有對話。",
+    "deliveryTitle": "交貨 #{id}：{name}",
+    "rfqTitle": "詢價單 #{id}：{name}",
+    "rfqSubtitle": "{contractor} 與 {supplier} 的私人對話",
+    "countOne": "{n} 則訊息",
+    "countMany": "{n} 則訊息",
+    "you": "你",
+    "senderInfo": "{role}，{company}",
+    "deleteConfirm": "確定刪除你的訊息嗎？",
+    "deleteAria": "刪除你在 {date} 的訊息",
+    "delete": "刪除",
+    "noMessage": "目前還沒有訊息，請在下方寫第一則。",
+    "back": "返回",
+    "all": "所有對話",
+    "yourMessage": "你的訊息",
+    "placeholder": "例如：可以提早一小時送到嗎？／泵浦車要從內湖路的大門進來。",
+    "send": "送出",
+    "help": "對方會收到通知。這個對話裡的每個人都看得到這則訊息。"
+  },
+  "notifications": {
+    "intro": "你的交貨與詢價單有哪些新動態。點一則通知會打開相關頁面，這則通知也會標為已讀。",
+    "markAll": "全部標為已讀",
+    "deleteRead": "刪除已讀的通知",
+    "deleteReadConfirm": "確定刪除所有已讀的通知嗎？",
+    "search": "搜尋通知",
+    "newHidden": "（新）",
+    "deleteTitle": "刪除這則通知",
+    "deleteAria": "刪除通知：{text}",
+    "noMatch": "沒有符合搜尋條件的通知。",
+    "none": "目前還沒有通知。"
   }
 }
