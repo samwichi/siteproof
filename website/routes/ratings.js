@@ -107,7 +107,7 @@ app.post('/:id', async (req, res) => {
                 [req.user.id, score, req.params.id, req.user.orgId]);
             if (r.affectedRows === 1) {
                 await conn.execute("UPDATE delivery SET status = 'COMPLETED' WHERE delivery_id = ? AND status = 'INSPECTED'", [req.params.id]);
-                await events.record(conn, req.params.id, 'COMPLETED', req.user.id, 'rating ' + score + '/5');
+                await events.record(conn, req.params.id, 'COMPLETED', req.user.id, events.note('rating', { score: score }));
             }
             return r;
         });
@@ -154,7 +154,7 @@ app.put('/:id', async (req, res) => {
                  SET r.score = ?, r.rated_by = ?
                  WHERE d.delivery_id = ? AND p.org_id = ? AND d.status = 'COMPLETED'`,
                 [score, req.user.id, req.params.id, req.user.orgId]);
-            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'RATING_CHANGED', req.user.id, 'rating ' + score + '/5');
+            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'RATING_CHANGED', req.user.id, events.note('rating', { score: score }));
             return u;
         });
 

@@ -1300,5 +1300,11 @@
     "wroteDelivery": "{name} ({org}) wrote about Delivery #{id} ({subject}): \"{body}\"",
     "wroteRfq": "{name} ({org}) wrote about RFQ #{id} ({subject}): \"{body}\"",
     "registered": "{name} ({email}) registered as {role} and waits for your approval."
+  },
+  "eventNotes": {
+    "inspection": "received {received}, accepted {accepted}",
+    "rating": "rating {score}/5",
+    "changed": "{quantity} {unit} x NT$ {price}, {start} - {end}",
+    "fromRfq": "From the accepted quotation of RFQ #{id}"
   }
 }

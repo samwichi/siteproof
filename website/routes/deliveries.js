@@ -4,6 +4,7 @@
 const express = require('express');
 const { fail, sqlMessage } = require('../lib/respond');
 const { readList, like } = require('../lib/listing');
+const { fromEnglish } = require('../lib/i18n');
 const { findMaterials } = require('../lib/materials');
 const notify = require('../lib/notify');
 const { inTransaction } = require('../lib/transaction');
@@ -211,8 +212,10 @@ app.get('/:id', async (req, res) => {
         `SELECT ev.event, ev.note, DATE_FORMAT(ev.created_at, '%Y-%m-%d %H:%i') AS time, u.full_name AS person, o.org_name AS company
          FROM delivery_event ev JOIN user_account u ON u.user_id = ev.user_id LEFT JOIN organization o ON o.org_id = u.org_id
          WHERE ev.delivery_id = ? ORDER BY ev.created_at, ev.event_id`, [row.ID]);
-    // 事件名稱依使用者的語言（locales 的 events.<代碼>）/ The event names in the language of the user (events.<code> of the locales)
-    row.history = history.map(h => Object.assign(h, { label: req.label(h.event, 'events') }));
+    // 事件名稱與系統備註依使用者的語言（events.<代碼>、eventNotes）；退單原因是使用者寫的，照原文
+    // The event names and the system notes in the language of the user (events.<code>, eventNotes); the reason of a decline is written by the user and stays as it is
+    row.history = history.map(h => Object.assign(h, { label: req.label(h.event, 'events'),
+        note: h.event === 'DECLINED' ? h.note : fromEnglish(req.lang, h.note, 'eventNotes') }));
 
     // The progress line: every status up to the current one is done, with the time when it was reached (the last time, if a step was undone).
     const STEP_EVENTS = { SCHEDULED: 'CREATED', PREPARING: 'PREPARING', IN_TRANSIT: 'IN_TRANSIT', DELIVERED: 'DELIVERED', INSPECTED: 'INSPECTED', COMPLETED: 'COMPLETED' };
@@ -316,7 +319,8 @@ app.put('/:id', async (req, res) => {
                  WHERE d.delivery_id = ? AND p.org_id = ? AND d.status = 'SCHEDULED'`,
                 [quantity, value, toDatetime(b.slot_start), toDatetime(b.slot_end), id, orgId]);
             if (r.affectedRows === 1) await events.record(conn, id, 'CHANGED', req.user.id,
-                quantity + ' ' + row.unit + ' x NT$ ' + price + ', ' + String(b.slot_start).replace('T', ' ') + ' - ' + String(b.slot_end).replace('T', ' '));
+                events.note('changed', { quantity: quantity, unit: row.unit, price: price,
+                    start: String(b.slot_start).replace('T', ' '), end: String(b.slot_end).replace('T', ' ') }));
             return r;
         });
 

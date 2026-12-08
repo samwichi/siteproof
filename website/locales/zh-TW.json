@@ -1300,5 +1300,11 @@
     "wroteDelivery": "{name}（{org}）在交貨 #{id}（{subject}）的對話留言：「{body}」",
     "wroteRfq": "{name}（{org}）在詢價單 #{id}（{subject}）的對話留言：「{body}」",
     "registered": "{name}（{email}）註冊為{role}，等待你核准。"
+  },
+  "eventNotes": {
+    "inspection": "進場 {received}，驗收合格 {accepted}",
+    "rating": "評分 {score}/5",
+    "changed": "{quantity} {unit} × NT$ {price}，{start} 至 {end}",
+    "fromRfq": "來自詢價單 #{id} 接受的報價單"
   }
 }

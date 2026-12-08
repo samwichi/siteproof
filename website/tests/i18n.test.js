@@ -371,6 +371,24 @@ test('Complete and rate in Chinese: the list, the form and a rated delivery', as
         ordered_quantity: '5', unit_price: '-1', slot_start: '2099-02-10T08:00', slot_end: '2099-02-10T12:00' });
     assert.match(late.body, /單價不能是負數。/);
     assert.match((await pm.delete('/deliveries/' + delivery.id)).body, /只有你的工程專案中「已排定」的交貨可以刪除。/);
+
+    // 交貨歷程的系統備註：存英文、顯示中文（第 8c 步）/ The system note of the history: stored in English, shown in Chinese (step 8c)
+    const [[stored]] = await db.query("SELECT note FROM delivery_event WHERE delivery_id = ? AND event = 'COMPLETED'", [delivery.id]);
+    assert.equal(stored.note, 'rating 4/5');
+    assert.match((await pm.get('/deliveries/' + delivery.id)).body, /· 評分 4\/5<\/span>/);
+});
+
+test('every system note of the delivery history is translated back; a decline reason is never translated', () => {
+    const values = { received: 5, accepted: 3, score: 4, quantity: 12.5, unit: 'm3', price: '2,100', start: '2099-01-10 08:00', end: '2099-01-10 12:00', id: 7 };
+    for (const key of Object.keys(i18n.TEXTS.en.eventNotes)) {
+        const english = i18n.translate('en', 'eventNotes.' + key, values);
+        assert.equal(i18n.fromEnglish('zh-TW', english, 'eventNotes'), i18n.translate('zh-TW', 'eventNotes.' + key, values), key);
+    }
+    // 範例資料（06_sample_data.sql）用 SQL 組成的同樣句子 / The same sentences made by the SQL of the sample data (06_sample_data.sql)
+    assert.equal(i18n.fromEnglish('zh-TW', 'received 20, accepted 18.5', 'eventNotes'), '進場 20，驗收合格 18.5');
+    assert.equal(i18n.fromEnglish('zh-TW', 'From the accepted quotation of RFQ #3', 'eventNotes'), '來自詢價單 #3 接受的報價單');
+    // 退單原因在路由裡就不經過翻譯（routes/deliveries.js）；這裡只確認一般句子不會被誤翻 / Decline reasons skip the translation in the route; here only check that ordinary text is left alone
+    assert.equal(i18n.fromEnglish('zh-TW', 'Truck is broken, please move it to Friday', 'eventNotes'), 'Truck is broken, please move it to Friday');
 });
 
 // 檢驗員的驗收頁（第 5a 步）/ The inspection pages of the inspector (step 5a)

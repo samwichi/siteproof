@@ -132,7 +132,7 @@ app.post('/:id', async (req, res) => {
                 [req.user.id, received, accepted, req.params.id, ...scope(req.user.orgId)]);
             if (r.affectedRows === 1) {
                 await conn.execute("UPDATE delivery SET status = 'INSPECTED' WHERE delivery_id = ? AND status = 'DELIVERED'", [req.params.id]);
-                await events.record(conn, req.params.id, 'INSPECTED', req.user.id, 'received ' + received + ', accepted ' + accepted);
+                await events.record(conn, req.params.id, 'INSPECTED', req.user.id, events.note('inspection', { received: received, accepted: accepted }));
             }
             return r;
         });
@@ -183,7 +183,7 @@ app.put('/:id', async (req, res) => {
                  SET i.received_quantity = ?, i.accepted_quantity = ?, i.inspector_id = ?
                  WHERE d.delivery_id = ? AND ${SCOPE} AND d.status = 'INSPECTED'`,
                 [received, accepted, req.user.id, req.params.id, ...scope(req.user.orgId)]);
-            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'INSPECTION_CHANGED', req.user.id, 'received ' + received + ', accepted ' + accepted);
+            if (u.affectedRows === 1) await events.record(conn, req.params.id, 'INSPECTION_CHANGED', req.user.id, events.note('inspection', { received: received, accepted: accepted }));
             return u;
         });
 
