@@ -49,7 +49,7 @@ app.get('/badge', async (req, res) => {
 // ---------- U: open a notification: mark it as read and go to its page ----------
 app.get('/:id/open', async (req, res) => {
     const [rows] = await db().execute('SELECT link FROM notification WHERE notification_id = ? AND user_id = ?', [req.params.id, req.user.id]);
-    if (rows.length === 0) return fail(res, 'Notification not found.', 404);
+    if (rows.length === 0) return fail(res, req.t('msg.notification.notFound'), 404);
     await db().execute('UPDATE notification SET read_at = COALESCE(read_at, NOW()) WHERE notification_id = ? AND user_id = ?', [req.params.id, req.user.id]);
     // Only a page of this website (the links are written by the routes, but a link must never lead to another site).
     const link = /^\/[^/\\]/.test(rows[0].link) ? rows[0].link : '/';
@@ -60,19 +60,19 @@ app.get('/:id/open', async (req, res) => {
 // ---------- U: mark all as read ----------
 app.put('/read', async (req, res) => {
     await db().execute('UPDATE notification SET read_at = NOW() WHERE user_id = ? AND read_at IS NULL', [req.user.id]);
-    await showList(req, res, 'All notifications are marked as read.');
+    await showList(req, res, req.t('msg.notification.allRead'));
 });
 
 // ---------- D: delete the read notifications ----------
 app.delete('/read', async (req, res) => {
     const [result] = await db().execute('DELETE FROM notification WHERE user_id = ? AND read_at IS NOT NULL', [req.user.id]);
-    await showList(req, res, result.affectedRows + ' read notification' + (result.affectedRows === 1 ? '' : 's') + ' deleted.');
+    await showList(req, res, req.t('msg.notification.readDeleted', { n: result.affectedRows }));
 });
 
 // ---------- D: delete one ----------
 app.delete('/:id', async (req, res) => {
     const [result] = await db().execute('DELETE FROM notification WHERE notification_id = ? AND user_id = ?', [req.params.id, req.user.id]);
-    if (result.affectedRows === 0) return fail(res, 'Notification not found.', 404);
+    if (result.affectedRows === 0) return fail(res, req.t('msg.notification.notFound'), 404);
     // hx-swap="delete" of the button removes the row; the new count goes to the bell.
     res.render('notifications/deleted', { unread: await unreadOf(req.user.id) });
 });

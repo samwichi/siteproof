@@ -5,11 +5,14 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const { loadUser, requireRole } = require('../lib/auth');
+const { translate } = require('../lib/i18n');
 
 // A fake request and a fake response that remember what the middleware did.
 function fakeReq(options = {}) {
     return { signedCookies: options.cookie ? { user: options.cookie } : {}, path: options.path || '/deliveries',
-             user: options.user, get: name => (options.headers || {})[name] };
+             user: options.user, get: name => (options.headers || {})[name],
+             // 翻譯函式：app.js 的 i18n 中介層會加上，這裡用英文 / The translate function that the i18n middleware of app.js adds; English here
+             t: (key, params) => translate('en', key, params) };
 }
 function fakeRes() {
     const res = { locals: {}, headers: {}, cookies: {}, cleared: [] };
@@ -37,6 +40,7 @@ test('a user with another role gets 403', () => {
     requireRole('CONTRACTOR_PM')(fakeReq({ user: { role: 'SUPPLIER' } }), res, () => { next = true; });
     assert.equal(next, false);
     assert.equal(res.statusCode, 403);
+    assert.match(res.body, /You do not have access to this page\./);
 });
 
 test('a visitor who is not logged in is sent to the login page', () => {

@@ -42,16 +42,17 @@ function readFiles(req, res, options = {}) {
     return new Promise(resolve => {
         receiver(field, max)(req, res, err => {
             if (err) {
-                if (err.code === 'LIMIT_FILE_SIZE') return resolve({ error: 'A file is larger than 5 MB.' });
-                if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') return resolve({ error: max === 1 ? 'Please upload one file.' : 'You can upload at most ' + max + ' files.' });
+                // 訊息依使用者的語言（req.t）/ The messages in the language of the user (req.t)
+                if (err.code === 'LIMIT_FILE_SIZE') return resolve({ error: req.t('msg.upload.tooLarge') });
+                if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') return resolve({ error: max === 1 ? req.t('msg.upload.oneFile') : req.t('msg.upload.atMost', { max: max }) });
                 console.log('Upload error: ', err);
-                return resolve({ error: 'The upload failed. Please try again.' });
+                return resolve({ error: req.t('msg.upload.failed') });
             }
             const files = [];
             for (const f of req.files || []) {
                 if (f.size === 0) continue;                 // an empty file field: the user did not choose a file
                 const kind = detectType(f.buffer);
-                if (!kind) return resolve({ error: 'The file "' + cleanName(f.originalname) + '" is not a PDF, JPG or PNG file.' });
+                if (!kind) return resolve({ error: req.t('msg.upload.notType', { name: cleanName(f.originalname) }) });
                 files.push({ name: cleanName(f.originalname), type: kind.type, ext: kind.ext, mime: kind.mime, size: f.size, buffer: f.buffer });
             }
             resolve({ files: files });

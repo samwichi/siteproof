@@ -81,8 +81,8 @@ app.get('/', async (req, res) => {
 // ---------- C: the form to complete and rate ----------
 app.get('/:id/new', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
-    if (!row.canRate) return fail(res, 'Only INSPECTED deliveries can be rated.', 409);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
+    if (!row.canRate) return fail(res, req.t('msg.rating.onlyInspected'), 409);
     row.isNew = true;
     res.render('ratings/form', row);
 });
@@ -90,11 +90,11 @@ app.get('/:id/new', async (req, res) => {
 // ---------- C: save the rating and complete the delivery ----------
 app.post('/:id', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
     if (req.body.action !== 'save') return res.render('ratings/row', row);     // cancel
 
     const score = readScore(req.body.score);
-    if (!score) return fail(res, 'Please choose a score from 1 to 5.');
+    if (!score) return fail(res, req.t('msg.rating.chooseScore'));
 
     try {
         // One transaction: the record and the new status of the delivery are saved together, or not at all.
@@ -111,13 +111,13 @@ app.post('/:id', async (req, res) => {
             }
             return r;
         });
-        if (result.affectedRows === 0) return fail(res, 'Only INSPECTED deliveries can be rated.', 409);
+        if (result.affectedRows === 0) return fail(res, req.t('msg.rating.onlyInspected'), 409);
 
         const fresh = await findRow(req.params.id, req.user.orgId);
         const about = await notify.aboutDelivery(db(), req.params.id);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
             about.contractor + ' completed delivery #' + req.params.id + ' (' + about.material + ') and rated it ' + score + '/5.', '/history', req.user.id);
-        fresh.message = 'Delivery #' + req.params.id + ' completed and rated ' + score + '/5.';
+        fresh.message = req.t('msg.rating.rated', { id: req.params.id, score: score });
         fresh.kind = 'success';
         res.render('ratings/rowToast', fresh);
     }
@@ -129,8 +129,8 @@ app.post('/:id', async (req, res) => {
 // ---------- U: the form to change the rating ----------
 app.get('/:id/edit', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
-    if (!row.canChange) return fail(res, 'Only the rating of a COMPLETED delivery can be changed.', 409);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
+    if (!row.canChange) return fail(res, req.t('msg.rating.onlyCompleted'), 409);
     row.isNew = false;
     res.render('ratings/form', row);
 });
@@ -138,12 +138,12 @@ app.get('/:id/edit', async (req, res) => {
 // ---------- U: save the new score ----------
 app.put('/:id', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
     if (req.body.action !== 'save') return res.render('ratings/row', row);     // cancel
-    if (!row.canChange) return fail(res, 'Only the rating of a COMPLETED delivery can be changed.', 409);
+    if (!row.canChange) return fail(res, req.t('msg.rating.onlyCompleted'), 409);
 
     const score = readScore(req.body.score);
-    if (!score) return fail(res, 'Please choose a score from 1 to 5.');
+    if (!score) return fail(res, req.t('msg.rating.chooseScore'));
 
     try {
         const result = await inTransaction(db(), async conn => {
@@ -166,7 +166,7 @@ app.put('/:id', async (req, res) => {
         }
 
         const fresh = await findRow(req.params.id, req.user.orgId);
-        fresh.message = 'Rating of delivery #' + req.params.id + ' changed to ' + score + '/5.';
+        fresh.message = req.t('msg.rating.changed', { id: req.params.id, score: score });
         fresh.kind = 'success';
         res.render('ratings/rowToast', fresh);
     }
@@ -192,7 +192,7 @@ app.delete('/:id', async (req, res) => {
             }
             return r;
         });
-        if (result.affectedRows === 0) return fail(res, 'Only the rating of a COMPLETED delivery can be deleted.', 409);
+        if (result.affectedRows === 0) return fail(res, req.t('msg.rating.onlyCompletedDelete'), 409);
 
         // 交貨不再是 COMPLETED：通知供應商 / The delivery is not completed any more: tell the supplier
         const about = await notify.aboutDelivery(db(), req.params.id);
@@ -200,7 +200,7 @@ app.delete('/:id', async (req, res) => {
             about.contractor + ' deleted the rating of delivery #' + req.params.id + ' (' + about.material + '): it is not completed any more.', '/history', req.user.id);
 
         const fresh = await findRow(req.params.id, req.user.orgId);
-        fresh.message = 'Rating of delivery #' + req.params.id + ' deleted. The delivery must be rated again to be completed.';
+        fresh.message = req.t('msg.rating.deleted', { id: req.params.id });
         fresh.kind = 'success';
         res.render('ratings/rowToast', fresh);
     }

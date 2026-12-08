@@ -281,6 +281,15 @@ test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
     const options = (await pm.get('/rfqs/' + id + '/suppliers?q=Test')).body;
     assert.match(options, /選擇供應商（找到 1 家）/);
     assert.match(options, /Test Supplier - 提供 1 項材料中的 0 項/);
+
+    // 提示訊息（第 7b 步）/ The messages (step 7b)
+    assert.match(created.body, new RegExp('已建立詢價單草稿 #' + id + '。接下來請加入材料並邀請供應商。'));
+    assert.match(detail, /已加入材料。/);
+    assert.match((await pm.post('/rfqs', { title: '' })).body, /請輸入標題，例如「12 樓混凝土」。/);
+    assert.match((await pm.post('/rfqs/' + id + '/send')).body, /發出詢價單前，請至少邀請一家供應商。/);
+    assert.match((await pm.post('/rfqs/' + id + '/suppliers', { org_id: '90000202' })).body, /已邀請 Test Supplier。/);
+    assert.match((await pm.post('/rfqs/' + id + '/send')).body, new RegExp('詢價單 #' + id + ' 已發給 1 家供應商，報價截止日為 2099-01-05。'));
+    assert.match((await pm.post('/rfqs/' + id + '/cancel')).body, new RegExp('詢價單 #' + id + ' 已取消。'));
 });
 
 // 承包商的我的交貨（第 4c 步）/ My deliveries of the contractor (step 4c)
@@ -352,6 +361,16 @@ test('Complete and rate in Chinese: the list, the form and a rated delivery', as
     assert.match(rated, /aria-label="5 分中的 4 分"/);
     assert.match(rated, /評分者：Test PM/);
     assert.match(rated, />已完成</);
+
+    // 提示訊息（第 7c 步）/ The messages (step 7c)
+    assert.match(rated, new RegExp('交貨 #' + delivery.id + ' 已完成，評分 4/5。'));
+    assert.match((await pm.put('/ratings/' + delivery.id, { score: '9', action: 'save' })).body, /請選擇 1 到 5 分。/);
+    assert.match((await pm.post('/ratings/' + delivery.id, { score: '3', action: 'save' })).body, /只有「已驗收」的交貨可以評分。/);
+    assert.match((await pm.get('/ratings/999999999/new')).body, /找不到這筆交貨。/);
+    const late = await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '-1', slot_start: '2099-02-10T08:00', slot_end: '2099-02-10T12:00' });
+    assert.match(late.body, /單價不能是負數。/);
+    assert.match((await pm.delete('/deliveries/' + delivery.id)).body, /只有你的工程專案中「已排定」的交貨可以刪除。/);
 });
 
 // 檢驗員的驗收頁（第 5a 步）/ The inspection pages of the inspector (step 5a)
@@ -386,10 +405,11 @@ test('Inspections in Chinese: the list with a translated document type, the form
     assert.match(form, /進場數量（ton）/);
     assert.match(form, /全數合格：進場的全部合格。/);
 
-    // 存檔後：畫面是中文的驗收結果；提示訊息（第 7 步）還是英文 / After saving: the decision on the page is Chinese; the message (step 7) is still English
+    // 存檔後：畫面與提示訊息都是中文的驗收結果（第 7e 步）/ After saving: the decision on the page and in the message is Chinese (step 7e)
     const saved = (await inspector.post('/inspections/' + delivery.id, { received_quantity: '5', accepted_quantity: '3', action: 'save' })).body;
     assert.match(saved, /部分合格<br><small class="text-muted">進場 5，驗收合格 3<\/small>/);
-    assert.match(saved, /inspected: Partially accepted\./, 'the message keeps the English decision until step 7');
+    assert.match(saved, new RegExp('交貨 #' + delivery.id + ' 已驗收：部分合格。'));
+    assert.match((await inspector.put('/inspections/' + delivery.id, { received_quantity: '5', accepted_quantity: '6', action: 'save' })).body, /驗收合格數量不能多於進場數量。/);
 });
 
 // 公司管理帳號與工程專案頁（第 5b 步）/ The company account and project pages (step 5b)
@@ -441,6 +461,16 @@ test('Company account in Chinese: users, appointments, overview and projects', a
     assert.match(edit, /aria-label="更新工程專案「Test Tower」"/);
     assert.match(edit, /保留款比例（%）/);
     assert.doesNotMatch(projects + edit, /New project|Retention rate|Update the project/);
+
+    // 提示訊息（第 7e 步）/ The messages (step 7e)
+    assert.match((await office.post('/projects', { project_name: '', retention_percent: '5' })).body, /請輸入工程專案名稱。/);
+    assert.match((await office.put('/projects/999999999', { project_name: 'X', retention_percent: '5' })).body, /找不到這個工程專案。/);
+    assert.match((await office.post('/company/appointments', { inspection_id: '90000505' })).body, /已指派 Test Lab，它的檢驗員現在可以驗收你的交貨。/);
+    assert.match((await office.delete('/company/appointments/90000505')).body, /已取消指派，它的檢驗員不會再看到你的交貨。/);
+    assert.match((await office.put('/company/users/999999999', { active: '1' })).body, /找不到這位使用者。/);
+    assert.match((await office.put('/notifications/read')).body, /所有通知都已標為已讀。/);
+    assert.match((await office.delete('/notifications/read')).body, /已刪除 \d+ 則已讀通知。/);
+    assert.match((await office.delete('/notifications/999999999')).body, /找不到這則通知。/);
 });
 
 // 系統管理員頁（第 5c 步）/ The administrator pages (step 5c)
@@ -608,4 +638,63 @@ test('My account in Chinese: the details, the temporary password notice and the 
     finally {
         await db.query("UPDATE user_account SET must_change_password = 0 WHERE email = 'supplier@test.example.com'");
     }
+});
+
+// 共用與帳號的提示訊息（第 7a 步）/ Shared and account messages (step 7a)
+test('Messages in Chinese: registration, upload, password change and no access', async t => {
+    if (guard(t)) return;
+    const visitor = new Browser(baseUrl);
+    await choose(visitor, 'zh-TW', baseUrl + '/register');
+    const differ = await visitor.post('/register/user', { role: 'INSPECTOR', org_id: '90000101', full_name: 'Someone',
+        email: 'someone@test.example.com', password: 'new-password-1', password2: 'new-password-2' });
+    assert.equal(differ.status, 400);
+    assert.match(differ.body, /兩次輸入的密碼不一樣。/);
+    assert.match((await visitor.post('/register/user', { role: 'NOBODY' })).body, /請選擇你的角色。/);
+
+    // 上傳不是 PDF、JPG 或 PNG 的檔案 / Upload a file that is not a PDF, JPG or PNG
+    const form = new FormData();
+    for (const [key, value] of Object.entries({ org_type: 'SUPPLIER', org_name: 'Wrong File Co', full_name: 'Office',
+        email: 'office@wrong-file.example.com', password: 'new-password-1', password2: 'new-password-1' })) form.append(key, value);
+    form.append('proof', new Blob(['just text']), 'notes.txt');
+    assert.match((await visitor.post('/register/company', form)).body, /檔案「notes.txt」不是 PDF、JPG 或 PNG 檔。/);
+
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/account');
+    const wrong = await pm.put('/account/password', { current: 'not-the-password', password: 'new-password-1', password2: 'new-password-1' });
+    assert.match(wrong.body, /目前的密碼不正確。/);
+    assert.match((await pm.put('/account/password', { current: 'x', password: 'short', password2: 'short' })).body, /新密碼至少需要 8 個字元。/);
+
+    const denied = await pm.get('/admin');
+    assert.equal(denied.status, 403);
+    assert.match(denied.body, /你沒有權限開啟這個頁面。/);
+    assert.match((await pm.get('/files/document/999999999')).body, /找不到這份文件。/);
+});
+
+// 供應商頁的提示訊息（第 7d 步）/ The messages of the supplier pages (step 7d)
+test('Supplier messages in Chinese: assigned deliveries, products, documents and quotations', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '2', unit_price: '100', slot_start: '2099-03-10T08:00', slot_end: '2099-03-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/assigned');
+    // 狀態名稱也是中文 / The status name is in Chinese too
+    assert.match((await supplier.put('/assigned/' + delivery.id, { from: 'SCHEDULED' })).body, new RegExp('交貨 #' + delivery.id + ' 現在是「備貨中」。'));
+    assert.match((await supplier.put('/assigned/' + delivery.id, { from: 'NOPE' })).body, /供應商不能變更這個狀態。/);
+    assert.match((await supplier.put('/assigned/999999999', { from: 'SCHEDULED' })).body, /找不到這筆交貨。/);
+
+    assert.match((await supplier.post('/products', { material_id: '90000303', price_min: '', price_max: '5' })).body, /請輸入最低單價（0 或以上）。/);
+    assert.match((await supplier.put('/products/999999999', { price_min: '1', price_max: '5' })).body, /找不到這個產品。/);
+
+    const form = new FormData();
+    form.append('doc_type', 'NOPE');
+    assert.match((await supplier.post('/documents', form)).body, /請選擇文件類型。/);
+
+    assert.match((await supplier.post('/quotations/999999999', {})).body, /找不到這張詢價單。/);
 });

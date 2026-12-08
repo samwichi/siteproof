@@ -74,25 +74,26 @@ async function showList(req, res, message) {
 
 // Check the fields of the create form and the edit form. Returns { error } or the values to save.
 const MAX_MONEY = 99999999.99;
-function readFields(b) {
+// 錯誤訊息用使用者的語言 / The error messages in the language of the user
+function readFields(req, b) {
     const text = v => String(v === undefined || v === null ? '' : v).trim();
     const priceMin = Number(text(b.price_min)), priceMax = Number(text(b.price_max));
-    if (text(b.price_min) === '' || !(priceMin >= 0 && priceMin <= MAX_MONEY)) return { error: 'Please enter the lowest price per unit (0 or more).' };
-    if (text(b.price_max) === '' || !(priceMax >= 0 && priceMax <= MAX_MONEY)) return { error: 'Please enter the highest price per unit (0 or more).' };
-    if (priceMax < priceMin) return { error: 'The highest price cannot be lower than the lowest price.' };
+    if (text(b.price_min) === '' || !(priceMin >= 0 && priceMin <= MAX_MONEY)) return { error: req.t('msg.product.priceMin') };
+    if (text(b.price_max) === '' || !(priceMax >= 0 && priceMax <= MAX_MONEY)) return { error: req.t('msg.product.priceMax') };
+    if (priceMax < priceMin) return { error: req.t('msg.product.priceOrder') };
 
     let minOrder = null;
     if (text(b.min_order_qty) !== '') {
         minOrder = Number(text(b.min_order_qty));
-        if (!(minOrder > 0 && minOrder <= MAX_MONEY)) return { error: 'The minimum order must be more than 0 (or leave it empty).' };
+        if (!(minOrder > 0 && minOrder <= MAX_MONEY)) return { error: req.t('msg.product.minOrder') };
     }
     let leadTime = null;
     if (text(b.lead_time_days) !== '') {
         leadTime = Number(text(b.lead_time_days));
-        if (!Number.isInteger(leadTime) || leadTime < 0 || leadTime > 365) return { error: 'The lead time must be a whole number of days from 0 to 365 (or leave it empty).' };
+        if (!Number.isInteger(leadTime) || leadTime < 0 || leadTime > 365) return { error: req.t('msg.common.leadTime') };
     }
     const note = text(b.note);
-    if (note.length > 200) return { error: 'The note can have at most 200 characters.' };
+    if (note.length > 200) return { error: req.t('msg.product.noteLong') };
 
     const round = n => Math.round(n * 100) / 100;
     return { priceMin: round(priceMin), priceMax: round(priceMax), minOrder: minOrder === null ? null : round(minOrder), leadTime: leadTime, note: note || null };
@@ -152,18 +153,18 @@ app.get('/materials', async (req, res) => {
 // ---------- C: add a product ----------
 app.post('/', async (req, res) => {
     const materialId = String(req.body.material_id || '').trim();
-    if (!materialId) return fail(res, 'Please choose a material.');
-    const f = readFields(req.body);
+    if (!materialId) return fail(res, req.t('msg.delivery.chooseMaterial'));
+    const f = readFields(req, req.body);
     if (f.error) return fail(res, f.error);
     try {
         await db().execute(
             `INSERT INTO supplier_product (org_id, material_id, price_min, price_max, min_order_qty, lead_time_days, note)
              VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [req.user.orgId, materialId, f.priceMin, f.priceMax, f.minOrder, f.leadTime, f.note]);
-        await showList(req, res, 'Product added. The contractors can find it now.');
+        await showList(req, res, req.t('msg.product.added'));
     }
     catch (err) {
-        if (err.errno === 1062) return fail(res, 'Your company offers this material already. Edit that product instead.', 409);
+        if (err.errno === 1062) return fail(res, req.t('msg.product.twice'), 409);
         fail(res, sqlMessage(err, req));
     }
 });
@@ -171,17 +172,17 @@ app.post('/', async (req, res) => {
 // ---------- U: the form to edit one row ----------
 app.get('/:id/edit', async (req, res) => {
     const row = await findProduct(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Product not found.', 404);
+    if (!row) return fail(res, req.t('msg.product.notFound'), 404);
     res.render('products/edit', row);
 });
 
 // ---------- U: save (action=update) or close the form (action=cancel) ----------
 app.put('/:id', async (req, res) => {
     const row = await findProduct(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Product not found.', 404);
+    if (!row) return fail(res, req.t('msg.product.notFound'), 404);
     if (req.body.action !== 'update') return res.render('products/row', row);      // cancel: show the row without changes
 
-    const f = readFields(req.body);
+    const f = readFields(req, req.body);
     if (f.error) return fail(res, f.error);
     try {
         await db().execute(
@@ -189,7 +190,7 @@ app.put('/:id', async (req, res) => {
              WHERE product_id = ? AND org_id = ?`,
             [f.priceMin, f.priceMax, f.minOrder, f.leadTime, f.note, req.params.id, req.user.orgId]);
         const fresh = await findProduct(req.params.id, req.user.orgId);
-        res.render('products/rowToast', Object.assign(fresh, { message: fresh.material + ' updated.', kind: 'success' }));
+        res.render('products/rowToast', Object.assign(fresh, { message: req.t('msg.product.updated', { name: fresh.material }), kind: 'success' }));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -199,13 +200,13 @@ app.put('/:id', async (req, res) => {
 // ---------- U: unlist (active=0) or list again (active=1) ----------
 app.put('/:id/active', async (req, res) => {
     const row = await findProduct(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Product not found.', 404);
+    if (!row) return fail(res, req.t('msg.product.notFound'), 404);
     const active = (req.body.active === '1') ? 1 : 0;
     try {
         await db().execute('UPDATE supplier_product SET active = ? WHERE product_id = ? AND org_id = ?', [active, req.params.id, req.user.orgId]);
         const fresh = await findProduct(req.params.id, req.user.orgId);
-        fresh.message = active ? fresh.material + ' is listed again: the contractors can find it.'
-                               : fresh.material + ' is unlisted: the contractors do not see it any more.';
+        fresh.message = active ? req.t('msg.product.listed', { name: fresh.material })
+                               : req.t('msg.product.unlisted', { name: fresh.material });
         fresh.kind = 'success';
         res.render('products/rowToast', fresh);
     }
@@ -218,9 +219,9 @@ app.put('/:id/active', async (req, res) => {
 app.delete('/:id', async (req, res) => {
     try {
         const [result] = await db().execute('DELETE FROM supplier_product WHERE product_id = ? AND org_id = ?', [req.params.id, req.user.orgId]);
-        if (result.affectedRows === 0) return fail(res, 'Product not found.', 404);
+        if (result.affectedRows === 0) return fail(res, req.t('msg.product.notFound'), 404);
         // hx-swap="delete" of the button removes the row (see website/README.md, section 4).
-        res.render('toast', { message: 'Product deleted.', kind: 'success' });
+        res.render('toast', { message: req.t('msg.product.deleted'), kind: 'success' });
     }
     catch (err) {
         fail(res, sqlMessage(err, req));     // later a product that is used by a request for quotation cannot be deleted (unlist it instead)

@@ -22,19 +22,19 @@ app.get('/', async (req, res) => {
 app.put('/password', async (req, res) => {
     const current = String(req.body.current || '');
     const password = String(req.body.password || '');
-    if (password.length < 8) return fail(res, 'The new password needs at least 8 characters.');
-    if (Buffer.byteLength(password) > 72) return fail(res, 'The new password can have at most 72 bytes.');
-    if (password !== String(req.body.password2 || '')) return fail(res, 'The two new passwords are not the same.');
-    if (password === current) return fail(res, 'The new password must be different from the current one.');
+    if (password.length < 8) return fail(res, req.t('msg.account.newShort'));
+    if (Buffer.byteLength(password) > 72) return fail(res, req.t('msg.account.newLong'));
+    if (password !== String(req.body.password2 || '')) return fail(res, req.t('msg.account.newSame'));
+    if (password === current) return fail(res, req.t('msg.account.newDifferent'));
 
     const [[u]] = await db().execute('SELECT password FROM user_account WHERE user_id = ?', [req.user.id]);
-    if (!await bcrypt.compare(current, u.password)) return fail(res, 'The current password is not correct.');
+    if (!await bcrypt.compare(current, u.password)) return fail(res, req.t('msg.account.wrongCurrent'));
     const hash = await bcrypt.hash(password, 10);
     await db().execute('UPDATE user_account SET password = ?, must_change_password = 0 WHERE user_id = ?', [hash, req.user.id]);
     res.locals.mustChange = false;
     // This browser stays signed in with a new cookie; every other browser where the old password was used is signed out.
     setLoginCookie(res, { user_id: req.user.id, org_id: req.user.orgId, full_name: req.user.name, role: req.user.role, password: hash });
-    await showAccount(req, res, 'Your password is changed. Other computers where you were signed in are signed out.');
+    await showAccount(req, res, req.t('msg.account.changed'));
 });
 
 module.exports = app;

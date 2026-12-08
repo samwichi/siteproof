@@ -10,7 +10,7 @@ app.get('/:id', async (req, res) => {
     const [rows] = await app.connection.promise().execute(
         'SELECT stored_name, file_name, file_type FROM org_document WHERE document_id = ?', [req.params.id]);
     const full = rows.length === 1 ? filePath(rows[0].stored_name) : null;
-    if (!full) return res.status(404).send('Document not found.');
+    if (!full) return res.status(404).send(req.t('msg.common.docNotFound'));
 
     res.set({
         'Content-Type': MIME[rows[0].file_type],
@@ -20,7 +20,7 @@ app.get('/:id', async (req, res) => {
         'Cache-Control': 'private, no-store'
     });
     res.sendFile(full, err => {
-        if (err && !res.headersSent) res.status(404).send('The file is missing on the server.');
+        if (err && !res.headersSent) res.status(404).send(req.t('msg.common.fileMissing'));
     });
 });
 

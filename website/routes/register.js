@@ -28,14 +28,14 @@ const ROLE_COMPANIES = {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = v => String(v === undefined || v === null ? '' : v).trim();
 
-// Checks that are the same in both forms. Returns an error message or null.
-function checkPerson(name, email, password, password2) {
-    if (!name) return 'Please enter your name.';
-    if (name.length > 100) return 'The name can have at most 100 characters.';
-    if (!EMAIL.test(email) || email.length > 100) return 'Please enter a valid e-mail address (at most 100 characters).';
-    if (password.length < 8) return 'The password needs at least 8 characters.';
-    if (Buffer.byteLength(password) > 72) return 'The password can have at most 72 bytes.';
-    if (password !== password2) return 'The two passwords are not the same.';
+// Checks that are the same in both forms. Returns an error message (in the language of the user / 使用者的語言) or null.
+function checkPerson(req, name, email, password, password2) {
+    if (!name) return req.t('msg.register.enterName');
+    if (name.length > 100) return req.t('msg.register.nameLong');
+    if (!EMAIL.test(email) || email.length > 100) return req.t('msg.register.email');
+    if (password.length < 8) return req.t('msg.register.passwordShort');
+    if (Buffer.byteLength(password) > 72) return req.t('msg.register.passwordLong');
+    if (password !== password2) return req.t('msg.register.passwordSame');
     return null;
 }
 
@@ -79,13 +79,13 @@ app.post('/company', async (req, res) => {
     const address = text(b.address), phone = text(b.phone), orgEmail = text(b.org_email);
     const person = text(b.full_name), email = text(b.email).toLowerCase();
 
-    if (!COMPANY_TYPES.includes(type)) return fail(res, 'Please choose the type of your company.');
-    if (!name) return fail(res, 'Please enter the name of the company.');
-    if (name.length > 100) return fail(res, 'The company name can have at most 100 characters.');
-    if (address.length > 200) return fail(res, 'The address can have at most 200 characters.');
-    if (phone.length > 30) return fail(res, 'The phone number can have at most 30 characters.');
-    if (orgEmail && (!EMAIL.test(orgEmail) || orgEmail.length > 100)) return fail(res, 'The e-mail address of the company is not valid.');
-    const message = checkPerson(person, email, String(b.password || ''), String(b.password2 || ''));
+    if (!COMPANY_TYPES.includes(type)) return fail(res, req.t('msg.register.chooseType'));
+    if (!name) return fail(res, req.t('msg.register.enterCompany'));
+    if (name.length > 100) return fail(res, req.t('msg.register.companyLong'));
+    if (address.length > 200) return fail(res, req.t('msg.register.addressLong'));
+    if (phone.length > 30) return fail(res, req.t('msg.register.phoneLong'));
+    if (orgEmail && (!EMAIL.test(orgEmail) || orgEmail.length > 100)) return fail(res, req.t('msg.register.companyEmail'));
+    const message = checkPerson(req, person, email, String(b.password || ''), String(b.password2 || ''));
     if (message) return fail(res, message);
 
     const hash = await bcrypt.hash(String(b.password), 10);
@@ -108,9 +108,9 @@ app.post('/company', async (req, res) => {
     catch (err) {
         await conn.rollback().catch(() => {});
         await removeFiles(saved.map(f => f.stored));
-        if (err.errno === 1062) return fail(res, 'This e-mail address already has an account.', 409);
+        if (err.errno === 1062) return fail(res, req.t('msg.register.emailTaken'), 409);
         console.log('Company registration error: ', err);
-        fail(res, 'The registration failed. Please try again.', 500);
+        fail(res, req.t('msg.register.failed'), 500);
     }
     finally {
         conn.release();
@@ -150,9 +150,9 @@ app.post('/user', async (req, res) => {
     const b = req.body;
     const role = text(b.role), orgId = text(b.org_id), name = text(b.full_name), email = text(b.email).toLowerCase();
 
-    if (!Object.hasOwn(ROLE_COMPANIES, role)) return fail(res, 'Please choose your role.');
-    if (!orgId) return fail(res, 'Please choose your company.');
-    const message = checkPerson(name, email, String(b.password || ''), String(b.password2 || ''));
+    if (!Object.hasOwn(ROLE_COMPANIES, role)) return fail(res, req.t('msg.register.chooseRole'));
+    if (!orgId) return fail(res, req.t('msg.register.chooseCompany'));
+    const message = checkPerson(req, name, email, String(b.password || ''), String(b.password2 || ''));
     if (message) return fail(res, message);
 
     try {
@@ -161,7 +161,7 @@ app.post('/user', async (req, res) => {
         const [orgs] = await db().execute(
             "SELECT org_id, org_name FROM organization WHERE org_id = ? AND status = 'APPROVED' AND org_type IN (" + marks + ')' + HAS_COMPANY_ACCOUNT,
             [orgId].concat(ROLE_COMPANIES[role]));
-        if (orgs.length === 0) return fail(res, 'Please choose a company from the list.', 404);
+        if (orgs.length === 0) return fail(res, req.t('msg.register.fromList'), 404);
 
         const hash = await bcrypt.hash(String(b.password), 10);
         await db().execute(
@@ -172,9 +172,9 @@ app.post('/user', async (req, res) => {
         res.render('register/userDone', { name: name, company: orgs[0].org_name });
     }
     catch (err) {
-        if (err.errno === 1062) return fail(res, 'This e-mail address already has an account.', 409);
+        if (err.errno === 1062) return fail(res, req.t('msg.register.emailTaken'), 409);
         console.log('User registration error: ', err);
-        fail(res, 'The registration failed. Please try again.', 500);
+        fail(res, req.t('msg.register.failed'), 500);
     }
 });
 

@@ -71,12 +71,12 @@ async function findRow(id, orgId) {
     return rows.length === 1 ? prepare(rows[0]) : null;
 }
 
-// Check the two quantities. Returns an error message, or null when they are fine.
-function checkQuantities(received, accepted, ordered) {
-    if (!(received >= 0)) return 'The received quantity cannot be negative.';
-    if (!(accepted >= 0)) return 'The accepted quantity cannot be negative.';
-    if (accepted > received) return 'The accepted quantity cannot be more than the received quantity.';
-    if (accepted > ordered) return 'The accepted quantity cannot be more than the ordered quantity.';
+// Check the two quantities. Returns an error message (in the language of the user / 使用者的語言), or null when they are fine.
+function checkQuantities(req, received, accepted, ordered) {
+    if (!(received >= 0)) return req.t('msg.inspection.receivedNegative');
+    if (!(accepted >= 0)) return req.t('msg.inspection.acceptedNegative');
+    if (accepted > received) return req.t('msg.inspection.moreThanReceived');
+    if (accepted > ordered) return req.t('msg.inspection.moreThanOrdered');
     return null;
 }
 
@@ -101,8 +101,8 @@ app.get('/', async (req, res) => {
 // ---------- C: the form to inspect a delivery ----------
 app.get('/:id/new', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
-    if (!row.canInspect) return fail(res, 'Only DELIVERED deliveries can be inspected.', 409);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
+    if (!row.canInspect) return fail(res, req.t('msg.inspection.onlyDelivered'), 409);
     row.isNew = true;
     row.received = row.ordered;      // usually the full quantity arrives
     row.accepted = row.ordered;
@@ -112,12 +112,12 @@ app.get('/:id/new', async (req, res) => {
 // ---------- C: save the inspection ----------
 app.post('/:id', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
     if (req.body.action !== 'save') return res.render('inspections/row', row);     // cancel
 
     const received = Number(req.body.received_quantity);
     const accepted = Number(req.body.accepted_quantity);
-    const message = checkQuantities(received, accepted, row.ordered);
+    const message = checkQuantities(req, received, accepted, row.ordered);
     if (message) return fail(res, message);
 
     try {
@@ -136,14 +136,15 @@ app.post('/:id', async (req, res) => {
             }
             return r;
         });
-        if (result.affectedRows === 0) return fail(res, 'Only DELIVERED deliveries can be inspected.', 409);
+        if (result.affectedRows === 0) return fail(res, req.t('msg.inspection.onlyDelivered'), 409);
 
         const fresh = await findRow(req.params.id, req.user.orgId);
         const about = await notify.aboutDelivery(db(), req.params.id);
         const result2 = 'Delivery #' + req.params.id + ' (' + about.material + ') inspected: ' + fresh.decision + ', ' + accepted + ' of ' + received + ' ' + fresh.unit + ' accepted.';
         await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', result2, notify.pages.contractor(req.params.id), req.user.id);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER', result2, '/history', req.user.id);
-        fresh.message = 'Delivery #' + req.params.id + ' inspected: ' + fresh.decision + '.';
+        // 驗收結果用使用者的語言（通知的英文 decision 留到第 8 步）/ The decision in the language of the user (the English decision of the notification waits for step 8)
+        fresh.message = req.t('msg.inspection.inspected', { id: req.params.id, decision: req.t('contractor.deliveries.decisions.' + fresh.decisionKey) });
         fresh.kind = 'success';
         res.render('inspections/rowToast', fresh);
     }
@@ -155,8 +156,8 @@ app.post('/:id', async (req, res) => {
 // ---------- U: the form to change an inspection ----------
 app.get('/:id/edit', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
-    if (!row.canChange) return fail(res, 'Only INSPECTED deliveries can be changed.', 409);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
+    if (!row.canChange) return fail(res, req.t('msg.inspection.onlyInspected'), 409);
     row.isNew = false;
     res.render('inspections/form', row);
 });
@@ -164,13 +165,13 @@ app.get('/:id/edit', async (req, res) => {
 // ---------- U: save the changes ----------
 app.put('/:id', async (req, res) => {
     const row = await findRow(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
     if (req.body.action !== 'save') return res.render('inspections/row', row);     // cancel
-    if (!row.canChange) return fail(res, 'Only INSPECTED deliveries can be changed.', 409);
+    if (!row.canChange) return fail(res, req.t('msg.inspection.onlyInspected'), 409);
 
     const received = Number(req.body.received_quantity);
     const accepted = Number(req.body.accepted_quantity);
-    const message = checkQuantities(received, accepted, row.ordered);
+    const message = checkQuantities(req, received, accepted, row.ordered);
     if (message) return fail(res, message);
 
     try {
@@ -195,7 +196,7 @@ app.put('/:id', async (req, res) => {
             await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM', text, notify.pages.contractor(req.params.id), req.user.id);
             await notify.toCompany(db(), about.supplierId, 'SUPPLIER', text, '/history', req.user.id);
         }
-        fresh.message = 'Inspection of delivery #' + req.params.id + ' updated: ' + fresh.decision + '.';
+        fresh.message = req.t('msg.inspection.updated', { id: req.params.id, decision: req.t('contractor.deliveries.decisions.' + fresh.decisionKey) });
         fresh.kind = 'success';
         res.render('inspections/rowToast', fresh);
     }
@@ -221,7 +222,7 @@ app.delete('/:id', async (req, res) => {
             }
             return r;
         });
-        if (result.affectedRows === 0) return fail(res, 'Only inspections of INSPECTED deliveries can be deleted.', 409);
+        if (result.affectedRows === 0) return fail(res, req.t('msg.inspection.onlyInspectedDelete'), 409);
 
         // 交貨退回 DELIVERED：通知承包商、供應商，以及可再次驗收的檢驗員 / Back to DELIVERED: tell the contractor, the supplier and the inspectors
         const about = await notify.aboutDelivery(db(), req.params.id);
@@ -231,7 +232,7 @@ app.delete('/:id', async (req, res) => {
         await notify.toInspectors(db(), about.contractorId, text, notify.pages.inspector(req.params.id), req.user.id);
 
         const fresh = await findRow(req.params.id, req.user.orgId);
-        fresh.message = 'Inspection of delivery #' + req.params.id + ' deleted. The delivery is waiting for inspection again.';
+        fresh.message = req.t('msg.inspection.deleted', { id: req.params.id });
         fresh.kind = 'success';
         res.render('inspections/rowToast', fresh);
     }

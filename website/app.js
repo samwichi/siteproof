@@ -206,7 +206,7 @@ app.use('/admin', requireRole('ADMIN'), admin);
 // ---- Errors that nobody handled (for example a failed query inside an async route) ----
 app.use((err, req, res, next) => {
     console.log('Unhandled error: ', err);
-    fail(res, 'Unexpected server error.', 500);
+    fail(res, req.t('msg.common.serverError'), 500);
 });
 
 // Listen only when the file is started (node app.js, nodemon -L app.js); a test that loads it with require('../app')

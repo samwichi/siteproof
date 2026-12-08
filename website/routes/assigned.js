@@ -83,11 +83,11 @@ app.put('/:id', async (req, res) => {
     const from = req.body.from;
 
     const to = NEXT[from];
-    if (!to) return fail(res, 'This status cannot be changed by the supplier.');
+    if (!to) return fail(res, req.t('msg.assigned.cannotChange'));
 
     const row = await findAssigned(id, orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
-    if (row.isDeclined) return fail(res, 'You declined delivery #' + id + '. Accept it again first (the arrow button).', 409);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
+    if (row.isDeclined) return fail(res, req.t('msg.assigned.declinedFirst', { id: id }), 409);
 
     try {
         // The condition status = from makes sure that the delivery is still in the status that the user saw.
@@ -104,7 +104,8 @@ app.put('/:id', async (req, res) => {
         if (result.affectedRows === 0) {
             // The status was already different: show the row as it is now, with a warning, instead of changing anything.
             return res.render('assigned/rowToast', Object.assign(fresh, {
-                message: 'Delivery #' + id + ' is now ' + fresh.status + ' (it changed meanwhile). Nothing was changed.',
+                // 狀態用使用者的語言 / The status in the language of the user
+                message: req.t('msg.assigned.changedMeanwhile', { id: id, status: req.label(fresh.status) }),
                 kind: 'warning'
             }));
         }
@@ -117,7 +118,7 @@ app.put('/:id', async (req, res) => {
                 'Delivery #' + id + ' (' + about.material + ') arrived at ' + about.project + ': ready to inspect.', notify.pages.inspector(id), req.user.id);
         }
         res.render('assigned/rowToast', Object.assign(fresh, {
-            message: 'Delivery #' + id + ' is now ' + to + '.',
+            message: req.t('msg.assigned.nowStatus', { id: id, status: req.label(to) }),
             kind: 'success'
         }));
     }
@@ -130,18 +131,18 @@ app.put('/:id', async (req, res) => {
 // The delivery stays SCHEDULED; the contractor sees the reason, then changes the delivery (which asks the supplier again) or deletes it.
 app.get('/:id/decline', async (req, res) => {
     const row = await findAssigned(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
-    if (!row.canDecline) return fail(res, 'Only a SCHEDULED delivery that is not declined yet can be declined.', 409);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
+    if (!row.canDecline) return fail(res, req.t('msg.assigned.onlyScheduled'), 409);
     res.render('assigned/decline', row);
 });
 
 app.put('/:id/decline', async (req, res) => {
     const row = await findAssigned(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
     if (req.body.action !== 'decline') return res.render('assigned/row', row);       // cancel
     const reason = String(req.body.reason || '').trim();
-    if (!reason) return fail(res, 'Please write the reason, so that the contractor knows what to change.');
-    if (reason.length > 200) return fail(res, 'The reason can have at most 200 characters.');
+    if (!reason) return fail(res, req.t('msg.assigned.enterReason'));
+    if (reason.length > 200) return fail(res, req.t('msg.assigned.reasonLong'));
     const result = await inTransaction(db(), async conn => {
         const [r] = await conn.execute(
             "UPDATE delivery SET declined_at = NOW(), decline_reason = ? WHERE delivery_id = ? AND org_id = ? AND status = 'SCHEDULED' AND declined_at IS NULL",
@@ -149,13 +150,13 @@ app.put('/:id/decline', async (req, res) => {
         if (r.affectedRows === 1) await events.record(conn, req.params.id, 'DECLINED', req.user.id, reason);
         return r;
     });
-    if (result.affectedRows === 0) return fail(res, 'Only a SCHEDULED delivery that is not declined yet can be declined.', 409);
+    if (result.affectedRows === 0) return fail(res, req.t('msg.assigned.onlyScheduled'), 409);
     const about = await notify.aboutDelivery(db(), req.params.id);
     await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM',
         about.supplier + ' declined delivery #' + about.ID + ' (' + about.material + '): "' + reason + '". Please change or delete it.',
         notify.pages.contractor(about.ID), req.user.id);
     const fresh = await findAssigned(req.params.id, req.user.orgId);
-    res.render('assigned/rowToast', Object.assign(fresh, { message: 'Delivery #' + fresh.ID + ' declined. The contractor is informed.', kind: 'success' }));
+    res.render('assigned/rowToast', Object.assign(fresh, { message: req.t('msg.assigned.declined', { id: fresh.ID }), kind: 'success' }));
 });
 
 app.delete('/:id/decline', async (req, res) => {
@@ -166,12 +167,12 @@ app.delete('/:id/decline', async (req, res) => {
         if (r.affectedRows === 1) await events.record(conn, req.params.id, 'ACCEPTED_AGAIN', req.user.id);
         return r;
     });
-    if (result.affectedRows === 0) return fail(res, 'This delivery is not declined.', 409);
+    if (result.affectedRows === 0) return fail(res, req.t('msg.assigned.notDeclined'), 409);
     const about = await notify.aboutDelivery(db(), req.params.id);
     await notify.toCompany(db(), about.contractorId, 'CONTRACTOR_PM',
         about.supplier + ' accepted delivery #' + about.ID + ' (' + about.material + ') after all.', notify.pages.contractor(about.ID), req.user.id);
     const fresh = await findAssigned(req.params.id, req.user.orgId);
-    res.render('assigned/rowToast', Object.assign(fresh, { message: 'Delivery #' + fresh.ID + ' is accepted again.', kind: 'success' }));
+    res.render('assigned/rowToast', Object.assign(fresh, { message: req.t('msg.assigned.acceptedAgain', { id: fresh.ID }), kind: 'success' }));
 });
 
 module.exports = app;

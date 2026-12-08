@@ -106,7 +106,7 @@ async function thread(req, res) {
     const t = req.params.kind === 'delivery'
         ? await findDeliveryThread(req, req.params.id)
         : req.params.kind === 'rfq' ? await findRfqThread(req, req.params.id, req.params.supplierId) : null;
-    if (!t) fail(res, 'Conversation not found.', 404);
+    if (!t) fail(res, req.t('msg.message.notFound'), 404);
     return t;
 }
 
@@ -199,8 +199,8 @@ app.post('/:kind/:id{/:supplierId}', async (req, res) => {
     const t = await thread(req, res);
     if (!t) return;
     const body = String(req.body.body || '').trim();
-    if (!body) return fail(res, 'Please write a message.');
-    if (body.length > 1000) return fail(res, 'A message can have at most 1000 characters.');
+    if (!body) return fail(res, req.t('msg.message.enter'));
+    if (body.length > 1000) return fail(res, req.t('msg.message.long'));
     try {
         await db().execute('INSERT INTO message (delivery_id, rfq_id, supplier_id, sender_id, body) VALUES (?, ?, ?, ?, ?)',
             [t.key.delivery_id || null, t.key.rfq_id || null, t.key.supplier_id || null, req.user.id, body]);
@@ -215,9 +215,9 @@ app.post('/:kind/:id{/:supplierId}', async (req, res) => {
 // ---------- D: delete one of the user's own messages ----------
 app.delete('/message/:messageId', async (req, res) => {
     const [result] = await db().execute('DELETE FROM message WHERE message_id = ? AND sender_id = ?', [req.params.messageId, req.user.id]);
-    if (result.affectedRows === 0) return fail(res, 'You can delete only your own messages.', 404);
+    if (result.affectedRows === 0) return fail(res, req.t('msg.message.onlyOwn'), 404);
     // hx-swap="delete" of the button removes the message.
-    res.render('toast', { message: 'Message deleted.', kind: 'success' });
+    res.render('toast', { message: req.t('msg.message.deleted'), kind: 'success' });
 });
 
 module.exports = app;

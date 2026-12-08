@@ -141,7 +141,7 @@ async function findSuppliersToInvite(rfqId, text) {
 // The whole detail page (every change of a draft answers with it, so the items, the suppliers and the buttons are always up to date).
 async function showDetail(req, res, id, message, kind) {
     const rfq = await findRfq(id, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
     rfq.items = await readItems(rfq.ID);
     rfq.suppliers = await readSuppliers(rfq.ID);
     rfq.canSend = rfq.isDraft && rfq.items.length > 0 && rfq.suppliers.length > 0;
@@ -210,25 +210,25 @@ async function readQuotations(rfq) {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
-// Returns { error } or the values to save. "Now" and "today" come from the database, the same clock as the due date check of the suppliers.
-async function readFields(b, orgId) {
+// Returns { error } (in the language of the user / 使用者的語言) or the values to save. "Now" and "today" come from the database, the same clock as the due date check of the suppliers.
+async function readFields(req, b, orgId) {
     const text = v => String(v === undefined || v === null ? '' : v).trim();
     const title = text(b.title), note = text(b.note);
     const slotStart = text(b.slot_start), slotEnd = text(b.slot_end), due = text(b.due_date);
-    if (!title) return { error: 'Please enter a title, for example "Concrete for floor 12".' };
-    if (title.length > 100) return { error: 'The title can have at most 100 characters.' };
-    if (!DATETIME.test(slotStart) || !DATETIME.test(slotEnd)) return { error: 'Please enter the wanted delivery time slot.' };
-    if (slotEnd <= slotStart) return { error: 'The end of the time slot must be after its start.' };
-    if (!DATE.test(due)) return { error: 'Please enter the last day for the quotations.' };
-    if (note.length > 500) return { error: 'The note can have at most 500 characters.' };
+    if (!title) return { error: req.t('msg.rfq.enterTitle') };
+    if (title.length > 100) return { error: req.t('msg.rfq.titleLong') };
+    if (!DATETIME.test(slotStart) || !DATETIME.test(slotEnd)) return { error: req.t('msg.rfq.enterSlot') };
+    if (slotEnd <= slotStart) return { error: req.t('msg.rfq.slotOrder') };
+    if (!DATE.test(due)) return { error: req.t('msg.rfq.enterDue') };
+    if (note.length > 500) return { error: req.t('msg.rfq.noteLong') };
 
     const [[clock]] = await db().execute("SELECT DATE_FORMAT(NOW(), '%Y-%m-%dT%H:%i') AS now, DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today");
-    if (due < clock.today) return { error: 'The last day for the quotations cannot be in the past.' };
-    if (slotStart <= clock.now) return { error: 'The delivery time slot must be in the future.' };
-    if (due > slotStart.slice(0, 10)) return { error: 'The quotations must arrive before the delivery: the last day for the quotations must be on or before the delivery day.' };
+    if (due < clock.today) return { error: req.t('msg.rfq.duePast') };
+    if (slotStart <= clock.now) return { error: req.t('msg.rfq.slotPast') };
+    if (due > slotStart.slice(0, 10)) return { error: req.t('msg.rfq.dueAfterSlot') };
 
     const [own] = await db().execute('SELECT project_id FROM project WHERE project_id = ? AND org_id = ?', [b.project_id, orgId]);
-    if (own.length === 0) return { error: 'Please choose one of your projects.' };
+    if (own.length === 0) return { error: req.t('msg.rfq.chooseProject') };
 
     return { projectId: own[0].project_id, title: title, slotStart: slotStart.replace('T', ' '), slotEnd: slotEnd.replace('T', ' '),
              due: due, note: note || null };
@@ -249,14 +249,14 @@ app.get('/new', async (req, res) => {
 
 // ---------- C: create (a DRAFT; the items and suppliers are added on its page) ----------
 app.post('/', async (req, res) => {
-    const f = await readFields(req.body, req.user.orgId);
+    const f = await readFields(req, req.body, req.user.orgId);
     if (f.error) return fail(res, f.error);
     try {
         const [result] = await db().execute(
             'INSERT INTO rfq (project_id, created_by, title, slot_start, slot_end, due_date, note) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [f.projectId, req.user.id, f.title, f.slotStart, f.slotEnd, f.due, f.note]);
         res.set('HX-Push-Url', '/rfqs/' + result.insertId);           // the address bar shows the page of the new RFQ
-        await showDetail(req, res, result.insertId, 'Draft RFQ #' + result.insertId + ' created. Now add the materials and invite the suppliers.');
+        await showDetail(req, res, result.insertId, req.t('msg.rfq.created', { id: result.insertId }));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -271,8 +271,8 @@ app.get('/:id', async (req, res) => {
 // ---------- U: the form to edit the RFQ (only a DRAFT) ----------
 app.get('/:id/edit', async (req, res) => {
     const rfq = await findRfq(req.params.id, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
-    if (!rfq.isDraft) return fail(res, 'A sent RFQ cannot be changed any more.', 409);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
+    if (!rfq.isDraft) return fail(res, req.t('msg.rfq.sentNoChange'), 409);
     rfq.projects = (await readProjects(req.user.orgId)).map(p => Object.assign(p, { selected: p.project_id === rfq.projectId }));
     res.render('rfqs/edit', rfq);
 });
@@ -280,19 +280,19 @@ app.get('/:id/edit', async (req, res) => {
 // ---------- U: save (action=update) or close the form (action=cancel) ----------
 app.put('/:id', async (req, res) => {
     const rfq = await findRfq(req.params.id, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
     if (req.body.action !== 'update') return showDetail(req, res, rfq.ID);
-    if (!rfq.isDraft) return fail(res, 'A sent RFQ cannot be changed any more.', 409);
+    if (!rfq.isDraft) return fail(res, req.t('msg.rfq.sentNoChange'), 409);
 
-    const f = await readFields(req.body, req.user.orgId);
+    const f = await readFields(req, req.body, req.user.orgId);
     if (f.error) return fail(res, f.error);
     try {
         const [result] = await db().execute(
             `UPDATE rfq SET project_id = ?, title = ?, slot_start = ?, slot_end = ?, due_date = ?, note = ?
              WHERE rfq_id = ? AND status = 'DRAFT'`,
             [f.projectId, f.title, f.slotStart, f.slotEnd, f.due, f.note, rfq.ID]);
-        if (result.affectedRows === 0) return fail(res, 'The RFQ was sent meanwhile, so it cannot be changed any more.', 409);
-        await showDetail(req, res, rfq.ID, 'RFQ #' + rfq.ID + ' updated.');
+        if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.sentMeanwhileChange'), 409);
+        await showDetail(req, res, rfq.ID, req.t('msg.rfq.updated', { id: rfq.ID }));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -302,8 +302,8 @@ app.put('/:id', async (req, res) => {
 // ---------- D: delete (only a DRAFT: nobody has seen it yet) ----------
 app.delete('/:id', async (req, res) => {
     const rfq = await findRfq(req.params.id, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
-    if (!rfq.isDraft) return fail(res, 'A sent RFQ cannot be deleted. Cancel it instead.', 409);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
+    if (!rfq.isDraft) return fail(res, req.t('msg.rfq.sentNoDelete'), 409);
     const conn = await db().getConnection();
     try {
         await conn.beginTransaction();
@@ -311,7 +311,7 @@ app.delete('/:id', async (req, res) => {
         const [lock] = await conn.execute("SELECT rfq_id FROM rfq WHERE rfq_id = ? AND status = 'DRAFT' FOR UPDATE", [rfq.ID]);
         if (lock.length === 0) {
             await conn.rollback();
-            return fail(res, 'The RFQ was sent meanwhile, so it cannot be deleted.', 409);
+            return fail(res, req.t('msg.rfq.sentMeanwhileDelete'), 409);
         }
         await conn.execute('DELETE FROM rfq_item WHERE rfq_id = ?', [rfq.ID]);
         await conn.execute('DELETE FROM rfq_supplier WHERE rfq_id = ?', [rfq.ID]);
@@ -326,14 +326,14 @@ app.delete('/:id', async (req, res) => {
         conn.release();
     }
     res.set('HX-Push-Url', '/rfqs');
-    await showList(req, res, 'Draft RFQ #' + rfq.ID + ' deleted.');
+    await showList(req, res, req.t('msg.rfq.deleted', { id: rfq.ID }));
 });
 
 // A middleware for the routes that change the items or the suppliers: the RFQ must be a DRAFT of the company.
 async function draftOnly(req, res, next) {
     const rfq = await findRfq(req.params.id, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
-    if (!rfq.isDraft) return fail(res, 'A sent RFQ cannot be changed any more.', 409);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
+    if (!rfq.isDraft) return fail(res, req.t('msg.rfq.sentNoChange'), 409);
     req.rfq = rfq;
     next();
 }
@@ -352,30 +352,30 @@ function readQuantity(text) {
 app.post('/:id/items', draftOnly, async (req, res) => {
     const materialId = String(req.body.material_id || '').trim();
     const quantity = readQuantity(req.body.quantity);
-    if (!materialId) return fail(res, 'Please choose a material.');
-    if (!quantity) return fail(res, 'The quantity must be more than 0.');
+    if (!materialId) return fail(res, req.t('msg.rfq.chooseMaterial'));
+    if (!quantity) return fail(res, req.t('msg.rfq.quantity'));
     try {
         await db().execute('INSERT INTO rfq_item (rfq_id, material_id, quantity) VALUES (?, ?, ?)', [req.rfq.ID, materialId, quantity]);
-        await showDetail(req, res, req.rfq.ID, 'Material added.');
+        await showDetail(req, res, req.rfq.ID, req.t('msg.rfq.materialAdded'));
     }
     catch (err) {
-        if (err.errno === 1062) return fail(res, 'This material is in the RFQ already. Change its quantity instead.', 409);
+        if (err.errno === 1062) return fail(res, req.t('msg.rfq.materialTwice'), 409);
         fail(res, sqlMessage(err, req));
     }
 });
 
 app.put('/:id/items/:itemId', draftOnly, async (req, res) => {
     const quantity = readQuantity(req.body.quantity);
-    if (!quantity) return fail(res, 'The quantity must be more than 0.');
+    if (!quantity) return fail(res, req.t('msg.rfq.quantity'));
     const [result] = await db().execute('UPDATE rfq_item SET quantity = ? WHERE item_id = ? AND rfq_id = ?', [quantity, req.params.itemId, req.rfq.ID]);
-    if (result.affectedRows === 0) return fail(res, 'Material not found in this RFQ.', 404);
-    await showDetail(req, res, req.rfq.ID, 'Quantity changed.');
+    if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.itemNotFound'), 404);
+    await showDetail(req, res, req.rfq.ID, req.t('msg.rfq.quantityChanged'));
 });
 
 app.delete('/:id/items/:itemId', draftOnly, async (req, res) => {
     const [result] = await db().execute('DELETE FROM rfq_item WHERE item_id = ? AND rfq_id = ?', [req.params.itemId, req.rfq.ID]);
-    if (result.affectedRows === 0) return fail(res, 'Material not found in this RFQ.', 404);
-    await showDetail(req, res, req.rfq.ID, 'Material removed.');
+    if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.itemNotFound'), 404);
+    await showDetail(req, res, req.rfq.ID, req.t('msg.rfq.materialRemoved'));
 });
 
 // ---------- suppliers: search, invite, remove ----------
@@ -385,17 +385,17 @@ app.get('/:id/suppliers', draftOnly, async (req, res) => {
 
 app.post('/:id/suppliers', draftOnly, async (req, res) => {
     const orgId = String(req.body.org_id || '').trim();
-    if (!orgId) return fail(res, 'Please choose a supplier.');
+    if (!orgId) return fail(res, req.t('msg.rfq.chooseSupplier'));
     const [sup] = await db().execute("SELECT org_name FROM organization WHERE org_id = ? AND org_type = 'SUPPLIER' AND status = 'APPROVED'", [orgId]);
-    if (sup.length === 0) return fail(res, 'Please choose a supplier from the list.', 404);
+    if (sup.length === 0) return fail(res, req.t('msg.rfq.supplierFromList'), 404);
     await db().execute('INSERT IGNORE INTO rfq_supplier (rfq_id, org_id) VALUES (?, ?)', [req.rfq.ID, orgId]);
-    await showDetail(req, res, req.rfq.ID, sup[0].org_name + ' is invited.');
+    await showDetail(req, res, req.rfq.ID, req.t('msg.rfq.invited', { name: sup[0].org_name }));
 });
 
 app.delete('/:id/suppliers/:orgId', draftOnly, async (req, res) => {
     const [result] = await db().execute('DELETE FROM rfq_supplier WHERE rfq_id = ? AND org_id = ?', [req.rfq.ID, req.params.orgId]);
-    if (result.affectedRows === 0) return fail(res, 'This supplier is not invited.', 404);
-    await showDetail(req, res, req.rfq.ID, 'Supplier removed from the RFQ.');
+    if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.notInvited'), 404);
+    await showDetail(req, res, req.rfq.ID, req.t('msg.rfq.supplierRemoved'));
 });
 
 // ---------- send (DRAFT -> SENT) ----------
@@ -404,15 +404,14 @@ app.post('/:id/send', draftOnly, async (req, res) => {
     const [[counts]] = await db().execute(
         `SELECT (SELECT COUNT(*) FROM rfq_item WHERE rfq_id = ?) AS items, (SELECT COUNT(*) FROM rfq_supplier WHERE rfq_id = ?) AS suppliers,
                 (SELECT due_date >= CURDATE() AND slot_start > NOW() FROM rfq WHERE rfq_id = ?) AS datesOk`, [rfq.ID, rfq.ID, rfq.ID]);
-    if (Number(counts.items) === 0) return fail(res, 'Add at least one material before you send the RFQ.');
-    if (Number(counts.suppliers) === 0) return fail(res, 'Invite at least one supplier before you send the RFQ.');
-    if (!Number(counts.datesOk)) return fail(res, 'The last day for the quotations or the delivery time slot has passed. Please edit the dates first.');
+    if (Number(counts.items) === 0) return fail(res, req.t('msg.rfq.needMaterial'));
+    if (Number(counts.suppliers) === 0) return fail(res, req.t('msg.rfq.needSupplier'));
+    if (!Number(counts.datesOk)) return fail(res, req.t('msg.rfq.datesPassed'));
     const [result] = await db().execute("UPDATE rfq SET status = 'SENT', sent_at = NOW() WHERE rfq_id = ? AND status = 'DRAFT'", [rfq.ID]);
-    if (result.affectedRows === 0) return fail(res, 'The RFQ was sent meanwhile.', 409);
+    if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.sentMeanwhile'), 409);
     await toInvited(rfq.ID, req.user.id, about => 'New request for quotation #' + about.ID + ' from ' + about.contractor + ': ' + about.title +
         '. Please answer until ' + about.due + '.');
-    await showDetail(req, res, rfq.ID, 'RFQ #' + rfq.ID + ' sent to ' + counts.suppliers + ' supplier' + (Number(counts.suppliers) > 1 ? 's' : '') +
-        '. They can answer until ' + rfq.due + '.');
+    await showDetail(req, res, rfq.ID, req.t('msg.rfq.sent', { id: rfq.ID, n: Number(counts.suppliers), due: rfq.due }));
 });
 
 // ---------- accept one quotation (SENT -> AWARDED): one SCHEDULED delivery per item for that supplier ----------
@@ -420,7 +419,7 @@ app.post('/:id/send', draftOnly, async (req, res) => {
 // withdraw a quotation, so the chosen quotation cannot change meanwhile).
 app.post('/:id/award', async (req, res) => {
     const rfq = await findRfq(req.params.id, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
     const quotationId = Number(req.body.quotation_id);
     const conn = await db().getConnection();
     let created, supplier;
@@ -429,7 +428,7 @@ app.post('/:id/award', async (req, res) => {
         const [lock] = await conn.execute("SELECT rfq_id FROM rfq WHERE rfq_id = ? AND status = 'SENT' FOR UPDATE", [rfq.ID]);
         if (lock.length === 0) {
             await conn.rollback();
-            return fail(res, 'Only a sent RFQ can be awarded (it is awarded or cancelled already).', 409);
+            return fail(res, req.t('msg.rfq.notSent'), 409);
         }
         // The quotation must belong to this RFQ, have a price for every item, and its supplier must still be approved.
         const [quote] = await conn.execute(
@@ -440,15 +439,15 @@ app.post('/:id/award', async (req, res) => {
              WHERE q.quotation_id = ? AND q.rfq_id = ? AND q.status = 'SUBMITTED'`, [quotationId, rfq.ID]);
         if (quote.length === 0) {
             await conn.rollback();
-            return fail(res, 'Please choose one of the quotations of this RFQ.', 404);
+            return fail(res, req.t('msg.rfq.chooseQuotation'), 404);
         }
         if (quote[0].orgStatus !== 'APPROVED') {
             await conn.rollback();
-            return fail(res, quote[0].org_name + ' is not an approved supplier any more, so its quotation cannot be accepted.', 409);
+            return fail(res, req.t('msg.rfq.notApproved', { name: quote[0].org_name }), 409);
         }
         if (Number(quote[0].prices) !== Number(quote[0].items)) {
             await conn.rollback();
-            return fail(res, 'This quotation has no price for every material, so it cannot be accepted.', 409);
+            return fail(res, req.t('msg.rfq.missingPrice'), 409);
         }
         supplier = quote[0].org_name;
 
@@ -486,8 +485,7 @@ app.post('/:id/award', async (req, res) => {
             ? about.contractor + ' accepted your quotation for RFQ #' + rfq.ID + ' (' + about.title + '): ' + created + ' new deliver' + (created === 1 ? 'y' : 'ies') + '.'
             : about.contractor + ' chose another quotation for RFQ #' + rfq.ID + ' (' + about.title + ').', '/quotations/' + rfq.ID, req.user.id);
     }
-    await showDetail(req, res, rfq.ID, 'Quotation of ' + supplier + ' accepted: ' + created + ' deliver' + (created === 1 ? 'y was' : 'ies were') +
-        ' created in your deliveries (SCHEDULED).');
+    await showDetail(req, res, rfq.ID, req.t('msg.rfq.accepted', { name: supplier, n: created }));
 });
 
 // Send a notification to the users of every supplier that is invited to the RFQ (text = a function of the RFQ data).
@@ -500,11 +498,11 @@ async function toInvited(rfqId, exceptUserId, text) {
 // ---------- cancel a sent RFQ (SENT -> CANCELLED; it is not deleted, the suppliers see that it was cancelled) ----------
 app.post('/:id/cancel', async (req, res) => {
     const rfq = await findRfq(req.params.id, req.user.orgId);
-    if (!rfq) return fail(res, 'Request for quotation not found.', 404);
+    if (!rfq) return fail(res, req.t('msg.rfq.notFound'), 404);
     const [result] = await db().execute("UPDATE rfq SET status = 'CANCELLED' WHERE rfq_id = ? AND status = 'SENT'", [rfq.ID]);
-    if (result.affectedRows === 0) return fail(res, 'Only a sent RFQ that is not awarded can be cancelled.', 409);
+    if (result.affectedRows === 0) return fail(res, req.t('msg.rfq.notCancellable'), 409);
     await toInvited(rfq.ID, req.user.id, about => about.contractor + ' cancelled the request for quotation #' + about.ID + ' (' + about.title + ').');
-    await showDetail(req, res, rfq.ID, 'RFQ #' + rfq.ID + ' cancelled.');
+    await showDetail(req, res, rfq.ID, req.t('msg.rfq.cancelled', { id: rfq.ID }));
 });
 
 module.exports = app;

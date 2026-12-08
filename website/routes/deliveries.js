@@ -82,12 +82,12 @@ async function showList(req, res, message) {
 // The browser sends 2026-11-24T08:00 (datetime-local); MySQL wants a space.
 const toDatetime = (text) => String(text).replace('T', ' ');
 
-// Check the fields that the create form and the edit form have in common. Returns an error message, or null when everything is fine.
-function checkFields(quantity, price, start, end) {
-    if (!(quantity > 0)) return 'The quantity must be more than 0.';
-    if (!(price >= 0)) return 'The unit price cannot be negative.';
-    if (!start || !end) return 'Please enter the time slot.';
-    if (String(end) <= String(start)) return 'The end of the time slot must be after its start.';
+// Check the fields that the create form and the edit form have in common. Returns an error message (in the language of the user / 使用者的語言), or null when everything is fine.
+function checkFields(req, quantity, price, start, end) {
+    if (!(quantity > 0)) return req.t('msg.delivery.quantity');
+    if (!(price >= 0)) return req.t('msg.delivery.price');
+    if (!start || !end) return req.t('msg.delivery.enterSlot');
+    if (String(end) <= String(start)) return req.t('msg.delivery.slotOrder');
     return null;
 }
 
@@ -165,21 +165,21 @@ app.post('/', async (req, res) => {
     const price = Number(b.unit_price);
     const value = Math.round(quantity * price * 100) / 100;       // delivery value = quantity x agreed unit price
 
-    const message = checkFields(quantity, price, b.slot_start, b.slot_end);
+    const message = checkFields(req, quantity, price, b.slot_start, b.slot_end);
     if (message) return fail(res, message);
-    if (await slotInPast(b.slot_start)) return fail(res, 'The time slot must be in the future.');
-    if (!b.org_id) return fail(res, 'Please choose a supplier.');
-    if (!b.material_id) return fail(res, 'Please choose a material.');
+    if (await slotInPast(b.slot_start)) return fail(res, req.t('msg.delivery.slotPast'));
+    if (!b.org_id) return fail(res, req.t('msg.delivery.chooseSupplier'));
+    if (!b.material_id) return fail(res, req.t('msg.delivery.chooseMaterial'));
 
     try {
         // The project must belong to the company of the logged-in user.
         const [own] = await db().execute(
             'SELECT project_id FROM project WHERE project_id = ? AND org_id = ?', [b.project_id, req.user.orgId]);
-        if (own.length === 0) return fail(res, 'Please choose one of your projects.', 404);
+        if (own.length === 0) return fail(res, req.t('msg.delivery.chooseProject'), 404);
 
         // The supplier must be an approved supplier (a company that is not approved yet cannot get deliveries).
         const [sup] = await db().execute("SELECT org_id FROM organization WHERE org_id = ? AND org_type = 'SUPPLIER' AND status = 'APPROVED'", [b.org_id]);
-        if (sup.length === 0) return fail(res, 'Please choose a supplier from the list.', 404);
+        if (sup.length === 0) return fail(res, req.t('msg.delivery.supplierFromList'), 404);
 
         const result = await inTransaction(db(), async conn => {
             const [r] = await conn.execute(
@@ -193,7 +193,7 @@ app.post('/', async (req, res) => {
         const about = await notify.aboutDelivery(db(), result.insertId);
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
             'New delivery #' + about.ID + ' from ' + about.contractor + ': ' + about.material + ' for ' + about.project + '.', notify.pages.supplier(about.ID), req.user.id);
-        await showList(req, res, 'Delivery #' + result.insertId + ' created.');
+        await showList(req, res, req.t('msg.delivery.created', { id: result.insertId }));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -204,7 +204,7 @@ app.post('/', async (req, res) => {
 // Must be after /new (a GET /new would otherwise match /:id). Same company check as everywhere: p.org_id = the user's company.
 app.get('/:id', async (req, res) => {
     const row = await findDelivery(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
 
     // The history: every step and change with its time and user (table delivery_event, written by lib/events.js).
     const [history] = await db().execute(
@@ -282,8 +282,8 @@ app.get('/:id', async (req, res) => {
 // ---------- U: the form to edit one row ----------
 app.get('/:id/edit', async (req, res) => {
     const row = await findDelivery(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
-    if (!row.canEdit) return fail(res, 'Only deliveries with status SCHEDULED can be edited.', 409);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
+    if (!row.canEdit) return fail(res, req.t('msg.delivery.onlyScheduled'), 409);
     res.render('deliveries/edit', row);
 });
 
@@ -292,7 +292,7 @@ app.put('/:id', async (req, res) => {
     const id = req.params.id;
     const orgId = req.user.orgId;
     const row = await findDelivery(id, orgId);
-    if (!row) return fail(res, 'Delivery not found.', 404);
+    if (!row) return fail(res, req.t('msg.delivery.notFound'), 404);
 
     if (req.body.action !== 'update') {
         return res.render('deliveries/row', row);                 // cancel: show the row without changes
@@ -302,11 +302,11 @@ app.put('/:id', async (req, res) => {
     const quantity = Number(b.ordered_quantity);
     const price = Number(b.unit_price);
     const value = Math.round(quantity * price * 100) / 100;       // the same as when the delivery is created: quantity x unit price
-    const message = checkFields(quantity, price, b.slot_start, b.slot_end);
+    const message = checkFields(req, quantity, price, b.slot_start, b.slot_end);
     if (message) return fail(res, message);
-    if (!row.canEdit) return fail(res, 'Only deliveries with status SCHEDULED can be edited.', 409);
+    if (!row.canEdit) return fail(res, req.t('msg.delivery.onlyScheduled'), 409);
     // A slot that is not changed may lie in the past (only the quantity or the price is corrected); a new slot may not.
-    if (b.slot_start !== row.slotStartInput && await slotInPast(b.slot_start)) return fail(res, 'The time slot must be in the future.');
+    if (b.slot_start !== row.slotStartInput && await slotInPast(b.slot_start)) return fail(res, req.t('msg.delivery.slotPast'));
 
     try {
         const result = await inTransaction(db(), async conn => {
@@ -322,7 +322,7 @@ app.put('/:id', async (req, res) => {
 
         const fresh = await findDelivery(id, orgId);
         if (result.affectedRows === 0 && !fresh.canEdit) {
-            return fail(res, 'The status changed meanwhile: only SCHEDULED deliveries can be edited.', 409);
+            return fail(res, req.t('msg.delivery.changedMeanwhile'), 409);
         }
         if (result.affectedRows > 0) {
             const about = await notify.aboutDelivery(db(), id);
@@ -330,7 +330,7 @@ app.put('/:id', async (req, res) => {
                 'Delivery #' + id + ' (' + about.material + ') was changed by ' + about.contractor + ': please check the quantity and the time slot.',
                 notify.pages.supplier(id), req.user.id);
         }
-        res.render('deliveries/rowToast', Object.assign(fresh, { message: 'Delivery #' + id + ' updated.', kind: 'success' }));
+        res.render('deliveries/rowToast', Object.assign(fresh, { message: req.t('msg.delivery.updated', { id: id }), kind: 'success' }));
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
@@ -353,12 +353,12 @@ app.delete('/:id', async (req, res) => {
              WHERE d.delivery_id = ? AND p.org_id = ? AND d.status = 'SCHEDULED'`,
             [req.params.id, req.user.orgId]);
         if (result.affectedRows === 0) {
-            return fail(res, 'Only SCHEDULED deliveries of your projects can be deleted.', 409);
+            return fail(res, req.t('msg.delivery.onlyScheduledDelete'), 409);
         }
         await notify.toCompany(db(), about.supplierId, 'SUPPLIER',
             'Delivery #' + about.ID + ' (' + about.material + ' for ' + about.project + ') was cancelled by ' + about.contractor + '.', '/assigned', req.user.id);
         // Nothing except the message: hx-swap="delete" of the button removes the row (HTMX 4 does not swap an empty response next to a partial) and the message goes to #toast.
-        res.render('toast', { message: 'Delivery #' + req.params.id + ' deleted.', kind: 'success' });
+        res.render('toast', { message: req.t('msg.delivery.deleted', { id: req.params.id }), kind: 'success' });
     }
     catch (err) {
         fail(res, sqlMessage(err, req));

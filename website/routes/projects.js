@@ -14,7 +14,7 @@ const db = () => app.connection.promise();
 
 // Only the company account of a contractor has projects (suppliers and inspection companies do not).
 app.use((req, res, next) => {
-    if (req.user.orgType !== 'CONTRACTOR') return fail(res, 'Only a contractor has projects.', 403);
+    if (req.user.orgType !== 'CONTRACTOR') return fail(res, req.t('msg.project.onlyContractor'), 403);
     next();
 });
 
@@ -54,15 +54,16 @@ async function showList(req, res, message) {
 }
 
 // Check the two fields of the create form and the edit form. Returns { error } or { name, rate }.
-function readFields(body) {
+// 錯誤訊息用使用者的語言 / The error messages in the language of the user
+function readFields(req, body) {
     const name = String(body.project_name || '').trim();
     const percent = Number(body.retention_percent);
-    if (!name) return { error: 'Please enter the name of the project.' };
-    if (name.length > 100) return { error: 'The name of the project can have at most 100 characters.' };
+    if (!name) return { error: req.t('msg.project.enterName') };
+    if (name.length > 100) return { error: req.t('msg.project.nameLong') };
     if (String(body.retention_percent || '').trim() === '' || !(percent >= 0 && percent <= 100)) {
-        return { error: 'The retention rate must be a number from 0 to 100 (%).' };
+        return { error: req.t('msg.project.rate') };
     }
-    if (Math.round(percent * 10) !== percent * 10) return { error: 'The retention rate can have at most one decimal (for example 5.5).' };
+    if (Math.round(percent * 10) !== percent * 10) return { error: req.t('msg.project.rateDecimal') };
     return { name: name, rate: Math.round(percent * 10) / 1000 };       // 5.5 % -> 0.055
 }
 
@@ -77,11 +78,11 @@ app.get('/', async (req, res) => {
 
 // ---------- C: create ----------
 app.post('/', async (req, res) => {
-    const f = readFields(req.body);
+    const f = readFields(req, req.body);
     if (f.error) return fail(res, f.error);
     try {
         await db().execute('INSERT INTO project (org_id, project_name, retention_rate) VALUES (?, ?, ?)', [req.user.orgId, f.name, f.rate]);
-        await showList(req, res, 'Project "' + f.name + '" created. Your project managers can now create deliveries for it.');
+        await showList(req, res, req.t('msg.project.created', { name: f.name }));
     }
     catch (err) {
         fail(res, duplicateMessage(err, req));
@@ -91,25 +92,25 @@ app.post('/', async (req, res) => {
 // ---------- U: the form to edit one row ----------
 app.get('/:id/edit', async (req, res) => {
     const row = await findProject(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Project not found.', 404);
+    if (!row) return fail(res, req.t('msg.project.notFound'), 404);
     res.render('projects/edit', row);
 });
 
 // ---------- U: save (action=update) or close the form (action=cancel) ----------
 app.put('/:id', async (req, res) => {
     const row = await findProject(req.params.id, req.user.orgId);
-    if (!row) return fail(res, 'Project not found.', 404);
+    if (!row) return fail(res, req.t('msg.project.notFound'), 404);
     if (req.body.action !== 'update') return res.render('projects/row', row);       // cancel: show the row without changes
 
-    const f = readFields(req.body);
+    const f = readFields(req, req.body);
     if (f.error) return fail(res, f.error);
     try {
         await db().execute('UPDATE project SET project_name = ?, retention_rate = ? WHERE project_id = ? AND org_id = ?',
             [f.name, f.rate, req.params.id, req.user.orgId]);
         const fresh = await findProject(req.params.id, req.user.orgId);
         const note = fresh.retentionPercent !== row.retentionPercent && row.deliveries > 0
-            ? ' The new retention rate is used for the next inspections; the recorded inspections keep their rate.' : '';
-        res.render('projects/rowToast', Object.assign(fresh, { message: 'Project "' + fresh.name + '" updated.' + note, kind: 'success' }));
+            ? req.t('msg.project.rateNote') : '';
+        res.render('projects/rowToast', Object.assign(fresh, { message: req.t('msg.project.updated', { name: fresh.name }) + note, kind: 'success' }));
     }
     catch (err) {
         fail(res, duplicateMessage(err, req));
@@ -124,9 +125,9 @@ app.delete('/:id', async (req, res) => {
              WHERE p.project_id = ? AND p.org_id = ?
                AND NOT EXISTS (SELECT 1 FROM delivery d WHERE d.project_id = p.project_id)`,
             [req.params.id, req.user.orgId]);
-        if (result.affectedRows === 0) return fail(res, 'Only a project of your company without deliveries can be deleted.', 409);
+        if (result.affectedRows === 0) return fail(res, req.t('msg.project.onlyEmpty'), 409);
         // hx-swap="delete" of the button removes the row (see the note in website/README.md, section 4).
-        res.render('toast', { message: 'Project deleted.', kind: 'success' });
+        res.render('toast', { message: req.t('msg.project.deleted'), kind: 'success' });
     }
     catch (err) {
         fail(res, sqlMessage(err, req));
