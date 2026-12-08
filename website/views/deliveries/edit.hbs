@@ -3,31 +3,31 @@
   <td colspan="8">
     <form class="row g-2 align-items-end" hx-put="/deliveries/{{ID}}" hx-target="closest tr" hx-swap="outerHTML" hx-disable="findAll button">
       <div class="col-12">
-        <strong>Delivery #{{ID}}</strong> - {{material}} ({{supplier}}, {{project}})
+        <strong>{{t "contractor.deliveries.editHeading" id=ID}}</strong> - {{t "contractor.deliveries.editContext" material=material supplier=supplier project=project}}
       </div>
       <div class="col-md-2">
-        <label class="form-label" for="quantity-{{ID}}">Quantity ({{unit}})</label>
+        <label class="form-label" for="quantity-{{ID}}">{{t "contractor.deliveries.deliveryQuantity" unit=unit}}</label>
         <input class="form-control" id="quantity-{{ID}}" autofocus type="number" name="ordered_quantity" value="{{quantity}}" min="0.01" step="0.01" required>
       </div>
       <div class="col-md-2">
-        <label class="form-label" for="price-{{ID}}">Unit price (NT$ / {{unit}})</label>
+        <label class="form-label" for="price-{{ID}}">{{t "contractor.deliveries.unitPrice" unit=unit}}</label>
         <input class="form-control" id="price-{{ID}}" type="number" name="unit_price" value="{{unitPrice}}" min="0" step="0.01" required aria-describedby="value-help-{{ID}}">
-        <div id="value-help-{{ID}}" class="form-text">Value = quantity × unit price</div>
+        <div id="value-help-{{ID}}" class="form-text">{{t "contractor.deliveries.valueFormula"}}</div>
       </div>
       <div class="col-md-3">
-        <label class="form-label" for="start-{{ID}}">Slot start</label>
+        <label class="form-label" for="start-{{ID}}">{{t "contractor.deliveries.slotStart"}}</label>
         <input class="form-control" id="start-{{ID}}" type="datetime-local" name="slot_start" value="{{slotStartInput}}" required>
       </div>
       <div class="col-md-3">
-        <label class="form-label" for="end-{{ID}}">Slot end</label>
+        <label class="form-label" for="end-{{ID}}">{{t "contractor.deliveries.slotEnd"}}</label>
         <input class="form-control" id="end-{{ID}}" type="datetime-local" name="slot_end" value="{{slotEndInput}}" required>
       </div>
       <div class="col-md-2 text-nowrap">
         {{!-- Both buttons have the name "action": the route reads req.body.action to know which one was clicked. --}}
-        <button type="submit" class="btn btn-success" title="Update" aria-label="Update delivery #{{ID}}" name="action" value="update">
+        <button type="submit" class="btn btn-success" title="{{t "common.update"}}" aria-label="{{t "contractor.deliveries.updateAria" id=ID}}" name="action" value="update">
           <i aria-hidden="true" class="bi bi-check-lg"></i>
         </button>
-        <button type="submit" class="btn btn-warning" title="Cancel" aria-label="Cancel" name="action" value="cancel" formnovalidate>
+        <button type="submit" class="btn btn-warning" title="{{t "common.cancel"}}" aria-label="{{t "common.cancel"}}" name="action" value="cancel" formnovalidate>
           <i aria-hidden="true" class="bi bi-x-lg"></i>
         </button>
       </div>

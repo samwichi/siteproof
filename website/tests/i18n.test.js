@@ -89,6 +89,15 @@ test('every document type has a name', () => {
     for (const type of types) assert.ok(('docTypes.' + type) in en, 'missing docTypes.' + type);
 });
 
+test('every event of the delivery history has a name, and the inspection decisions too', () => {
+    // lib/events.js 的代碼存在資料庫裡，明細頁用 req.label(代碼, 'events') 顯示 / The codes are stored in the database and shown with req.label(code, 'events')
+    const codes = Object.keys(require('../lib/events').EVENTS);
+    assert.ok(codes.length > 10);
+    for (const code of codes) assert.ok(('events.' + code) in en, 'missing events.' + code);
+    for (const d of ['accepted', 'partial', 'rejected']) assert.ok(('contractor.deliveries.decisions.' + d) in en, d);
+    assert.equal(i18n.translate('zh-TW', 'contractor.deliveries.late', { time: i18n.translate('zh-TW', 'contractor.deliveries.hoursMinutes', { h: 1, m: 5 }) }), '晚到 1 小時 5 分');
+});
+
 test('database errors are told in the language of the user, without SQL details', () => {
     const { sqlMessage } = require('../lib/respond');
     const log = console.log;
@@ -272,4 +281,40 @@ test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
     const options = (await pm.get('/rfqs/' + id + '/suppliers?q=Test')).body;
     assert.match(options, /選擇供應商（找到 1 家）/);
     assert.match(options, /Test Supplier - 提供 1 項材料中的 0 項/);
+});
+
+// 承包商的我的交貨（第 4c 步）/ My deliveries of the contractor (step 4c)
+test('My deliveries, the new form and the detail page of a delivery in Chinese', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/deliveries');
+
+    const form = (await pm.get('/deliveries/new')).body;
+    assert.match(form, /<h1 class="h2">新增交貨<\/h1>/);
+    assert.match(form, /議定單價（NT\$）/);
+    assert.match(form, /交貨時段開始/);
+    assert.doesNotMatch(form, /Create delivery|Ordered quantity/);
+
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '20000', slot_start: '2099-01-10T08:00', slot_end: '2099-01-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+
+    const list = (await pm.get('/deliveries')).body;
+    assert.match(list, /<h1 class="h2">我的交貨<\/h1>/);
+    assert.match(list, /金額（NT\$）/);
+    assert.match(list, new RegExp('title="查看交貨 #' + delivery.id + ' 的明細"'));
+    assert.match(list, />已排定</, 'the status badge');
+    assert.doesNotMatch(list, /My deliveries|Time slot/);
+
+    const detail = (await pm.get('/deliveries/' + delivery.id)).body;
+    assert.match(detail, new RegExp('交貨 #' + delivery.id));
+    assert.match(detail, />備貨中</, 'the steps of the progress line');
+    assert.match(detail, /工程專案：<\/strong> Test Tower/);
+    assert.match(detail, /還沒有驗收。/);
+    assert.match(detail, /供應商還沒有加入任何文件。/);
+    assert.match(detail, /<strong>建立<\/strong>/, 'the event of the history');
+    assert.match(detail, /由 Test PM（/);
+    assert.doesNotMatch(detail, /Inspection and retention|Quality documents|History<|Created</);
 });

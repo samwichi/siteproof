@@ -211,7 +211,8 @@ app.get('/:id', async (req, res) => {
         `SELECT ev.event, ev.note, DATE_FORMAT(ev.created_at, '%Y-%m-%d %H:%i') AS time, u.full_name AS person, o.org_name AS company
          FROM delivery_event ev JOIN user_account u ON u.user_id = ev.user_id LEFT JOIN organization o ON o.org_id = u.org_id
          WHERE ev.delivery_id = ? ORDER BY ev.created_at, ev.event_id`, [row.ID]);
-    row.history = history.map(h => Object.assign(h, { label: events.EVENTS[h.event] }));
+    // 事件名稱依使用者的語言（locales 的 events.<代碼>）/ The event names in the language of the user (events.<code> of the locales)
+    row.history = history.map(h => Object.assign(h, { label: req.label(h.event, 'events') }));
 
     // The progress line: every status up to the current one is done, with the time when it was reached (the last time, if a step was undone).
     const STEP_EVENTS = { SCHEDULED: 'CREATED', PREPARING: 'PREPARING', IN_TRANSIT: 'IN_TRANSIT', DELIVERED: 'DELIVERED', INSPECTED: 'INSPECTED', COMPLETED: 'COMPLETED' };
@@ -228,10 +229,11 @@ app.get('/:id', async (req, res) => {
          WHERE ev.delivery_id = ? AND ev.event = 'DELIVERED' ORDER BY ev.created_at DESC, ev.event_id DESC LIMIT 1`, [row.ID]);
     const arrival = arrivals[0];
     if (arrival && current >= STEPS.indexOf('DELIVERED')) {
-        const duration = m => (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min';
-        row.arrival = arrival.lateMinutes > 0 ? { text: 'Late by ' + duration(arrival.lateMinutes), kind: 'danger' }
-            : arrival.earlyMinutes > 0 ? { text: 'Early by ' + duration(arrival.earlyMinutes), kind: 'info' }
-            : { text: 'On time (inside the time slot)', kind: 'success' };
+        const D = 'contractor.deliveries.';
+        const duration = m => (m >= 60 ? req.t(D + 'hoursMinutes', { h: Math.floor(m / 60), m: m % 60 }) : req.t(D + 'minutes', { m: m }));
+        row.arrival = arrival.lateMinutes > 0 ? { text: req.t(D + 'late', { time: duration(arrival.lateMinutes) }), kind: 'danger' }
+            : arrival.earlyMinutes > 0 ? { text: req.t(D + 'early', { time: duration(arrival.earlyMinutes) }), kind: 'info' }
+            : { text: req.t(D + 'onTime'), kind: 'success' };
     }
 
     const [documents] = await db().execute(
@@ -252,9 +254,10 @@ app.get('/:id', async (req, res) => {
          WHERE i.delivery_id = ?`, [row.ID]);
     if (inspections.length === 1) {
         const i = inspections[0];
-        if (i.accepted === 0) i.decision = 'Rejected';
-        else if (i.accepted === i.received) i.decision = 'Accepted';
-        else i.decision = 'Partially accepted';
+        // 驗收結果的代碼，畫面用 contractor.deliveries.decisions.<代碼> / The code of the decision; the page shows contractor.deliveries.decisions.<code>
+        if (i.accepted === 0) i.decision = 'rejected';
+        else if (i.accepted === i.received) i.decision = 'accepted';
+        else i.decision = 'partial';
         row.inspection = i;
     }
 

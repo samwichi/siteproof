@@ -87,7 +87,7 @@
         <li class="list-group-item">
           <a class="text-decoration-none" href="/deliveries/{{ID}}">#{{ID}} {{material}}</a>
           <div class="small text-muted">{{supplier}} · {{slotStart}}</div>
-          <span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if declined}} <span class="badge text-bg-danger">{{t "contractor.deliveries.declined"}}</span>{{/if}}
+          <span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if declined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span>{{/if}}
         </li>
         {{/each}}
       </ul>

@@ -3,15 +3,15 @@
     {{#if canEdit}}
       <button type="button" class="btn btn-sm btn-danger"
             hx-delete="/deliveries/{{ID}}" hx-target="closest tr" hx-swap="delete"
-            hx-confirm="Delete delivery #{{ID}}?" title="Delete delivery #{{ID}}" aria-label="Delete delivery #{{ID}}">
+            hx-confirm="{{t "contractor.deliveries.deleteConfirm" id=ID}}" title="{{t "contractor.deliveries.deleteAria" id=ID}}" aria-label="{{t "contractor.deliveries.deleteAria" id=ID}}">
         <i aria-hidden="true" class="bi bi-trash3-fill"></i>
       </button>
       <button type="button" class="btn btn-sm btn-outline-primary"
-            hx-get="/deliveries/{{ID}}/edit" hx-target="closest tr" hx-swap="outerHTML" title="Edit delivery #{{ID}}" aria-label="Edit delivery #{{ID}}">
+            hx-get="/deliveries/{{ID}}/edit" hx-target="closest tr" hx-swap="outerHTML" title="{{t "contractor.deliveries.edit" id=ID}}" aria-label="{{t "contractor.deliveries.edit" id=ID}}">
         <i aria-hidden="true" class="bi bi-pencil"></i>
       </button>
     {{/if}}
-    <a class="d-inline-block px-2 py-1" href="/deliveries/{{ID}}" hx-boost="true" hx-target="#main" title="Open the details of delivery #{{ID}}">{{ID}}</a>
+    <a class="d-inline-block px-2 py-1" href="/deliveries/{{ID}}" hx-boost="true" hx-target="#main" title="{{t "contractor.deliveries.open" id=ID}}">{{ID}}</a>
   </td>
   <td>{{project}}</td>
   <td>{{supplier}}</td>
