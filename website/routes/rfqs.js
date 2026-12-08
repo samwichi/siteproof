@@ -10,13 +10,12 @@ const { fail, sqlMessage } = require('../lib/respond');
 const { readList, like } = require('../lib/listing');
 const { findMaterials } = require('../lib/materials');
 const notify = require('../lib/notify');
+const { money } = require('../lib/money');
 const app = express.Router();
 
 const db = () => app.connection.promise();
 
 const BADGES = { DRAFT: 'secondary', SENT: 'primary', AWARDED: 'success', CANCELLED: 'dark' };
-
-const money = column => `IF(${column} = ROUND(${column}), FORMAT(${column}, 0), FORMAT(${column}, 2))`;
 
 // ---------- the list ----------
 const SELECT_RFQS = `

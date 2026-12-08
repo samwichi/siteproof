@@ -12,12 +12,10 @@ const { fail, sqlMessage } = require('../lib/respond');
 const { readList } = require('../lib/listing');
 const { findMaterials } = require('../lib/materials');
 const supplierStats = require('../lib/supplierStats');
+const { money } = require('../lib/money');
 const app = express.Router();
 
 const db = () => app.connection.promise();
-
-// A price as the user reads it: without decimals when it is a whole number (2,400), else with 2 decimals (179.10).
-const money = column => `IF(${column} = ROUND(${column}), FORMAT(${column}, 0), FORMAT(${column}, 2))`;
 
 // One product as the supplier sees it. The caller adds the rest of the WHERE condition and the ORDER BY.
 const SELECT_PRODUCTS = `
