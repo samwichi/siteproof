@@ -531,7 +531,7 @@ test('Administrator in Chinese: companies, one company, all users and all produc
 });
 
 // 訊息與通知頁的外框（第 5d 步）/ The frame of the messages and notifications pages (step 5d)
-test('Messages and notifications in Chinese: the frame is translated, the notification text stays English', async t => {
+test('Messages and notifications in Chinese: the frame and the notification text are translated', async t => {
     if (guard(t)) return;
     const [[delivery]] = await db.query('SELECT MIN(delivery_id) AS id FROM delivery');
     const [[status]] = await db.query('SELECT status FROM delivery WHERE delivery_id = ?', [delivery.id]);
@@ -564,7 +564,9 @@ test('Messages and notifications in Chinese: the frame is translated, the notifi
     assert.match(notes, /全部標為已讀/);
     assert.match(notes, /<span class="visually-hidden">（新）<\/span>/);
     assert.match(notes, /title="刪除這則通知"/);
-    assert.match(notes, /wrote about Delivery #/, 'the notification text stays English until step 8');
+    // 通知存英文、顯示中文（第 8b 步）/ The notification is stored in English and shown in Chinese (step 8b)
+    assert.match(notes, new RegExp('Test PM（Test Contractor）在交貨 #' + delivery.id + '（Rebar SD420）的對話留言：「Can you come one hour earlier\\?」'));
+    assert.doesNotMatch(notes, /wrote about/);
     assert.match(notes, /<span class="visually-hidden"> 則新通知<\/span>/);
 });
 
@@ -705,11 +707,13 @@ test('every English notification template is translated back, also with commas, 
     // Names with confusing punctuation on purpose. Limit: a name that contains the separator of the template (a company name with ": ") may be split at the wrong place
     const values = { id: 12, material: 'Rebar SD420 (10 mm)', supplier: 'Formosa Build Co., Ltd.', contractor: 'Taipei Build (North) Co.',
         project: 'Tower A, Phase 2', reason: 'Too early: "8:00", please', file: 'mill (1).pdf', score: 4, accepted: 3, received: 5,
-        unit: 'ton', docType: 'Mill Certificate', oldType: 'Other', newType: 'Delivery Note', decision: 'Partially accepted' };
+        unit: 'ton', docType: 'Mill Certificate', oldType: 'Other', newType: 'Delivery Note', decision: 'Partially accepted',
+        title: 'Concrete (12F). Urgent', due: '2099-01-05', n: 2, name: 'Lin Wei-Ting', org: 'Formosa Build Co., Ltd.', subject: 'Rebar SD420',
+        body: 'See you at 8:00 (gate B)...', email: 'lin@example.com', role: 'Contractor' };
     // 代碼類的值翻成中文 / The values that are codes are translated
-    const chinese = Object.assign({}, values, { docType: '出廠證明書', oldType: '其他', newType: '送貨單', decision: '部分合格' });
+    const chinese = Object.assign({}, values, { docType: '出廠證明書', oldType: '其他', newType: '送貨單', decision: '部分合格', role: '承包商' });
     const keys = Object.keys(i18n.TEXTS.en.notices);
-    assert.ok(keys.length >= 19);
+    assert.ok(keys.length >= 30);
     for (const key of keys) {
         const english = i18n.translate('en', 'notices.' + key, values);
         assert.doesNotMatch(english, /\{\w+\}/, key + ' has all its values');

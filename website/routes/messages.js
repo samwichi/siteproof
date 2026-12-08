@@ -29,8 +29,8 @@ const BACK = {
 };
 
 // ---------- the two kinds of conversation ----------
-// 標題與副標題依使用者的語言（req.t、req.label）；notice 給通知用，第 8 步再翻
-// The title and subtitle in the language of the user (req.t, req.label); notice is for the notifications, translated in step 8
+// 標題與副標題依使用者的語言（req.t、req.label）；notice 是通知的模板 key 與參數（通知存英文，顯示時翻譯）
+// The title and subtitle in the language of the user (req.t, req.label); notice is the template key and values of the notification (stored in English, translated when shown)
 async function findDeliveryThread(req, id) {
     const user = req.user;
     const access = deliveryAccess(user);
@@ -50,7 +50,7 @@ async function findDeliveryThread(req, id) {
         title: req.t('messages.deliveryTitle', { id: t.ID, name: t.material }),
         subtitle: t.project + ' · ' + t.contractor + ' → ' + t.supplier + ' · ' + req.label(t.status),
         back: BACK.delivery[user.role](t.ID), contractorId: t.contractorId, supplierId: t.supplierId,
-        notice: 'Delivery #' + t.ID + ' (' + t.material + ')'
+        notice: { key: 'wroteDelivery', id: t.ID, subject: t.material }
     };
 }
 
@@ -75,7 +75,7 @@ async function findRfqThread(req, rfqId, supplierId) {
         title: req.t('messages.rfqTitle', { id: t.ID, name: t.title }),
         subtitle: req.t('messages.rfqSubtitle', { contractor: t.contractor, supplier: t.supplier }) + ' · ' + req.label(t.status),
         back: BACK.rfq[user.role](t.ID), contractorId: t.contractorId, supplierId: t.supplierId,
-        notice: 'RFQ #' + t.ID + ' (' + t.title + ')'
+        notice: { key: 'wroteRfq', id: t.ID, subject: t.title }
     };
 }
 
@@ -113,7 +113,8 @@ async function thread(req, res) {
 // The other people of the conversation get a notification: the project managers of the contractor, the users of the supplier,
 // and (in the conversation of a delivery) the inspectors that have written in it.
 async function notifyOthers(t, user, body) {
-    const text = user.name + ' (' + user.orgName + ') wrote about ' + t.notice + ': "' + (body.length > 80 ? body.slice(0, 77) + '...' : body) + '"';
+    const text = notify.text(t.notice.key, { name: user.name, org: user.orgName, id: t.notice.id, subject: t.notice.subject,
+        body: body.length > 80 ? body.slice(0, 77) + '...' : body });
     await notify.toCompany(db(), t.contractorId, 'CONTRACTOR_PM', text, t.url, user.id);
     await notify.toCompany(db(), t.supplierId, 'SUPPLIER', text, t.url, user.id);
     if (t.kind === 'delivery') {

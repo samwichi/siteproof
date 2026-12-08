@@ -1288,6 +1288,17 @@
     "inspectionDeleted": "交貨 #{id}（{material}）的驗收已刪除，這筆交貨重新等待驗收。",
     "rated": "{contractor} 完成了交貨 #{id}（{material}），評分 {score}/5。",
     "ratingChanged": "{contractor} 把交貨 #{id}（{material}）的評分改為 {score}/5。",
-    "ratingDeleted": "{contractor} 刪除了交貨 #{id}（{material}）的評分，這筆交貨不再是已完成。"
+    "ratingDeleted": "{contractor} 刪除了交貨 #{id}（{material}）的評分，這筆交貨不再是已完成。",
+    "rfqNew": "{contractor} 發出了新的詢價單 #{id}：{title}。請在 {due} 之前報價。",
+    "rfqWonOne": "{contractor} 接受了你對詢價單 #{id}（{title}）的報價單：新增 {n} 筆交貨。",
+    "rfqWonMany": "{contractor} 接受了你對詢價單 #{id}（{title}）的報價單：新增 {n} 筆交貨。",
+    "rfqLost": "{contractor} 選擇了詢價單 #{id}（{title}）的其他報價單。",
+    "rfqCancelled": "{contractor} 取消了詢價單 #{id}（{title}）。",
+    "quoteSent": "{supplier} 送出了詢價單 #{id}（{title}）的報價單。",
+    "quoteChanged": "{supplier} 修改了詢價單 #{id}（{title}）的報價單。",
+    "quoteWithdrawn": "{supplier} 撤回了詢價單 #{id}（{title}）的報價單。",
+    "wroteDelivery": "{name}（{org}）在交貨 #{id}（{subject}）的對話留言：「{body}」",
+    "wroteRfq": "{name}（{org}）在詢價單 #{id}（{subject}）的對話留言：「{body}」",
+    "registered": "{name}（{email}）註冊為{role}，等待你核准。"
   }
 }

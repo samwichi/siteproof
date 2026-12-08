@@ -1288,6 +1288,17 @@
     "inspectionDeleted": "Inspection of delivery #{id} ({material}) was deleted: the delivery waits for inspection again.",
     "rated": "{contractor} completed delivery #{id} ({material}) and rated it {score}/5.",
     "ratingChanged": "{contractor} changed the rating of delivery #{id} ({material}) to {score}/5.",
-    "ratingDeleted": "{contractor} deleted the rating of delivery #{id} ({material}): it is not completed any more."
+    "ratingDeleted": "{contractor} deleted the rating of delivery #{id} ({material}): it is not completed any more.",
+    "rfqNew": "New request for quotation #{id} from {contractor}: {title}. Please answer until {due}.",
+    "rfqWonOne": "{contractor} accepted your quotation for RFQ #{id} ({title}): {n} new delivery.",
+    "rfqWonMany": "{contractor} accepted your quotation for RFQ #{id} ({title}): {n} new deliveries.",
+    "rfqLost": "{contractor} chose another quotation for RFQ #{id} ({title}).",
+    "rfqCancelled": "{contractor} cancelled the request for quotation #{id} ({title}).",
+    "quoteSent": "{supplier} sent a quotation for RFQ #{id} ({title}).",
+    "quoteChanged": "{supplier} changed its quotation for RFQ #{id} ({title}).",
+    "quoteWithdrawn": "{supplier} withdrew its quotation for RFQ #{id} ({title}).",
+    "wroteDelivery": "{name} ({org}) wrote about Delivery #{id} ({subject}): \"{body}\"",
+    "wroteRfq": "{name} ({org}) wrote about RFQ #{id} ({subject}): \"{body}\"",
+    "registered": "{name} ({email}) registered as {role} and waits for your approval."
   }
 }
