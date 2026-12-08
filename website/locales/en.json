@@ -595,22 +595,19 @@
       "noHistory": "No times were recorded for this delivery (it is older than the history)."
     },
     "ratings": {
-      "title": "Complete and rate",
       "intro": "Inspected deliveries of your projects. Rate the supplier from 1 to 5 to complete the delivery (the rating is mandatory, also for rejected deliveries).",
-      "inspection": "Inspection",
-      "rating": "Rating",
-      "noMatch": "No delivery matches your search.",
+      "caption": "Inspected deliveries to rate",
       "none": "No inspected deliveries yet.",
-      "delivery": "Delivery #{id}",
-      "supplierRating": "Supplier rating (1 to 5)",
-      "save": "Save",
-      "cancel": "Cancel",
-      "by": "by {name}",
-      "notRated": "Not rated",
-      "amounts": "received {received}, accepted {accepted}",
-      "completeDelivery": "Complete and rate delivery #{id}",
+      "rate": "Complete and rate delivery #{id}",
+      "deleteConfirm": "Delete the rating of delivery #{id}? The delivery will not be completed any more.",
+      "delete": "Delete the rating of delivery #{id}",
       "change": "Change the rating of delivery #{id}",
-      "deleteConfirm": "Delete the rating of delivery #{id}? The delivery will not be completed any more."
+      "amounts": "received {received}, accepted {accepted}",
+      "notRated": "Not rated",
+      "inspectionColon": ". Inspection: ",
+      "scoreLabel": "Supplier rating (1 to 5)",
+      "save": "Save",
+      "saveAria": "Save rating of delivery #{id}"
     },
     "projects": {
       "title": "Projects",

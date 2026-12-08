@@ -39,9 +39,10 @@ function prepare(row) {
     row.badge = BADGES[row.status];
     row.canRate = (row.status === 'INSPECTED');
     row.canChange = (row.status === 'COMPLETED');
-    if (row.accepted === 0) row.decision = 'Rejected';
-    else if (row.accepted === row.received) row.decision = 'Accepted';
-    else row.decision = 'Partially accepted';
+    // 驗收結果的代碼，畫面用 contractor.deliveries.decisions.<代碼>（跟交貨明細頁一樣）/ The code of the decision, shown like on the delivery detail page
+    if (row.accepted === 0) row.decision = 'rejected';
+    else if (row.accepted === row.received) row.decision = 'accepted';
+    else row.decision = 'partial';
     if (row.score) row.stars = '★'.repeat(row.score) + '☆'.repeat(5 - row.score);
     // The 5 options of the <select>, with the current score selected.
     row.options = [1, 2, 3, 4, 5].map(n => ({ value: n, selected: n === (row.score || 3) }));

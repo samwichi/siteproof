@@ -318,3 +318,38 @@ test('My deliveries, the new form and the detail page of a delivery in Chinese',
     assert.match(detail, /由 Test PM（/);
     assert.doesNotMatch(detail, /Inspection and retention|Quality documents|History<|Created</);
 });
+
+// 承包商的完成並評分（第 4d 步）/ Complete and rate of the contractor (step 4d)
+test('Complete and rate in Chinese: the list, the form and a rated delivery', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/ratings');
+
+    // 一筆部分合格的已驗收交貨（5 進場、3 合格）/ An inspected delivery that is partially accepted (5 received, 3 accepted)
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '20000', slot_start: '2099-02-10T08:00', slot_end: '2099-02-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+    const [[inspector]] = await db.query("SELECT user_id FROM user_account WHERE role = 'INSPECTOR'");
+    await db.query("UPDATE delivery SET status = 'INSPECTED' WHERE delivery_id = ?", [delivery.id]);
+    await db.query('INSERT INTO inspection (delivery_id, inspector_id, received_quantity, accepted_quantity, retention_rate) VALUES (?, ?, 5, 3, 0.05)',
+        [delivery.id, inspector.user_id]);
+
+    const list = (await pm.get('/ratings')).body;
+    assert.match(list, /<h1 class="h2">完成並評分<\/h1>/);
+    assert.match(list, /<th scope="col">驗收<\/th>/);
+    assert.match(list, /部分合格<br><small class="text-muted">進場 5，驗收合格 3<\/small>/);
+    assert.match(list, /未評分/);
+    assert.match(list, new RegExp('title="完成並評分交貨 #' + delivery.id + '"'));
+    assert.doesNotMatch(list, /Complete and rate|Not rated|Partially accepted/);
+
+    const form = (await pm.get('/ratings/' + delivery.id + '/new')).body;
+    assert.match(form, /供應商評分（1 到 5 分）/);
+    assert.match(form, /Test Tower）。驗收：部分合格/, 'no spaces around the Chinese punctuation');
+
+    const rated = (await pm.post('/ratings/' + delivery.id, { score: '4', action: 'save' })).body;
+    assert.match(rated, /aria-label="5 分中的 4 分"/);
+    assert.match(rated, /評分者：Test PM/);
+    assert.match(rated, />已完成</);
+});
