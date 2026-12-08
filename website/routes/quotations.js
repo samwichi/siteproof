@@ -10,11 +10,10 @@ const express = require('express');
 const { fail, sqlMessage } = require('../lib/respond');
 const { readList } = require('../lib/listing');
 const notify = require('../lib/notify');
+const { money } = require('../lib/money');
 const app = express.Router();
 
 const db = () => app.connection.promise();
-
-const money = column => `IF(${column} = ROUND(${column}), FORMAT(${column}, 0), FORMAT(${column}, 2))`;
 
 // The state of an RFQ as the supplier sees it (used for the filter and the badge).
 const STATE = `CASE WHEN q.status = 'ACCEPTED' THEN 'ACCEPTED'

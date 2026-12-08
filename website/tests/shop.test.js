@@ -5,6 +5,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const testDatabase = require('./helpers/testDatabase');
 const { Browser } = require('./helpers/browser');
+const { money } = require('../lib/money');
 
 let skip = null;
 let app, server, db, world, baseUrl;
@@ -192,4 +193,11 @@ test('the open deliveries of the own company only, the nearest first', async t =
     const other = (await users.otherPm.get('/shop')).body;
     const otherAside = other.slice(other.indexOf('My open deliveries'));
     assert.ok(otherAside.includes('Mobile crane') && !otherAside.includes('Rebar SD420'));
+});
+
+// lib/money.js：整數不帶小數，其他帶 2 位小數，由 MySQL 實際算一次 / whole prices without decimals, others with 2, checked in MySQL
+test('money(): 2,400 for a whole price, 179.10 and 1,234,567.50 for the others', async t => {
+    if (guard(t)) return;
+    const [[row]] = await db.query(`SELECT ${money('2400')} AS whole, ${money('179.1')} AS cents, ${money('1234567.5')} AS big`);
+    assert.deepEqual({ ...row }, { whole: '2,400', cents: '179.10', big: '1,234,567.50' });
 });

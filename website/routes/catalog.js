@@ -4,11 +4,10 @@
 // Read only: the catalog belongs to the suppliers.
 const express = require('express');
 const { readList } = require('../lib/listing');
+const { money } = require('../lib/money');
 const app = express.Router();
 
 const db = () => app.connection.promise();
-
-const money = column => `IF(${column} = ROUND(${column}), FORMAT(${column}, 0), FORMAT(${column}, 2))`;
 
 // The listed products of approved suppliers, with the rating of each supplier (average of all its rated deliveries).
 // There is no "?" in it: the catalog is the same for every contractor.

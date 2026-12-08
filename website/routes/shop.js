@@ -9,11 +9,11 @@
 const express = require('express');
 const { fail } = require('../lib/respond');
 const { like } = require('../lib/listing');
+const { money } = require('../lib/money');
 const app = express.Router();
 
 const db = () => app.connection.promise();
 
-const money = column => `IF(${column} = ROUND(${column}), FORMAT(${column}, 0), FORMAT(${column}, 2))`;
 const PAGE_SIZE = 12;          // 4 rows of 3 cards on a computer
 const OPEN_DELIVERIES = 3;     // the open deliveries shown on the home page
 

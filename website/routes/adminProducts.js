@@ -6,11 +6,10 @@
 const express = require('express');
 const { readList } = require('../lib/listing');
 const { fail } = require('../lib/respond');
+const { money } = require('../lib/money');
 const app = express.Router();
 
 const db = () => app.connection.promise();
-
-const money = column => `IF(${column} = ROUND(${column}), FORMAT(${column}, 0), FORMAT(${column}, 2))`;
 
 // There is no "?" in it: the administrator sees every product.
 const SELECT_PRODUCTS = `
