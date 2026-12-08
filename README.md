@@ -122,7 +122,7 @@ SiteProof has moved from planning to implementation. The database and the first 
 |---|---|---|
 | UC1 Sign in and registration | Done | Sign in and sign out; each role starts on its own page; other roles cannot open the page. Registration of a company (with proof documents; the website administrator approves it) and of users (they choose an approved company, with a search box, and can sign in only after the company account approves them); the company account approves, rejects and switches off the users of its company; the company account of a contractor creates, edits and deletes the projects; a contractor appoints third-party inspection companies; the administrator account sees all companies and users ([website/README.md](website/README.md), section 2.1) |
 | UC2 Create a delivery record | Done | Contractor creates, edits and deletes delivery records (edit and delete only while SCHEDULED) |
-| UC3 View delivery status, history, retention and ratings | Done | List with status for the contractor, and a detail page for each delivery: progress with the time of each step, order, on time or late, documents, inspection, retention, rating and the full history (who did what and when) in one place |
+| UC3 View delivery status, history, retention and ratings | Done | List with status for the contractor, and a detail page for each delivery: progress with the time of each step, order, on time or late, documents, inspection, retention, rating and the full history (who did what and when) in one place. The Supplier ratings page compares the suppliers of the company's projects (the company's rating, the rating of all contractors, the accepted value), with a detail page for each supplier |
 | UC4 Complete a delivery and rate the supplier | Done | Rating 1 to 5, can be changed or deleted |
 | UC5 Update the delivery status | Done | Supplier sees the assigned deliveries and moves each one step by step: PREPARING, IN_TRANSIT, DELIVERED; a SCHEDULED delivery can be declined with a reason, and the contractor changes or deletes it |
 | UC6 Quality documents | Done | Supplier uploads the file (PDF, JPG or PNG, at most 5 MB; the real type is checked) at any time, and changes (also the file) or deletes it until the inspection; the contractor and the inspectors open the files from their pages |
@@ -141,7 +141,7 @@ The whole closed loop works from the first step to the last: the contractor crea
 
 **Security and everyday use:** the login cookie is never signed with the public example secret, wrong passwords are limited, the database uses Taiwan time, the login lasts while the user works, forgotten passwords are reset with a temporary password, inspections and ratings are saved in one transaction, and the supplier pages work on a phone ([website/README.md](website/README.md), section 2.12).
 
-**Automated tests:** `npm test` in the website folder runs 102 tests (`node:test`), from the registration to the RFQ and the whole closed loop ([website/README.md](website/README.md), "Automated tests").
+**Automated tests:** `npm test` in the website folder runs 153 tests (`node:test`), from the registration to the RFQ, the whole closed loop, the supplier ratings and the two languages ([website/README.md](website/README.md), "Automated tests").
 
 **Next:** the rest of the second phase (see section 2).
 
@@ -200,12 +200,14 @@ graph TD
     HOME --> ADM["Administrator Area"]:::p1
     COM --> M1["Approve Users, Projects, Inspection Companies<br/>UC1<br/>Owner: Po-Hao"]:::p1
     COM --> M2["Company Overview<br/>All Orders and Totals<br/>Owner: Po-Hao"]:::p1
-    HOME --> ALL["Every User: Notifications, Messages, My Account<br/>Owner: Po-Hao"]:::p1
+    HOME --> ALL["Every User: Notifications, Messages, My Account,<br/>Language (English / Chinese)<br/>Owner: Po-Hao"]:::p1
     ADM --> A1["Approve Companies, See All Users<br/>UC1<br/>Owner: Po-Hao"]:::p1
     CON --> C6["Find Products<br/>Product Catalog<br/>Owner: Po-Hao"]:::p1
     SUP --> S4["My Products<br/>Product Catalog<br/>Owner: Po-Hao"]:::p1
     CON --> C7["Requests for Quotation<br/>Create, Send, Compare, Accept<br/>Owner: Po-Hao"]:::p1
     SUP --> S5["Quotations<br/>Answer the RFQs<br/>Owner: Po-Hao"]:::p1
+    CON --> C8["Shop (Home of the Contractor)<br/>Search, Categories, Material Pages<br/>Owner: Po-Hao"]:::p1
+    SUP --> S6["Seller Center (Home of the Supplier)<br/>Work to Do, Performance, Storefront View<br/>Owner: Po-Hao"]:::p1
 
     HOME -.-> F2["Phase 2 — Planned Features<br/>LINE Notifications, Payment Requests,<br/>Analytics, Pro Tier, Featured Suppliers, Mobile<br/>Owner: To Be Assigned"]:::p2
 
@@ -251,6 +253,9 @@ graph TD
 | Notifications (every user) | Phase 2 | 2 | Po-Hao | ✅ Done |
 | Messages (contractor, supplier, inspector) | Phase 2 | 2 | Po-Hao | ✅ Done |
 | My Account (change the password) | UC1 | 2 | Po-Hao | ✅ Done |
+| Shop (home page of the contractor: search, categories, material pages) | Product catalog | 2 | Po-Hao | ✅ Done |
+| Seller Center (home page of the supplier) and the storefront view of My Products | Product catalog | 2 | Po-Hao | ✅ Done |
+| Language switch English / Chinese (translated so far: the menu, the supplier pages and Supplier Ratings) | — | 2 | Po-Hao | 🔶 Partly |
 | Phase 2 and Phase 3 pages | — | 2 / 3 | To be assigned | ⬜ To do |
 
 Status: ✅ Done, 🔶 Partly, ⬜ To do (details in section 3.1).
