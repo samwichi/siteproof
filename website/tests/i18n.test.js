@@ -89,6 +89,15 @@ test('every document type has a name', () => {
     for (const type of types) assert.ok(('docTypes.' + type) in en, 'missing docTypes.' + type);
 });
 
+test('every event of the delivery history has a name, and the inspection decisions too', () => {
+    // lib/events.js 的代碼存在資料庫裡，明細頁用 req.label(代碼, 'events') 顯示 / The codes are stored in the database and shown with req.label(code, 'events')
+    const codes = Object.keys(require('../lib/events').EVENTS);
+    assert.ok(codes.length > 10);
+    for (const code of codes) assert.ok(('events.' + code) in en, 'missing events.' + code);
+    for (const d of ['accepted', 'partial', 'rejected']) assert.ok(('contractor.deliveries.decisions.' + d) in en, d);
+    assert.equal(i18n.translate('zh-TW', 'contractor.deliveries.late', { time: i18n.translate('zh-TW', 'contractor.deliveries.hoursMinutes', { h: 1, m: 5 }) }), '晚到 1 小時 5 分');
+});
+
 test('database errors are told in the language of the user, without SQL details', () => {
     const { sqlMessage } = require('../lib/respond');
     const log = console.log;
@@ -197,4 +206,150 @@ test('a list in Chinese: search box, filter, clear button and status names', asy
     assert.match(page, /<option value="IN_TRANSIT"\s*>運送中<\/option>/);
     assert.match(page, /清除/);
     assert.doesNotMatch(page, />All statuses</);
+});
+
+// 承包商的商店與商品表（第 4a 步）/ The shop and the product table of the contractor (step 4a)
+test('the shop, a material page and the product table in Chinese', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/shop');
+
+    const shop = (await pm.get('/shop')).body;
+    assert.match(shop, /歡迎，Test PM/);
+    assert.match(shop, /熱門材料/);
+    assert.match(shop, /我未完成的交貨/);
+    assert.match(shop, /placeholder="搜尋材料或供應商"/);
+    assert.match(shop, /<div class="fw-semibold text-body">材料<\/div>/, 'the category name is translated');
+    assert.match(shop, /0 項材料/, 'the count of a category, with n');
+    assert.doesNotMatch(shop, /Popular materials|My open deliveries|Welcome/);
+
+    // 類別搜尋：標題用翻譯後的類別名稱 / With a category, the heading uses the translated category name
+    assert.match((await pm.get('/shop?q=rebar&category=1')).body, /「材料」中符合「rebar」的材料/);
+
+    const material = (await pm.get('/shop/materials/90000303')).body;
+    assert.match(material, /<a href="\/shop">商店<\/a>/);
+    assert.match(material, /材料 90000303 · 材料 · 計價單位：ton/, 'the unit is user data and stays as it is');
+    assert.match(material, /0 家供應商提供這項材料/);
+    assert.match(material, /目前沒有已核准的供應商提供這項材料。/);
+    assert.match(material, /Rebar SD420/, 'the material name is user data and stays as it is');
+
+    const catalog = (await pm.get('/catalog')).body;
+    assert.match(catalog, /<h1 class="h2">找商品<\/h1>/);
+    assert.match(catalog, /<strong>下單<\/strong>/);
+    assert.match(catalog, /placeholder="用材料、供應商或備註搜尋"/);
+    assert.match(catalog, />所有類別</);
+    assert.match(catalog, /<option value="1"\s*>材料<\/option>/);
+    assert.match(catalog, /供應商評分/);
+    assert.doesNotMatch(catalog, /Find products|All categories|Supplier rating/);
+});
+
+// 承包商的詢價單（第 4b 步）/ The RFQs of the contractor (step 4b)
+test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/rfqs');
+
+    const list = (await pm.get('/rfqs')).body;
+    assert.match(list, /<h1 class="h2">詢價單<\/h1>/);
+    assert.match(list, /placeholder="用編號、標題或工程專案搜尋"/);
+    assert.match(list, /交貨日/);
+    assert.match(list, /目前還沒有詢價單。/);
+    assert.doesNotMatch(list, /Requests for quotation|New RFQ/);
+
+    const form = (await pm.get('/rfqs/new')).body;
+    assert.match(form, /報價截止日/);
+    assert.match(form, />選擇工程專案</);
+    assert.doesNotMatch(form, /Create draft|Choose a project/);
+
+    // 建立草稿並加入材料，明細頁全部是中文 / Create a draft with a material: the detail page is all in Chinese
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    const created = await pm.post('/rfqs', { title: '12F 混凝土', project_id: project.project_id,
+        slot_start: '2099-01-10T08:00', slot_end: '2099-01-10T12:00', due_date: '2099-01-05', note: '' });
+    const id = created.body.match(/詢價單 #(\d+)：12F 混凝土/)[1];
+    const detail = (await pm.post('/rfqs/' + id + '/items', { material_id: '90000303', quantity: '5' })).body;
+    assert.match(detail, /這是草稿：/);
+    assert.match(detail, /材料（1）/);
+    assert.match(detail, /受邀的供應商（0）/);
+    assert.match(detail, /hx-confirm="確定刪除草稿詢價單 #\d+，連同它的材料和供應商嗎？"/);
+    assert.match(detail, /aria-label="Rebar SD420 的數量（ton）"/, 'the material name and unit are user data');
+    assert.match(detail, /至少加入一項材料、邀請一家供應商，才能送出。/);
+    assert.doesNotMatch(detail, /This is a draft|Invited suppliers|General data/);
+
+    // 邀請供應商的下拉選單（HTMX 單獨載入的片段）/ The supplier options (a part that HTMX loads on its own)
+    const options = (await pm.get('/rfqs/' + id + '/suppliers?q=Test')).body;
+    assert.match(options, /選擇供應商（找到 1 家）/);
+    assert.match(options, /Test Supplier - 提供 1 項材料中的 0 項/);
+});
+
+// 承包商的我的交貨（第 4c 步）/ My deliveries of the contractor (step 4c)
+test('My deliveries, the new form and the detail page of a delivery in Chinese', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/deliveries');
+
+    const form = (await pm.get('/deliveries/new')).body;
+    assert.match(form, /<h1 class="h2">新增交貨<\/h1>/);
+    assert.match(form, /議定單價（NT\$）/);
+    assert.match(form, /交貨時段開始/);
+    assert.doesNotMatch(form, /Create delivery|Ordered quantity/);
+
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '20000', slot_start: '2099-01-10T08:00', slot_end: '2099-01-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+
+    const list = (await pm.get('/deliveries')).body;
+    assert.match(list, /<h1 class="h2">我的交貨<\/h1>/);
+    assert.match(list, /金額（NT\$）/);
+    assert.match(list, new RegExp('title="查看交貨 #' + delivery.id + ' 的明細"'));
+    assert.match(list, />已排定</, 'the status badge');
+    assert.doesNotMatch(list, /My deliveries|Time slot/);
+
+    const detail = (await pm.get('/deliveries/' + delivery.id)).body;
+    assert.match(detail, new RegExp('交貨 #' + delivery.id));
+    assert.match(detail, />備貨中</, 'the steps of the progress line');
+    assert.match(detail, /工程專案：<\/strong> Test Tower/);
+    assert.match(detail, /還沒有驗收。/);
+    assert.match(detail, /供應商還沒有加入任何文件。/);
+    assert.match(detail, /<strong>建立<\/strong>/, 'the event of the history');
+    assert.match(detail, /由 Test PM（/);
+    assert.doesNotMatch(detail, /Inspection and retention|Quality documents|History<|Created</);
+});
+
+// 承包商的完成並評分（第 4d 步）/ Complete and rate of the contractor (step 4d)
+test('Complete and rate in Chinese: the list, the form and a rated delivery', async t => {
+    if (guard(t)) return;
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/ratings');
+
+    // 一筆部分合格的已驗收交貨（5 進場、3 合格）/ An inspected delivery that is partially accepted (5 received, 3 accepted)
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '20000', slot_start: '2099-02-10T08:00', slot_end: '2099-02-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+    const [[inspector]] = await db.query("SELECT user_id FROM user_account WHERE role = 'INSPECTOR'");
+    await db.query("UPDATE delivery SET status = 'INSPECTED' WHERE delivery_id = ?", [delivery.id]);
+    await db.query('INSERT INTO inspection (delivery_id, inspector_id, received_quantity, accepted_quantity, retention_rate) VALUES (?, ?, 5, 3, 0.05)',
+        [delivery.id, inspector.user_id]);
+
+    const list = (await pm.get('/ratings')).body;
+    assert.match(list, /<h1 class="h2">完成並評分<\/h1>/);
+    assert.match(list, /<th scope="col">驗收<\/th>/);
+    assert.match(list, /部分合格<br><small class="text-muted">進場 5，驗收合格 3<\/small>/);
+    assert.match(list, /未評分/);
+    assert.match(list, new RegExp('title="完成並評分交貨 #' + delivery.id + '"'));
+    assert.doesNotMatch(list, /Complete and rate|Not rated|Partially accepted/);
+
+    const form = (await pm.get('/ratings/' + delivery.id + '/new')).body;
+    assert.match(form, /供應商評分（1 到 5 分）/);
+    assert.match(form, /Test Tower）。驗收：部分合格/, 'no spaces around the Chinese punctuation');
+
+    const rated = (await pm.post('/ratings/' + delivery.id, { score: '4', action: 'save' })).body;
+    assert.match(rated, /aria-label="5 分中的 4 分"/);
+    assert.match(rated, /評分者：Test PM/);
+    assert.match(rated, />已完成</);
 });

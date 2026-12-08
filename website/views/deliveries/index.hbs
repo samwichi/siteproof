@@ -1,25 +1,25 @@
-<h1 class="h2">My deliveries</h1>
-<p class="text-muted">Click the ID of a delivery to see its documents, inspection, retention and rating.</p>
+<h1 class="h2">{{t "contractor.deliveries.title"}}</h1>
+<p class="text-muted">{{t "contractor.deliveries.intro"}}</p>
 <p>
   <a class="btn btn-primary" href="/deliveries/new" hx-boost="true" hx-target="#main">
-    <i aria-hidden="true" class="bi bi-plus-circle-fill"></i> New delivery
+    <i aria-hidden="true" class="bi bi-plus-circle-fill"></i> {{t "contractor.deliveries.new"}}
   </a>
 </p>
-{{> list/controls placeholder="Search by ID, project, supplier or material"}}
+{{> list/controls placeholder=(t "contractor.deliveries.search")}}
 <div id="list" data-count="{{list.total}}">
   <div class="table-responsive">
     <table class="table table-striped table-hover table-sm">
-      <caption class="visually-hidden">My deliveries</caption>
+      <caption class="visually-hidden">{{t "contractor.deliveries.title"}}</caption>
       <thead>
         <tr>
-          {{> list/th key="ID" label="ID"}}
-          {{> list/th key="project" label="Project"}}
-          {{> list/th key="supplier" label="Supplier"}}
-          {{> list/th key="material" label="Material"}}
-          {{> list/th key="quantity" label="Quantity" cls="text-end"}}
-          {{> list/th key="value" label="Value (NT$)" cls="text-end"}}
-          {{> list/th key="slot" label="Time slot"}}
-          {{> list/th key="status" label="Status"}}
+          {{> list/th key="ID" label=(t "cols.id")}}
+          {{> list/th key="project" label=(t "cols.project")}}
+          {{> list/th key="supplier" label=(t "cols.supplier")}}
+          {{> list/th key="material" label=(t "cols.material")}}
+          {{> list/th key="quantity" label=(t "cols.quantity") cls="text-end"}}
+          {{> list/th key="value" label=(t "cols.valueNt") cls="text-end"}}
+          {{> list/th key="slot" label=(t "cols.slot")}}
+          {{> list/th key="status" label=(t "cols.status")}}
         </tr>
       </thead>
       <tbody>
@@ -30,7 +30,7 @@
     </table>
   </div>
   {{#unless rows.length}}
-    <p class="text-muted text-center">{{#if list.filtered}}No delivery matches your search.{{else}}No deliveries yet.{{/if}}</p>
+    <p class="text-muted text-center">{{#if list.filtered}}{{t "contractor.deliveries.noMatch"}}{{else}}{{t "contractor.deliveries.none"}}{{/if}}</p>
   {{/unless}}
   {{> list/pager}}
 </div>
