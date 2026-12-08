@@ -1017,5 +1017,20 @@
       "inspector": "inspector",
       "companyAccount": "company account"
     }
+  },
+  "account": {
+    "title": "My account",
+    "name": "Name: ",
+    "email": "E-mail (to sign in): ",
+    "role": "Role: ",
+    "atCompany": " at {company}",
+    "registered": "Registered on {date}",
+    "temporary1": "You signed in with a ",
+    "temporary": "temporary password",
+    "temporary2": ". Please choose your own password now.",
+    "change": "Change the password",
+    "current": "Current password",
+    "new": "New password",
+    "new2": "New password again"
   }
 }

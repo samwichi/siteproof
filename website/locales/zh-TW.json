@@ -1017,5 +1017,20 @@
       "inspector": "檢驗員",
       "companyAccount": "公司管理帳號"
     }
+  },
+  "account": {
+    "title": "我的帳號",
+    "name": "姓名：",
+    "email": "電子郵件（登入用）：",
+    "role": "角色：",
+    "atCompany": "（{company}）",
+    "registered": "註冊日期：{date}",
+    "temporary1": "你是用",
+    "temporary": "臨時密碼",
+    "temporary2": "登入的，請現在設定你自己的密碼。",
+    "change": "變更密碼",
+    "current": "目前的密碼",
+    "new": "新密碼",
+    "new2": "再輸入一次新密碼"
   }
 }

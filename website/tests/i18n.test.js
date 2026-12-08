@@ -586,3 +586,26 @@ test('Registration in Chinese: the choice, both forms, the company list and both
     const [files] = await db.query("SELECT d.stored_name FROM org_document d JOIN organization o ON o.org_id = d.org_id WHERE o.org_name = 'Chinese Steel'");
     await require('../lib/upload').removeFiles(files.map(f => f.stored_name));
 });
+
+// 我的帳號頁（第 6b 步）/ The My account page (step 6b)
+test('My account in Chinese: the details, the temporary password notice and the form', async t => {
+    if (guard(t)) return;
+    // 用臨時密碼登入的狀態 / Signed in with a temporary password
+    await db.query("UPDATE user_account SET must_change_password = 1 WHERE email = 'supplier@test.example.com'");
+    try {
+        const supplier = new Browser(baseUrl);
+        await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+        await choose(supplier, 'zh-TW', baseUrl + '/account');
+        const page = (await supplier.get('/account')).body;
+        assert.match(page, /<h1 class="h2">我的帳號<\/h1>/);
+        assert.match(page, /<strong>姓名：<\/strong>Test Supplier<\/li>/, 'no space after the Chinese colon');
+        assert.match(page, /<strong>角色：<\/strong>供應商（Test Supplier）<\/li>/);
+        assert.match(page, /註冊日期：\d{4}-\d{2}-\d{2}/);
+        assert.match(page, /你是用<strong>臨時密碼<\/strong>登入的，請現在設定你自己的密碼。/);
+        assert.match(page, /<label class="form-label" for="password2">再輸入一次新密碼<\/label>/);
+        assert.doesNotMatch(page, /My account|Name:|temporary password|Change the password/);
+    }
+    finally {
+        await db.query("UPDATE user_account SET must_change_password = 0 WHERE email = 'supplier@test.example.com'");
+    }
+});
