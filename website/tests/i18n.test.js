@@ -609,3 +609,34 @@ test('My account in Chinese: the details, the temporary password notice and the 
         await db.query("UPDATE user_account SET must_change_password = 0 WHERE email = 'supplier@test.example.com'");
     }
 });
+
+// 共用與帳號的提示訊息（第 7a 步）/ Shared and account messages (step 7a)
+test('Messages in Chinese: registration, upload, password change and no access', async t => {
+    if (guard(t)) return;
+    const visitor = new Browser(baseUrl);
+    await choose(visitor, 'zh-TW', baseUrl + '/register');
+    const differ = await visitor.post('/register/user', { role: 'INSPECTOR', org_id: '90000101', full_name: 'Someone',
+        email: 'someone@test.example.com', password: 'new-password-1', password2: 'new-password-2' });
+    assert.equal(differ.status, 400);
+    assert.match(differ.body, /兩次輸入的密碼不一樣。/);
+    assert.match((await visitor.post('/register/user', { role: 'NOBODY' })).body, /請選擇你的角色。/);
+
+    // 上傳不是 PDF、JPG 或 PNG 的檔案 / Upload a file that is not a PDF, JPG or PNG
+    const form = new FormData();
+    for (const [key, value] of Object.entries({ org_type: 'SUPPLIER', org_name: 'Wrong File Co', full_name: 'Office',
+        email: 'office@wrong-file.example.com', password: 'new-password-1', password2: 'new-password-1' })) form.append(key, value);
+    form.append('proof', new Blob(['just text']), 'notes.txt');
+    assert.match((await visitor.post('/register/company', form)).body, /檔案「notes.txt」不是 PDF、JPG 或 PNG 檔。/);
+
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    await choose(pm, 'zh-TW', baseUrl + '/account');
+    const wrong = await pm.put('/account/password', { current: 'not-the-password', password: 'new-password-1', password2: 'new-password-1' });
+    assert.match(wrong.body, /目前的密碼不正確。/);
+    assert.match((await pm.put('/account/password', { current: 'x', password: 'short', password2: 'short' })).body, /新密碼至少需要 8 個字元。/);
+
+    const denied = await pm.get('/admin');
+    assert.equal(denied.status, 403);
+    assert.match(denied.body, /你沒有權限開啟這個頁面。/);
+    assert.match((await pm.get('/files/document/999999999')).body, /找不到這份文件。/);
+});

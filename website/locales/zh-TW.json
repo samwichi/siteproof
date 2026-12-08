@@ -1032,5 +1032,47 @@
     "current": "目前的密碼",
     "new": "新密碼",
     "new2": "再輸入一次新密碼"
+  },
+  "msg": {
+    "common": {
+      "serverError": "伺服器發生未預期的錯誤。",
+      "noAccess": "你沒有權限開啟這個頁面。",
+      "docNotFound": "找不到這份文件。",
+      "fileMissing": "伺服器上找不到這個檔案。"
+    },
+    "upload": {
+      "tooLarge": "有檔案超過 5 MB。",
+      "oneFile": "請上傳一個檔案。",
+      "atMost": "最多只能上傳 {max} 個檔案。",
+      "failed": "上傳失敗，請再試一次。",
+      "notType": "檔案「{name}」不是 PDF、JPG 或 PNG 檔。"
+    },
+    "register": {
+      "enterName": "請輸入你的姓名。",
+      "nameLong": "姓名最多 100 個字元。",
+      "email": "請輸入有效的電子郵件地址（最多 100 個字元）。",
+      "passwordShort": "密碼至少需要 8 個字元。",
+      "passwordLong": "密碼最多 72 個位元組。",
+      "passwordSame": "兩次輸入的密碼不一樣。",
+      "chooseType": "請選擇公司類型。",
+      "enterCompany": "請輸入公司名稱。",
+      "companyLong": "公司名稱最多 100 個字元。",
+      "addressLong": "地址最多 200 個字元。",
+      "phoneLong": "電話號碼最多 30 個字元。",
+      "companyEmail": "公司的電子郵件地址無效。",
+      "emailTaken": "這個電子郵件地址已經有帳號了。",
+      "failed": "註冊失敗，請再試一次。",
+      "chooseRole": "請選擇你的角色。",
+      "chooseCompany": "請選擇你的公司。",
+      "fromList": "請從名單中選擇公司。"
+    },
+    "account": {
+      "newShort": "新密碼至少需要 8 個字元。",
+      "newLong": "新密碼最多 72 個位元組。",
+      "newSame": "兩次輸入的新密碼不一樣。",
+      "newDifferent": "新密碼必須和目前的密碼不同。",
+      "wrongCurrent": "目前的密碼不正確。",
+      "changed": "密碼已變更。你在其他電腦上的登入都已登出。"
+    }
   }
 }

@@ -100,7 +100,8 @@ function requireRole(...roles) {
             return res.redirect('/login');
         }
         // Logged in, but with another role.
-        res.status(403).send('<div class="alert alert-danger">You do not have access to this page.</div>');
+        // 依使用者的語言（lib/i18n.js 的 req.t）/ In the language of the user (req.t of lib/i18n.js)
+        res.status(403).send('<div class="alert alert-danger">' + req.t('msg.common.noAccess') + '</div>');
     };
 }
 

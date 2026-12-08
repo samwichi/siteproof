@@ -20,7 +20,7 @@ app.get('/:id', async (req, res) => {
          FROM delivery_document doc JOIN delivery d ON d.delivery_id = doc.delivery_id JOIN project p ON p.project_id = d.project_id
          WHERE doc.document_id = ? AND ${a.sql}`, [req.params.id].concat(a.args));
     const full = rows.length === 1 && rows[0].stored_name ? filePath(rows[0].stored_name) : null;
-    if (!full) return res.status(404).send('Document not found.');
+    if (!full) return res.status(404).send(req.t('msg.common.docNotFound'));
 
     res.set({
         'Content-Type': MIME[rows[0].file_type],
@@ -30,7 +30,7 @@ app.get('/:id', async (req, res) => {
         'Cache-Control': 'private, no-store'
     });
     res.sendFile(full, err => {
-        if (err && !res.headersSent) res.status(404).send('The file is missing on the server.');
+        if (err && !res.headersSent) res.status(404).send(req.t('msg.common.fileMissing'));
     });
 });
 

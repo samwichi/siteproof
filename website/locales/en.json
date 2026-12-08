@@ -1032,5 +1032,47 @@
     "current": "Current password",
     "new": "New password",
     "new2": "New password again"
+  },
+  "msg": {
+    "common": {
+      "serverError": "Unexpected server error.",
+      "noAccess": "You do not have access to this page.",
+      "docNotFound": "Document not found.",
+      "fileMissing": "The file is missing on the server."
+    },
+    "upload": {
+      "tooLarge": "A file is larger than 5 MB.",
+      "oneFile": "Please upload one file.",
+      "atMost": "You can upload at most {max} files.",
+      "failed": "The upload failed. Please try again.",
+      "notType": "The file \"{name}\" is not a PDF, JPG or PNG file."
+    },
+    "register": {
+      "enterName": "Please enter your name.",
+      "nameLong": "The name can have at most 100 characters.",
+      "email": "Please enter a valid e-mail address (at most 100 characters).",
+      "passwordShort": "The password needs at least 8 characters.",
+      "passwordLong": "The password can have at most 72 bytes.",
+      "passwordSame": "The two passwords are not the same.",
+      "chooseType": "Please choose the type of your company.",
+      "enterCompany": "Please enter the name of the company.",
+      "companyLong": "The company name can have at most 100 characters.",
+      "addressLong": "The address can have at most 200 characters.",
+      "phoneLong": "The phone number can have at most 30 characters.",
+      "companyEmail": "The e-mail address of the company is not valid.",
+      "emailTaken": "This e-mail address already has an account.",
+      "failed": "The registration failed. Please try again.",
+      "chooseRole": "Please choose your role.",
+      "chooseCompany": "Please choose your company.",
+      "fromList": "Please choose a company from the list."
+    },
+    "account": {
+      "newShort": "The new password needs at least 8 characters.",
+      "newLong": "The new password can have at most 72 bytes.",
+      "newSame": "The two new passwords are not the same.",
+      "newDifferent": "The new password must be different from the current one.",
+      "wrongCurrent": "The current password is not correct.",
+      "changed": "Your password is changed. Other computers where you were signed in are signed out."
+    }
   }
 }
