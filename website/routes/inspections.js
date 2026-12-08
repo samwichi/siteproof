@@ -29,7 +29,7 @@ const SELECT_ROWS = `
            m.unit                                AS unit,
            CAST(d.ordered_quantity AS DOUBLE)    AS ordered,
            d.status                              AS status,
-           (SELECT GROUP_CONCAT(CONCAT(dd.document_id, '\u001f', dd.stored_name IS NOT NULL, '\u001f', dd.doc_type, ': ', dd.file_name) ORDER BY dd.document_id SEPARATOR '\u001e')
+           (SELECT GROUP_CONCAT(CONCAT(dd.document_id, '\u001f', dd.stored_name IS NOT NULL, '\u001f', dd.doc_type, '\u001f', dd.file_name) ORDER BY dd.document_id SEPARATOR '\u001e')
             FROM delivery_document dd WHERE dd.delivery_id = d.delivery_id) AS documentList,
            CAST(i.received_quantity AS DOUBLE)   AS received,
            CAST(i.accepted_quantity AS DOUBLE)   AS accepted,
@@ -47,10 +47,11 @@ function prepare(row) {
     row.badge = BADGES[row.status];
     // UC8: the quality documents that the supplier added to this delivery. The fields are separated by the control characters
     // U+001F and U+001E, which a file name cannot contain (lib/upload.js removes them).
-    // Each one is "id, hasFile, type: name"; the inspector opens the file by its link.
+    // Each one is "id, hasFile, type, name"; the inspector opens the file by its link.
+    // 類型分開帶出來，畫面才能翻譯（docTypes）/ The type comes separately so that the page can translate it (docTypes)
     row.documents = row.documentList ? row.documentList.split('\u001e').map(text => {
-        const [id, hasFile, label] = text.split('\u001f');
-        return { ID: id, hasFile: hasFile === '1', label: label };
+        const [id, hasFile, type, name] = text.split('\u001f');
+        return { ID: id, hasFile: hasFile === '1', type: type, name: name };
     }) : [];
     row.canInspect = (row.status === 'DELIVERED');
     row.canChange = (row.status === 'INSPECTED');
@@ -58,6 +59,9 @@ function prepare(row) {
         if (row.accepted === 0) row.decision = 'Rejected';
         else if (row.accepted === row.received) row.decision = 'Accepted';
         else row.decision = 'Partially accepted';
+        // 畫面用代碼翻譯；上面的英文 decision 還給提示訊息與通知用（第 7、8 步再翻）
+        // The page translates the code; the English decision above is still used by the messages and notifications (translated in steps 7 and 8)
+        row.decisionKey = row.accepted === 0 ? 'rejected' : row.accepted === row.received ? 'accepted' : 'partial';
     }
     return row;
 }

@@ -224,7 +224,9 @@
     "suppliers": "Suppliers",
     "quotations": "Quotations",
     "deliveryDay": "Delivery",
-    "valueNt": "Value (NT$)"
+    "valueNt": "Value (NT$)",
+    "ordered": "Ordered",
+    "valueRetention": "Accepted value / retention (NT$)"
   },
   "documents": {
     "intro": "Documents of your deliveries, with the file (PDF, JPG or PNG). You can add a document at any time (for example the 28-day test report after the inspection); you can change or delete it only until the delivery is inspected. The contractor and the inspector can open the files.",
@@ -582,7 +584,7 @@
       "retentionPercent": "({percent}% of the accepted value)",
       "notInspected": "Not inspected yet. The inspector records the quantity after the delivery arrives.",
       "qualityDocuments": "Quality documents",
-      "docLabel": "{type}:",
+      "docLabel": "{type}: ",
       "fileMissing": "(no file)",
       "noDocuments": "The supplier has not added any document yet.",
       "scoreOf": "({score} of 5)",
@@ -694,5 +696,24 @@
     "COMPLETED": "Completed and rated",
     "RATING_CHANGED": "Rating changed",
     "RATING_DELETED": "Rating deleted (waits for the rating again)"
+  },
+  "inspector": {
+    "intro": "Deliveries of your company's projects that have arrived on site. Check the quality documents of the supplier, then record the received and accepted quantity of each one.",
+    "caption": "Deliveries to inspect",
+    "none": "No deliveries have arrived yet.",
+    "messages": "Messages about delivery #{id}",
+    "inspect": "Inspect delivery #{id}",
+    "deleteConfirm": "Delete the inspection of delivery #{id}?",
+    "delete": "Delete the inspection of delivery #{id}",
+    "edit": "Edit the inspection of delivery #{id}",
+    "noDocuments": "No documents",
+    "waiting": "Waiting",
+    "orderedColon": ". Ordered: {qty} {unit}",
+    "documentsColon": "Quality documents:",
+    "noDocumentYet": "the supplier has not added any document yet.",
+    "received": "Received quantity ({unit})",
+    "accepted": "Accepted quantity ({unit})",
+    "help": "Accepted = all received. Partially accepted = less than received. Rejected = 0.",
+    "saveAria": "Save inspection of delivery #{id}"
   }
 }

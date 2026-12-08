@@ -353,3 +353,41 @@ test('Complete and rate in Chinese: the list, the form and a rated delivery', as
     assert.match(rated, /評分者：Test PM/);
     assert.match(rated, />已完成</);
 });
+
+// 檢驗員的驗收頁（第 5a 步）/ The inspection pages of the inspector (step 5a)
+test('Inspections in Chinese: the list with a translated document type, the form and the decision', async t => {
+    if (guard(t)) return;
+    // 一筆已到場、附一份出廠證明書的交貨 / A delivery on site with one mill certificate
+    const pm = new Browser(baseUrl);
+    await pm.login('pm@test.example.com', testDatabase.PASSWORD);
+    const [[project]] = await db.query('SELECT project_id FROM project');
+    await pm.post('/deliveries', { project_id: project.project_id, org_id: '90000202', material_id: '90000303',
+        ordered_quantity: '5', unit_price: '20000', slot_start: '2099-03-10T08:00', slot_end: '2099-03-10T12:00' });
+    const [[delivery]] = await db.query('SELECT MAX(delivery_id) AS id FROM delivery');
+    const [[supplier]] = await db.query("SELECT user_id FROM user_account WHERE role = 'SUPPLIER'");
+    await db.query("UPDATE delivery SET status = 'DELIVERED' WHERE delivery_id = ?", [delivery.id]);
+    await db.query("INSERT INTO delivery_document (delivery_id, uploaded_by, doc_type, file_name) VALUES (?, ?, 'Mill Certificate', 'mill_d.pdf')",
+        [delivery.id, supplier.user_id]);
+
+    const inspector = new Browser(baseUrl);
+    await inspector.login('inspector@test.example.com', testDatabase.PASSWORD);
+    await choose(inspector, 'zh-TW', baseUrl + '/inspections');
+
+    const list = (await inspector.get('/inspections')).body;
+    assert.match(list, /<h1 class="h2">驗收<\/h1>/);
+    assert.match(list, /驗收金額／保留款（NT\$）/);
+    assert.match(list, /出廠證明書：mill_d\.pdf/, 'the document type is translated, the file name stays');
+    assert.match(list, /待驗收/);
+    assert.match(list, new RegExp('title="驗收交貨 #' + delivery.id + '"'));
+    assert.doesNotMatch(list, /Inspections<|Quality documents|Mill Certificate|Waiting/);
+
+    const form = (await inspector.get('/inspections/' + delivery.id + '/new')).body;
+    assert.match(form, /Test Tower）。訂購量：5 ton/);
+    assert.match(form, /進場數量（ton）/);
+    assert.match(form, /全數合格：進場的全部合格。/);
+
+    // 存檔後：畫面是中文的驗收結果；提示訊息（第 7 步）還是英文 / After saving: the decision on the page is Chinese; the message (step 7) is still English
+    const saved = (await inspector.post('/inspections/' + delivery.id, { received_quantity: '5', accepted_quantity: '3', action: 'save' })).body;
+    assert.match(saved, /部分合格<br><small class="text-muted">進場 5，驗收合格 3<\/small>/);
+    assert.match(saved, /inspected: Partially accepted\./, 'the message keeps the English decision until step 7');
+});

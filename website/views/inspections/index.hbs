@@ -1,22 +1,22 @@
-<h1 class="h2">Inspections</h1>
-<p class="text-muted">Deliveries of your company's projects that have arrived on site. Check the quality documents of the supplier, then record the received and accepted quantity of each one.</p>
-{{> list/controls placeholder="Search by ID, project, supplier or material"}}
+<h1 class="h2">{{t "nav.inspections"}}</h1>
+<p class="text-muted">{{t "inspector.intro"}}</p>
+{{> list/controls placeholder=(t "contractor.deliveries.search")}}
 <div id="list" data-count="{{list.total}}">
   <div class="table-responsive">
     <table class="table table-striped table-hover table-sm">
-      <caption class="visually-hidden">Deliveries to inspect</caption>
+      <caption class="visually-hidden">{{t "inspector.caption"}}</caption>
       <thead>
         <tr>
-          {{> list/th key="ID" label="ID"}}
-          {{> list/th key="project" label="Project"}}
-          {{> list/th key="supplier" label="Supplier"}}
-          {{> list/th key="material" label="Material"}}
-          <th scope="col">Quality documents</th>
-          {{> list/th key="ordered" label="Ordered" cls="text-end"}}
-          <th scope="col">Inspection</th>
+          {{> list/th key="ID" label=(t "cols.id")}}
+          {{> list/th key="project" label=(t "cols.project")}}
+          {{> list/th key="supplier" label=(t "cols.supplier")}}
+          {{> list/th key="material" label=(t "cols.material")}}
+          <th scope="col">{{t "contractor.deliveries.qualityDocuments"}}</th>
+          {{> list/th key="ordered" label=(t "cols.ordered") cls="text-end"}}
+          <th scope="col">{{t "cols.inspection"}}</th>
           {{!-- 不斷行：原本在手機上斷成 4 行，整排表頭變高，其他欄貼底，上方空一大塊（表格本來就能左右滑）/ No wrapping: before, it wrapped into 4 lines on a phone, the whole header row became tall and left a gap above the other columns (the table scrolls sideways anyway) --}}
-          <th scope="col" class="text-end text-nowrap">Accepted value / retention (NT$)</th>
-          {{> list/th key="status" label="Status"}}
+          <th scope="col" class="text-end text-nowrap">{{t "cols.valueRetention"}}</th>
+          {{> list/th key="status" label=(t "cols.status")}}
         </tr>
       </thead>
       <tbody>
@@ -27,7 +27,7 @@
     </table>
   </div>
   {{#unless rows.length}}
-    <p class="text-muted text-center">{{#if list.filtered}}No delivery matches your search.{{else}}No deliveries have arrived yet.{{/if}}</p>
+    <p class="text-muted text-center">{{#if list.filtered}}{{t "contractor.deliveries.noMatch"}}{{else}}{{t "inspector.none"}}{{/if}}</p>
   {{/unless}}
   {{> list/pager}}
 </div>

@@ -224,7 +224,9 @@
     "suppliers": "供應商數",
     "quotations": "報價單數",
     "deliveryDay": "交貨日",
-    "valueNt": "金額（NT$）"
+    "valueNt": "金額（NT$）",
+    "ordered": "訂購量",
+    "valueRetention": "驗收金額／保留款（NT$）"
   },
   "documents": {
     "intro": "貴公司交貨的文件與檔案（PDF、JPG 或 PNG）。文件隨時可以新增（例如檢驗後才出來的 28 天試驗報告）；但交貨檢驗完成後就不能再修改或刪除。承包商與檢驗員都能開啟這些檔案。",
@@ -694,5 +696,24 @@
     "COMPLETED": "已完成並評分",
     "RATING_CHANGED": "評分已修改",
     "RATING_DELETED": "評分已刪除（等待重新評分）"
+  },
+  "inspector": {
+    "intro": "貴公司工程專案中已到場的交貨。先檢查供應商的品管文件，再記錄每一筆的進場數量與驗收合格數量。",
+    "caption": "待驗收的交貨",
+    "none": "目前還沒有交貨到場。",
+    "messages": "交貨 #{id} 的訊息",
+    "inspect": "驗收交貨 #{id}",
+    "deleteConfirm": "確定刪除交貨 #{id} 的驗收嗎？",
+    "delete": "刪除交貨 #{id} 的驗收",
+    "edit": "編輯交貨 #{id} 的驗收",
+    "noDocuments": "沒有文件",
+    "waiting": "待驗收",
+    "orderedColon": "。訂購量：{qty} {unit}",
+    "documentsColon": "品管文件：",
+    "noDocumentYet": "供應商還沒有加入任何文件。",
+    "received": "進場數量（{unit}）",
+    "accepted": "驗收合格數量（{unit}）",
+    "help": "全數合格：進場的全部合格。部分合格：合格數量少於進場數量。退貨：合格數量為 0。",
+    "saveAria": "儲存交貨 #{id} 的驗收"
   }
 }
