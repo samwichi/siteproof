@@ -184,7 +184,7 @@
     "next": {
       "SCHEDULED": "開始備貨",
       "PREPARING": "標記為運送中",
-      "IN_TRANSIT": "標記為已送達"
+      "IN_TRANSIT": "標記為已到場"
     },
     "openDocuments": "開啟品管文件",
     "declineFor": "{contractor} 訂的 {material} {quantity} {unit}（{start} - {end}）",
