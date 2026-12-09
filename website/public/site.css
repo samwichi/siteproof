@@ -100,6 +100,16 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
   .lang-switch .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 }
 
+/* 表格裡的驗收結果（驗收、完成並評分、公司總覽）：不要被擠到一行一兩個字（表格本來就能左右滑）
+   The inspection result in a table (inspections, complete and rate, company overview): never squeezed to one or two characters a line (the table scrolls sideways anyway) */
+.cell-decision { min-width: 7rem; }
+
+/* 手機上表格每列的小按鈕（訊息、驗收、刪除、編輯…）至少 44px，手指才按得準
+   On a phone the small buttons of a table row (messages, inspect, delete, edit...) are at least 44px, so a thumb hits the right one */
+@media (max-width: 767.98px) {
+  .table .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 44px; min-height: 44px; }
+}
+
 /* Page numbers: at least 32 px wide, also for a one-digit number (touch target of 24 px, WCAG 2.2). */
 .pagination .page-link { min-width: 2rem; text-align: center; }
 
