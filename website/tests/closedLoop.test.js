@@ -139,6 +139,17 @@ test('another supplier company cannot change the delivery', async t => {
     assert.equal(await status(), 'DELIVERED');
 });
 
+// 貨到了卻沒有品管文件：承包商的交貨頁頂端用黃色提醒，附上傳訊息給供應商的按鈕（lib/nextStep.js）
+// Arrived without a quality document: the delivery page of the contractor warns in yellow at the top, with a button to write to the supplier (lib/nextStep.js)
+test('the delivery page tells the contractor that the arrived delivery has no quality document', async t => {
+    if (guard(t)) return;
+    const res = await users.pm.get('/deliveries/' + deliveryId);
+    assert.equal(res.status, 200);
+    assert.match(res.body, /class="alert alert-warning delivery-next/);
+    assert.match(res.body, /Arrived, but the supplier has not added any quality document yet/);
+    assert.match(res.body, new RegExp('href="/messages/delivery/' + deliveryId + '"[^>]*><i aria-hidden="true" class="bi bi-chat-dots"></i> Ask the supplier'));
+});
+
 // ---------- 3. the supplier uploads a quality document ----------
 
 function upload(name, content, docType = 'Mill Certificate') {
@@ -162,6 +173,15 @@ test('the supplier uploads the mill certificate', async t => {
     assert.equal(res.status, 200);
     const [[doc]] = await db.execute('SELECT file_name, file_type FROM delivery_document WHERE delivery_id = ?', [deliveryId]);
     assert.deepEqual({ ...doc }, { file_name: 'mill-cert.pdf', file_type: 'PDF' });
+});
+
+// 有了文件，頁頂只剩說明（淺色、沒有按鈕）/ With a document the top only informs (light, no button)
+test('with a quality document the delivery page only says that the delivery waits for the inspector', async t => {
+    if (guard(t)) return;
+    const res = await users.pm.get('/deliveries/' + deliveryId);
+    assert.match(res.body, /class="alert alert-light delivery-next/);
+    assert.match(res.body, /Arrived\. Waiting for the inspector to record the quantity and decide\./);
+    assert.doesNotMatch(res.body, /Ask the supplier/);
 });
 
 // 替換與刪除文件也要通知承包商與檢驗員（貨物在等檢驗）/ Replacing and deleting a document tells the contractor and the inspectors too (the delivery waits for the inspection)

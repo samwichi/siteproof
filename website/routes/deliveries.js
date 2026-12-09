@@ -9,6 +9,7 @@ const { findMaterials } = require('../lib/materials');
 const notify = require('../lib/notify');
 const { inTransaction } = require('../lib/transaction');
 const events = require('../lib/events');
+const { nextStep } = require('../lib/nextStep');
 const app = express.Router();
 
 // The promise version of the connection pool injected by app.js (same mysql2 package as in the laboratory, but with async/await).
@@ -278,6 +279,10 @@ app.get('/:id', async (req, res) => {
         `SELECT r.rfq_id AS rfqId, r.title AS rfqTitle FROM delivery d JOIN quotation q ON q.quotation_id = d.quotation_id JOIN rfq r ON r.rfq_id = q.rfq_id
          WHERE d.delivery_id = ?`, [row.ID]);
     if (source.length === 1) row.source = source[0];
+
+    // 頁首的「下一步」：等誰、要不要催供應商補品管文件、要不要完成並評分（lib/nextStep.js）
+    // The "next step" at the top: who it waits for, whether to ask the supplier for the quality documents, whether to complete and rate (lib/nextStep.js)
+    row.next = nextStep({ status: row.status, isDeclined: row.isDeclined, documentCount: documents.length, slot: row.slotStart + ' - ' + row.slotEnd });
 
     res.render('deliveries/detail', row);
 });

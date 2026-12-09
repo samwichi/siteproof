@@ -19,10 +19,10 @@
     </div>
     {{!-- 每張截圖都是連結：在新分頁開原尺寸圖（手機上可以用手指放大）；hx-boost="false"，HTMX 才不會把圖片當成頁面載入
           Each screenshot is a link to the full-size picture in a new tab (on a phone it can be zoomed with the fingers); hx-boost="false" so HTMX does not load the picture as a page --}}
-    {{!-- 截圖放在文字下面、整個寬度：圖很寬（1148 × 444），放成兩欄會縮到一半，字就看不清楚。圖依介面語言（public/images/intro/*-<語言>.webp）
-          The screenshot is below the text, full width: it is wide (1148 × 444), and in two columns it would shrink to half and its text could not be read.
+    {{!-- 截圖放在文字下面、整個寬度：圖很寬（1148 × 728），放成兩欄會縮到一半，字就看不清楚。圖依介面語言（public/images/intro/*-<語言>.webp）
+          The screenshot is below the text, full width: it is wide (1148 × 728), and in two columns it would shrink to half and its text could not be read.
           The picture is in the language of the interface (public/images/intro/*-<language>.webp) --}}
-    <a class="intro-zoom d-block mt-4" href="/images/intro/hero-{{lang}}.webp" target="_blank" rel="noopener" hx-boost="false"><img class="intro-shot" src="/images/intro/hero-{{lang}}.webp" width="1148" height="444" alt="{{t "home.intro.shotHeroAlt"}}" fetchpriority="high"><span class="visually-hidden"> {{t "home.intro.shotOpen"}}</span><span class="intro-zoom-hint" aria-hidden="true"><i class="bi bi-arrows-angle-expand"></i></span></a>
+    <a class="intro-zoom d-block mt-4" href="/images/intro/hero-{{lang}}.webp" target="_blank" rel="noopener" hx-boost="false"><img class="intro-shot" src="/images/intro/hero-{{lang}}.webp" width="1148" height="728" alt="{{t "home.intro.shotHeroAlt"}}" fetchpriority="high"><span class="visually-hidden"> {{t "home.intro.shotOpen"}}</span><span class="intro-zoom-hint" aria-hidden="true"><i class="bi bi-arrows-angle-expand"></i></span></a>
   </section>
 
   {{!-- 1b. 示範帳號：只有示範模式（環境變數 DEMO_MODE，lib/demo.js）才有，管理員永遠不列。放在主視覺下面，評審一進來就看得到
