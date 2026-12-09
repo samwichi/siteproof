@@ -985,7 +985,7 @@
       "ctaText": "Register your company or yourself, or sign in if your account is already approved.",
       "shotHeroAlt": "Screenshot of a completed delivery: the progress line from scheduled to completed, the order, the inspection with the accepted value and the retention, the quality documents, and the supplier rating of 5 out of 5.",
       "shotContractorAlt": "Screenshot of the delivery list of a contractor: each delivery with its project, supplier, material, value, time slot and status.",
-      "shotSupplierAlt": "Screenshot of the assigned deliveries of a supplier, with the button for the next step, such as Mark in transit.",
+      "shotSupplierAlt": "Screenshot of the assigned deliveries of a supplier, with the button for the next step, such as Mark on the way.",
       "shotInspectorAlt": "Screenshot of the inspection list: the quality documents of each delivery, and the received and accepted quantity.",
       "demoTitle": "Try the demo",
       "demoLead": "This website runs in demo mode with sample data. Sign in with one of these accounts to see each role.",
