@@ -205,7 +205,7 @@ test('the open deliveries of the own company only, the nearest first', async t =
     const body = (await users.pm.get('/shop')).body;
     const aside = body.slice(body.indexOf('My open deliveries'));
     assert.ok(aside.indexOf('Cement Type I') < aside.indexOf('Rebar SD420'), 'cement arrives first');
-    assert.ok(aside.includes('IN_TRANSIT') && aside.includes('SCHEDULED'));
+    assert.ok(aside.includes('On the way') && aside.includes('Scheduled'), 'the badges show words, not the codes');
     assert.ok(!aside.includes('Mobile crane'), 'not the completed one, not the one of another contractor');
     const other = (await users.otherPm.get('/shop')).body;
     const otherAside = other.slice(other.indexOf('My open deliveries'));
