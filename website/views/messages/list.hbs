@@ -1,7 +1,8 @@
 {{!-- The messages of one conversation. The list asks for itself again every 10 seconds (new messages of the other side appear).
       hx-indicator="this"：背景更新不用全頁載入條，跟通知鈴鐺一樣（views/notifications/badge.hbs）
-      hx-indicator="this": the update in the background does not use the loading bar of the whole page, like the bell (views/notifications/badge.hbs) --}}
-<div id="messages" class="d-flex flex-column gap-2 mb-3" hx-get="{{url}}/list" hx-trigger="every 10s" hx-swap="outerHTML" hx-indicator="this">
+      hx-indicator="this": the update in the background does not use the loading bar of the whole page, like the bell (views/notifications/badge.hbs).
+      hx-target="this"：只換掉自己，不繼承外層的 hx-target / hx-target="this": it replaces only itself and never takes a target from an outer element --}}
+<div id="messages" class="d-flex flex-column gap-2 mb-3" hx-get="{{url}}/list" hx-trigger="every 10s" hx-target="this" hx-swap="outerHTML" hx-indicator="this">
   {{#each messages}}
     <div class="card {{#if mine}}align-self-end border-primary bg-primary-subtle{{else}}align-self-start{{/if}}" style="max-width: 75%;">
       <div class="card-body py-2 px-3">

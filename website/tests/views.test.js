@@ -19,6 +19,11 @@ test('an element that updates itself on a timer does not show the loading bar of
         for (const tag of fs.readFileSync(file, 'utf8').match(/<[a-z][^>]*hx-trigger="every [^"]*"[^>]*>/g) || []) {
             polling.push(path.basename(file));
             assert.match(tag, /\shx-indicator="this"/, path.relative(path.join(__dirname, '..'), file) + ': ' + tag);
+            // 也要只換掉自己：導覽列的 hx-target:inherited="#main" 會傳給鈴鐺，鈴鐺更新時就把整個 main#main 換掉，
+            // 下一次點導覽列找不到 #main，htmx 改換整個 body，導覽列就不見了
+            // It also replaces only itself: the navbar's hx-target:inherited="#main" reaches the bell, whose update then replaced the whole main#main;
+            // the next click in the navbar found no #main, htmx swapped the whole body, and the navbar was gone
+            assert.match(tag, /\shx-target="this"/, path.relative(path.join(__dirname, '..'), file) + ': ' + tag);
         }
     }
     // 目前有通知鈴鐺與對話訊息兩個 / There are two now: the bell and the messages of a conversation
