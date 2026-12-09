@@ -974,7 +974,7 @@ test('the account menu of the navbar has the name, the role and company, My acco
     const start = page.indexOf('<div class="dropdown">');
     assert.ok(start >= 0, 'the account menu is in the page');
     const menu = page.slice(start, page.indexOf('</ul>', start));
-    assert.match(menu, /data-bs-toggle="dropdown"[^>]*>\s*<i aria-hidden="true" class="bi bi-person-circle"><\/i> [^<（]+\s*<\/button>/, 'only the name on the button');
+    assert.match(menu, /data-bs-toggle="dropdown"[^>]*>\s*<i aria-hidden="true" class="bi bi-person-circle"><\/i> <span class="site-user-name">[^<（]+<\/span>\s*<\/button>/, 'only the name on the button (in a span: 1200–1399px hides it visually, not from a screen reader)');
     assert.match(menu, /（供應商，[^）]+）/, 'the role and the company in the menu');
     assert.match(menu, /href="\/account"[^>]*>.*我的帳號與密碼/);
     assert.match(menu, /<form action="\/logout" method="post" hx-boost="false">\s*<button class="dropdown-item">.*登出/s);

@@ -84,17 +84,24 @@
 }
 /* Links of the bar outside the menu list (messages, bell, account) / 選單清單外的連結（訊息、鈴鐺、帳號） */
 .site-navbar .nav-link { color: var(--bs-navbar-color); }
-/* 1200px 以上導覽列項目的文字不在項目裡斷行（排成一列）；更窄時英文放不下，照舊在項目裡斷行，帳號選單才不會被擠出畫面
-   From 1200px the text of a navbar item never breaks (one row); narrower, English does not fit, so it still breaks and the account menu stays on screen */
+/* 1200px 以上（選單展開時）導覽列項目的文字不在項目裡斷行，排成一列
+   From 1200px (menu unfolded) the text of a navbar item never breaks: one row */
 @media (min-width: 1200px) { .site-navbar .navbar-nav .nav-link, .site-navbar .navbar-brand { white-space: nowrap; } }
+/* 1200–1399px 一列放不下全部（英文最長的供應商選單）：選單項目前的小圖示先不顯示，帳號鈕只留人像（姓名仍給螢幕報讀，滑鼠移上有 title，下拉選單第一行也有）
+   1200–1399px cannot fit everything in one row (the English menu of a supplier is the longest): the small icons before the menu items are left out, and the
+   account button shows only the person icon (the name is still read by a screen reader, shown as title on hover and on the first line of the dropdown) */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .site-navbar .navbar-nav .nav-link > .bi { display: none; }
+  .site-user-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+}
 .site-navbar .nav-link:hover, .site-navbar .nav-link:focus-visible { color: var(--bs-navbar-hover-color); }
 /* 手機上選單收起時的訊息、鈴鐺圖示（views/navbar.hbs）：每個至少 44px，手指才不會按到隔壁那個
    The messages and bell icons beside the folded menu on a phone (views/navbar.hbs): each at least 44px, so a thumb does not hit the one beside it */
 .site-navbar .nav-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
-/* 選單收起時（992px 以下，手機與平板）：「首頁」、選單鈕、選單裡每一項、帳號選單至少 44px 高（原本 40px，帳號只有 24px）
-   While the menu is folded (below 992px, phones and tablets): Home, the menu button, every item of the menu and the account menu are at least 44px tall
+/* 選單收起時（1200px 以下，手機、平板與小筆電；logo 和語言切換進了導覽列後，992–1199px 放不下一列）：logo、選單裡每一項、帳號選單至少 44px 高（原本 40px，帳號只有 24px）
+   While the menu is folded (below 1200px, phones, tablets and small laptops; with the logo and the language switch in the navbar, 992–1199px no longer fits one row): the logo, the menu button, every item of the menu and the account menu are at least 44px tall
    (they were 40px, the account only 24px) */
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .site-navbar .navbar-brand { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; }
   .site-navbar .navbar-toggler { min-width: 44px; min-height: 44px; }
   .site-navbar .navbar-collapse .nav-link { display: flex; align-items: center; gap: .25rem; min-height: 44px; }
@@ -102,8 +109,14 @@
   /* 沒登入時選單裡的「註冊」「登入」（btn-sm，原本 31px）/ Register and Sign in in the menu when nobody is signed in (btn-sm, they were 31px) */
   .site-navbar .navbar-collapse .btn { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; }
 }
-/* 導覽列和下面的頁面標題之間留一點空間 / Some room between the navbar and the page heading below it */
-.site-navbar { margin-bottom: 1rem; }
+/* 導覽列和下面的頁面標題之間留一點空間；上方也留一點，導覽列現在是頁面最上面的東西
+   Some room between the navbar and the page heading below it; a little above too, the navbar is now the top of the page */
+.site-navbar { margin-top: .75rem; margin-bottom: 1rem; }
+/* 導覽列裡的 logo（取代原本頁首 90px 高的 logo 與上方的語言切換，頁首從約 215px 變成一條導覽列）：36px 高，寬度照比例
+   The logo in the navbar (it replaces the 90px logo header and the language switch above it, so the top of the page is one bar instead of about 215px):
+   36px tall, width in proportion */
+.site-brand { display: inline-flex; align-items: center; padding-block: .25rem; }
+.site-brand img { display: block; height: 36px; width: auto; }
 /* On the navy bar the focus frame is white (orange has only 3.3 : 1 there) / 夜藍底上焦點外框改白色 */
 .site-navbar a:focus-visible, .site-navbar button:focus-visible { outline-color: #fff; }
 
