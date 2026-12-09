@@ -110,8 +110,9 @@ body { background-color: var(--sp-page-bg); }
    The status badges stay solid (the color of each step does not change); the text is 12px and weight 600 with even padding, readable when scanning a table */
 .badge { font-size: .75rem; font-weight: 600; padding: .3rem .55rem; letter-spacing: .01em; }
 :lang(zh-TW) .badge { letter-spacing: .04em; }
-/* 內文段落避免最後一行只剩一個字（瀏覽器不支援時照舊）/ Paragraphs avoid a lone last word (ignored by browsers without support) */
-p { text-wrap: pretty; }
+/* 內文段落、清單項目、說明欄避免最後一行只剩一個字（瀏覽器不支援時照舊）
+   Paragraphs, list items and description details avoid a lone last word (ignored by browsers without support) */
+p, li, dd { text-wrap: pretty; }
 /* 中文行距加大：中文字是方塊字，1.5 太擠；標題 1.35 / Chinese gets more leading: the square characters are cramped at 1.5; headings 1.35 */
 :lang(zh-TW) body { line-height: 1.7; }
 :lang(zh-TW) :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) { line-height: 1.35; letter-spacing: 0; }
@@ -123,6 +124,14 @@ p { text-wrap: pretty; }
   --bs-btn-active-bg: var(--sp-orange-hover); --bs-btn-active-border-color: var(--sp-orange-hover);
   --bs-btn-disabled-bg: var(--sp-orange); --bs-btn-disabled-border-color: var(--sp-orange);
   --bs-btn-focus-shadow-rgb: var(--sp-orange-rgb);
+}
+/* 灰色外框按鈕（清除、返回等次要動作）：Bootstrap 的 #6c757d 在淡灰頁面底只有 4.34:1，改用深一階的 #5c636a（淡灰底 5.63:1、白底 6.09:1）
+   Grey outline buttons (Clear, Back and other secondary actions): Bootstrap's #6c757d is only 4.34:1 on the light grey page, so they use one step darker #5c636a (5.63:1 on the page, 6.09:1 on white) */
+.btn-outline-secondary {
+  --bs-btn-color: #5c636a; --bs-btn-border-color: #5c636a;
+  --bs-btn-hover-bg: #5c636a; --bs-btn-hover-border-color: #5c636a;
+  --bs-btn-active-bg: #565e64; --bs-btn-active-border-color: #565e64;
+  --bs-btn-disabled-color: #5c636a; --bs-btn-disabled-border-color: #5c636a;
 }
 .btn-outline-primary {
   --bs-btn-color: var(--sp-orange); --bs-btn-border-color: var(--sp-orange);
