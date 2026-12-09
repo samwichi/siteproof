@@ -24,6 +24,10 @@ colors:
   logo-orange: "#e3672e"
   logo-navy: "#121a2e"
   logo-slate: "#4e5a6e"
+  role-contractor: "#b84a17"
+  role-supplier: "#121a2e"
+  role-inspector: "#4e5a6e"
+  role-system: "#6c757d"
 typography:
   display:
     fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
@@ -171,7 +175,13 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 - **分隔線（Rule）**（`border`）：表格、卡片、輸入框的邊框。
 
 ### 品牌資產
-- `logo-orange`、`logo-navy`、**石板灰（Slate）**（`logo-slate`）都是從 `website/public/images/siteproof-logo.png` 取樣的近似值。石板灰目前只出現在 logo 圖檔中。
+- `logo-orange`、`logo-navy`、**石板灰（Slate）**（`logo-slate`）都是從 `website/public/images/siteproof-logo.png` 取樣的近似值。石板灰也是檢驗員的角色色（見下方）。
+
+### 角色色（Role Colors）
+- 只用在介紹頁（`views/intro.hbs`）的角色標籤、步驟圖示與打勾記號，變數是 `website/public/site.css` 的 `--sp-role-*`。
+- **承包商**（`role-contractor`）＝ `primary` 加深工地橘；**供應商**（`role-supplier`）＝ `logo-navy` 夜藍；**檢驗員**（`role-inspector`）＝ `logo-slate` 石板灰；**系統**（`role-system`）＝ `secondary` 灰。白字在四色上都超過 4.5:1。
+- 刻意不用狀態藍、驗收綠、待驗黃：角色不是狀態，借用狀態色會讓人以為「供應商＝運送中」「檢驗員＝已完成」。
+- 顏色只是輔助，角色名稱一定寫成文字。卡片維持一般細邊框，不加粗色上緣（圓角卡片配粗色上緣會互相打架）。
 
 ### Named Rules
 **The Status Owns the Color Rule（狀態專屬色）.** 出貨流程的顏色固定：SCHEDULED 灰 → PREPARING 青 → IN_TRANSIT 藍 → DELIVERED 黃 → INSPECTED 墨 → COMPLETED 綠。新頁面要顯示同一個狀態，就用同一個顏色，不要另外挑。新的狀態要先找出它在流程裡的意義（等待、進行中、需要處理、完成、失敗），再對應到現有的顏色。
