@@ -191,6 +191,13 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
    The screenshots: a thin border sets the white screenshot apart from the page; a line between the picture of a role card and its text */
 .intro-shot { display: block; width: 100%; height: auto; border: var(--bs-border-width) solid var(--bs-border-color); border-radius: var(--bs-border-radius-lg); background: #fff; box-shadow: 0 .25rem .75rem rgba(18, 26, 46, .08); }
 .intro-card-shot { height: auto; border-bottom: var(--bs-border-width) solid var(--bs-border-color); }
+/* 示範帳號（只有 DEMO_MODE 時才有）：淡灰底和頁面分開，每個帳號一張白卡；電子郵件可以在任何地方斷行，手機上才不會撐寬
+   The demo accounts (only with DEMO_MODE): a light grey area, one white card per account; the e-mail may break anywhere, so it never widens a phone page */
+.intro-demo { background: var(--bs-tertiary-bg); border: var(--bs-border-width) solid var(--bs-border-color); }
+.intro-demo-account { background: var(--bs-body-bg); border: var(--bs-border-width) solid var(--bs-border-color); }
+.intro-demo-email, .intro-demo-password { color: var(--bs-body-color); overflow-wrap: anywhere; }
+/* 登入鍵至少 44px 高（手機好按）/ The sign-in buttons are at least 44px tall (easy to tap on a phone) */
+.intro-demo-account .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 
 /* Text selection in the brand tint / 選取文字用品牌淺色 */
 ::selection { background: #f6c9b3; color: #212529; }

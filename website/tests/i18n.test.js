@@ -264,6 +264,50 @@ test('Home without signing in is the intro page, in both languages', async t => 
     }
 });
 
+// 示範帳號：只有 DEMO_MODE 時介紹頁才列出（永遠不列管理員），登入頁只預填清單裡的帳號
+// The demo accounts: the intro page lists them only with DEMO_MODE (never the administrator); the login page fills in only an address of the list
+test('the intro page lists the demo accounts only in demo mode, never the administrator', async t => {
+    if (guard(t)) return;
+    const before = process.env.DEMO_MODE;
+    t.after(() => { if (before === undefined) delete process.env.DEMO_MODE; else process.env.DEMO_MODE = before; });
+    const user = new Browser(baseUrl);
+    const PM = 'pm.lin@siteproof.example.com';
+    const loginValue = async email => ((await user.get('/login?email=' + encodeURIComponent(email))).body.match(/id="email" name="email" required( value="[^"]*")?>/) || [])[1];
+
+    // 平常：沒有示範區塊，登入頁不預填 / Normally: no demo block, and the login page fills in nothing
+    delete process.env.DEMO_MODE;
+    let page = (await user.get('/')).body;
+    assert.doesNotMatch(page, /introDemo|siteproof123/);
+    assert.equal(await loginValue(PM), undefined);
+
+    for (const value of ['1', 'true', ' TRUE ']) {
+        process.env.DEMO_MODE = value;
+        page = (await user.get('/')).body;
+        const emails = [...page.matchAll(/<code class="intro-demo-email[^"]*">([^<]+)<\/code>/g)].map(m => m[1]);
+        assert.deepEqual(emails, [PM, 'supplier.central@siteproof.example.com', 'inspector.wang@siteproof.example.com', 'company.formosa@siteproof.example.com'], value);
+        assert.equal((page.match(/href="\/login\?email=[^"]+"/g) || []).length, 4, 'one sign-in button per account: ' + value);
+        assert.match(page, /<code class="intro-demo-password ms-1">siteproof123<\/code>/);
+        assert.doesNotMatch(page, /admin@|SiteProofAdmin/i, 'never the administrator: ' + value);
+    }
+    assert.match(page, />Sign in as Contractor</);
+
+    // 登入頁：示範帳號預填（大小寫不拘），管理員與其他地址不填 / Login: a demo account is filled in (any case), the administrator and other addresses are not
+    assert.equal(await loginValue(PM), ' value="' + PM + '"');
+    assert.equal(await loginValue(' PM.Lin@SiteProof.example.com '), ' value="' + PM + '"');
+    assert.equal(await loginValue('admin@siteproof.example.com'), undefined);
+    assert.equal(await loginValue('"><script>alert(1)</script>'), undefined);
+
+    // 中文 / In Chinese
+    await choose(user, 'zh-TW', baseUrl + '/');
+    page = (await user.get('/')).body;
+    assert.match(page, />試用示範帳號</);
+    assert.match(page, />以承包商身分登入</);
+
+    // 其他值不算示範模式 / Any other value is not demo mode
+    process.env.DEMO_MODE = '0';
+    assert.doesNotMatch((await user.get('/')).body, /introDemo/);
+});
+
 // 列表的搜尋框與篩選有看得見的標籤（浮動標籤），標籤就是欄位的名稱 / The search box and the filters of a list have a visible label (floating label), which is the name of the field
 test('the search box and the status filter of a list have a visible label', async t => {
     if (guard(t)) return;
