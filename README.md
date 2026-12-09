@@ -86,7 +86,7 @@ Status: ✅ Done = works in the website; 🔶 Partly = some of it works (see sec
 | Pro-tier features (multi-project / multi-office, unlimited supplier connections) | 🟨 Phase 2 | SUBSCRIPTION, SUPPLIER_CONNECTION |
 | ESG carbon-footprint tracking | 🟨 Phase 2 | ESG_RECORD |
 | Featured supplier listings | 🟨 Phase 2 | FEATURED_LISTING, MATERIAL_CATEGORY |
-| Mobile optimization | 🟨 Phase 2 | No data model change |
+| Mobile optimization (✅ built: every page works on a phone, see section 3) | 🟨 Phase 2 | No data model change |
 | OCR for quality-inspection PDFs | ⬜ Phase 3 | DOCUMENT_EXTRACTION |
 | Budget-overrun alerts | ⬜ Phase 3 | PROJECT_BUDGET |
 | GPS / logistics integration | ⬜ Phase 3 | DELIVERY_TRACKING_POINT |
@@ -99,6 +99,8 @@ The MVP has no push notifications: users see delivery status on the platform. Ev
 
 * Website structure and page ownership: [Section 6 below](#6-website-structure-and-development-roadmap).
 * Normalized data model with MVP vs. full-product entities: [ERModel.md](ERModel.md).
+* Product context for the design (users, positioning, principles): [PRODUCT.md](PRODUCT.md).
+* Design system of the website (colors, type, components, photos, logos): [DESIGN.md](DESIGN.md).
 
 ---
 
@@ -111,7 +113,7 @@ SiteProof has moved from planning to implementation. The database and the first 
 | Business Plan | Revised (v3) |
 | System Requirements | Defined |
 | Website Architecture | Defined |
-| Frontend Development | In progress: pages for the five roles (contractor, supplier, inspector, company account, administrator) with Handlebars, HTMX and Bootstrap; every list has search, status filter, sorting and paging, a loading bar and error messages that stay in the corner of the window; the new-delivery form has a search box for the supplier and a material picker with category buttons and a search box; accessible and usable with the keyboard only (skip link, real buttons, labelled form fields, focus moves to the right place after each update); checked with axe-core: 0 violations |
+| Frontend Development | In progress: pages for the five roles (contractor, supplier, inspector, company account, administrator) with Handlebars, HTMX and Bootstrap; every list has search, status filter, sorting and paging, a loading bar and error messages that stay in the corner of the window; the new-delivery form has a search box for the supplier and a material picker with category buttons and a search box; accessible and usable with the keyboard only (skip link, real buttons, labelled form fields, focus moves to the right place after each update); every page works on a phone (no sideways scrolling at 390 px, buttons and fields at least 44 px high); checked with axe-core, and on 2026-12-09 with a design audit of all 26 pages in both widths (19/20, no open issue) |
 | Backend Development | In progress: Express routes with sign-in, registration, role check (checked in the database at every request) and company-level data isolation |
 | Database Design | MVP tables implemented in MySQL, loaded with the given data and with sample data ([ERModel.md](ERModel.md)) |
 | System Testing | Automated tests with `node:test` (`npm test`, see [website/README.md](website/README.md)): unit tests of the login limit, file upload, role check and lists, and a system test of the whole closed loop on a separate test database; plus manual tests with the sample data |
@@ -137,11 +139,13 @@ Beyond the ten use cases, the supplier keeps a **product catalog** (My products)
 
 **Notifications:** every user has a bell in the menu with the number of new notifications: a new delivery, a status change, a delivery that arrived and must be inspected, an inspection result, a rating, an RFQ, a quotation, a decision or a new registration ([website/README.md](website/README.md), section 2.7). **Messages:** the contractor, the supplier and the inspectors talk about a delivery in its conversation, and the contractor asks each invited supplier questions about an RFQ in a private conversation (section 2.8). **Company overview:** the company account sees all the orders of its company with totals (deliveries, values, retention, ratings, inspections), read only (section 2.11).
 
+**Intro page:** a visitor who is not signed in sees an intro page instead of an empty home page: what SiteProof does, screenshots of the product in the chosen language, the problems it solves, the six steps of the closed loop, what each role does, and the links to register and sign in. In demo mode it also lists the demo accounts ([website/README.md](website/README.md), section 2.18).
+
 The whole closed loop works from the first step to the last: the contractor creates a delivery, the supplier moves it to DELIVERED, the inspector inspects it, the contractor completes it with a rating, and the supplier sees the rating.
 
 **Security and everyday use:** the login cookie is never signed with the public example secret, wrong passwords are limited, the database uses Taiwan time, the login lasts while the user works, forgotten passwords are reset with a temporary password, inspections and ratings are saved in one transaction, and the supplier pages work on a phone ([website/README.md](website/README.md), section 2.12).
 
-**Automated tests:** `npm test` in the website folder runs 153 tests (`node:test`), from the registration to the RFQ, the whole closed loop, the supplier ratings and the two languages ([website/README.md](website/README.md), "Automated tests").
+**Automated tests:** `npm test` in the website folder runs 184 tests (`node:test`), from the registration to the RFQ, the whole closed loop, the supplier ratings, the two languages and the templates ([website/README.md](website/README.md), "Automated tests").
 
 **Next:** the rest of the second phase (see section 2).
 
@@ -195,6 +199,7 @@ graph TD
 
     INS --> I1["Inspection Queue<br/>Deliveries to Inspect / UC8<br/>Owner: Samuel"]:::p1
     INS --> I2["Inspect and Decide<br/>Quantity, Documents, Acceptance, Retention<br/>UC8, UC9, UC10<br/>Owner: Samuel"]:::p1
+    HOME --> INTRO["Intro Page (visitors not signed in)<br/>Screenshots, Closed Loop, Roles, Demo Accounts<br/>Owner: Po-Hao"]:::p1
     HOME --> REG["Register a Company or a User<br/>UC1<br/>Owner: Po-Hao"]:::p1
     HOME --> COM["Company Account Area"]:::p1
     HOME --> ADM["Administrator Area"]:::p1
@@ -209,7 +214,7 @@ graph TD
     CON --> C8["Shop (Home of the Contractor)<br/>Search, Categories, Material Pages<br/>Owner: Po-Hao"]:::p1
     SUP --> S6["Seller Center (Home of the Supplier)<br/>Work to Do, Performance, Storefront View<br/>Owner: Po-Hao"]:::p1
 
-    HOME -.-> F2["Phase 2 — Planned Features<br/>LINE Notifications, Payment Requests,<br/>Analytics, Pro Tier, Featured Suppliers, Mobile<br/>Owner: To Be Assigned"]:::p2
+    HOME -.-> F2["Phase 2 — Planned Features<br/>LINE Notifications, Payment Requests,<br/>Analytics, Pro Tier, Featured Suppliers<br/>Owner: To Be Assigned"]:::p2
 
     HOME -.-> F3["Phase 3 — Advanced Features<br/>OCR, Budget Alerts, ERP and GPS Integration,<br/>Delivery-Risk Analytics<br/>Owner: To Be Assigned"]:::p3
 
@@ -231,6 +236,7 @@ graph TD
 | Page | Use case | Priority | Owner | Status |
 |---|---|---|---|---|
 | Home / Sign in | UC1 | 1 | Po-Hao | ✅ Done |
+| Intro page (Home of a visitor who is not signed in) | UC1 | 2 | Po-Hao | ✅ Done |
 | My Deliveries | UC3 | 1 | Po-Hao | ✅ Done |
 | Create Delivery Record | UC2 | 1 | Po-Hao | ✅ Done |
 | Delivery Detail | UC3 | 1 | Po-Hao | ✅ Done |
@@ -255,7 +261,7 @@ graph TD
 | My Account (change the password) | UC1 | 2 | Po-Hao | ✅ Done |
 | Shop (home page of the contractor: search, categories, material pages) | Product catalog | 2 | Po-Hao | ✅ Done |
 | Seller Center (home page of the supplier) and the storefront view of My Products | Product catalog | 2 | Po-Hao | ✅ Done |
-| Language switch English / Chinese (translated so far: the menu, the supplier pages and Supplier Ratings) | — | 2 | Po-Hao | 🔶 Partly |
+| Language switch English / Chinese (every page, the notifications and the delivery history) | — | 2 | Po-Hao | ✅ Done |
 | Phase 2 and Phase 3 pages | — | 2 / 3 | To be assigned | ⬜ To do |
 
 Status: ✅ Done, 🔶 Partly, ⬜ To do (details in section 3.1).
