@@ -3,3 +3,6 @@ graphify-out/
 
 # Claude Code 個人本機設定（含 impeccable hook），不進 repo / Personal local Claude Code settings (incl. impeccable hook), not in the repo
 .claude/settings.local.json
+
+# 個人工作交接筆記（本機用，不進 repo）/ Personal work handoff notes (local only, not in the repo)
+HANDOFF.md
