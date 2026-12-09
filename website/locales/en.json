@@ -48,6 +48,7 @@
   },
   "login": {
     "title": "Sign in",
+    "photo": "A site manager in a safety vest checking cement bags and rebar on pallets with a tablet",
     "email": "E-mail",
     "password": "Password",
     "submit": "Sign in",
@@ -924,6 +925,9 @@
       "whyTitle": "Why SiteProof",
       "problem": "Problem",
       "solution": "With SiteProof",
+      "pain1Photo": "A site engineer on the phone, checking a crumpled handwritten delivery slip beside a pile of rebar",
+      "pain2Photo": "A messy stack of mill certificates, test reports and delivery notes on a site office desk",
+      "pain3Photo": "An inspector measuring a bundle of rebar that was just delivered, a tablet in his hand",
       "pain1Title": "Scattered communication",
       "pain1Problem": "Delivery times and changes are agreed by phone and chat, and nobody sees the latest status.",
       "pain1Solution": "Each delivery has one status that the supplier updates, and the messages stay with the delivery.",

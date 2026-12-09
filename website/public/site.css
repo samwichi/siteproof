@@ -198,11 +198,15 @@ p { text-wrap: pretty; }
 /* 導覽列和下面的頁面標題之間留一點空間；上方也留一點，導覽列現在是頁面最上面的東西
    Some room between the navbar and the page heading below it; a little above too, the navbar is now the top of the page */
 .site-navbar { margin-top: .75rem; margin-bottom: 1rem; }
-/* 導覽列裡的 logo（取代原本頁首 90px 高的 logo 與上方的語言切換，頁首從約 215px 變成一條導覽列）：36px 高，寬度照比例
+/* 導覽列裡的 logo（取代原本頁首 90px 高的 logo 與上方的語言切換，頁首從約 215px 變成一條導覽列）：48px 高，寬度照比例
    The logo in the navbar (it replaces the 90px logo header and the language switch above it, so the top of the page is one bar instead of about 215px):
-   36px tall, width in proportion */
+   48px tall, width in proportion */
 .site-brand { display: inline-flex; align-items: center; padding-block: .25rem; }
-.site-brand img { display: block; height: 36px; width: auto; }
+.site-brand img { display: block; height: 48px; width: auto; }   /* 48px：比一行字高很多，品牌在每一頁都看得到 / 48px: well above a line of text, so the brand is seen on every page */
+/* 手機上 logo、訊息、鈴鐺、選單鈕要排在同一列：576px 以下 40px，400px 以下 36px（48px 時選單鈕會掉到第二列）
+   On a phone the logo, messages, bell and menu button share one row: 40px below 576px, 36px below 400px (at 48px the menu button drops to a second row) */
+@media (max-width: 575.98px) { .site-brand img { height: 40px; } }
+@media (max-width: 399.98px) { .site-brand img { height: 36px; } }
 /* On the navy bar the focus frame is white (orange has only 3.3 : 1 there) / 夜藍底上焦點外框改白色 */
 .site-navbar a:focus-visible, .site-navbar button:focus-visible { outline-color: #fff; }
 
@@ -289,6 +293,9 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 .intro .role-system { --role: var(--sp-role-system); }
 .intro-hero { background: linear-gradient(135deg, var(--sp-orange-tint) 0%, #f8f9fa 100%); border: 1px solid var(--sp-orange-tint-border); }
 .intro-hero-text { max-width: 46rem; }
+/* 主視覺的大 logo：桌機 72px 高、手機 52px，和標題之間留 1.5rem / The big logo of the hero: 72px tall on a desktop, 52px on a phone, 1.5rem above the heading */
+.intro-logo { display: block; height: 52px; width: auto; margin-bottom: 1.5rem; }
+@media (min-width: 768px) { .intro-logo { height: 72px; } }
 .intro-title { font-size: calc(1.6rem + 1.5vw); font-weight: 700; line-height: 1.25; text-wrap: balance; }
 @media (min-width: 1200px) { .intro-title { font-size: 2.6rem; } }
 /* 問題用灰、做法用品牌橘 / The problem in grey, what SiteProof does in the brand orange */
@@ -306,7 +313,34 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 .intro-checks { list-style: none; padding-left: 0; }
 .intro-checks li { position: relative; padding-left: 1.75rem; margin-bottom: .5rem; }
 .intro-checks li::before { content: "\F272"; content: "\F272" / ""; font-family: "bootstrap-icons"; position: absolute; left: 0; top: 0; color: var(--role); font-weight: 700; }
-.intro-cta { background: var(--sp-navy); color: #fff; }
+/* 結尾區塊：清晨工地照片當背景，疊一層夜藍漸層（左邊最深放字，右邊露出卡車與塔吊）；字是白色，漸層保證對比
+   手機用裁成卡車那一半的小圖，漸層蓋滿整塊，字置中
+   The call to action: a photo of a site in the morning behind a navy gradient (darkest on the left for the text, the truck and the crane show on the right);
+   the text is white, the gradient keeps the contrast. On a phone a smaller crop of the truck half, the gradient over all of it, the text centred */
+.intro-cta {
+  color: #fff;
+  --bs-heading-color: #fff;                 /* 標題也是白字（全站標題預設夜藍，在夜藍底上會看不見）/ The heading is white too (headings are navy by default, invisible on the navy) */
+  background-color: var(--sp-navy);
+  background-image: linear-gradient(rgba(18, 26, 46, .82), rgba(18, 26, 46, .82)), url("/images/photos/cta-site-sm.webp");
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 768px) {
+  .intro-cta {
+    background-image: linear-gradient(90deg, rgba(18, 26, 46, .95) 0%, rgba(18, 26, 46, .88) 40%, rgba(18, 26, 46, .35) 75%, rgba(18, 26, 46, .2) 100%), url("/images/photos/cta-site.webp");
+    background-position: right center;
+  }
+  .intro-cta > * { max-width: 32rem; }
+}
+/* 痛點卡片上方的情境照：固定 16:9，圖還沒載入時不會跳版 / The scene photos on top of the pain cards: always 16:9, the layout does not jump while they load */
+.intro-photo { aspect-ratio: 16 / 9; object-fit: cover; height: auto; }
+/* 登入與註冊頁旁的直式照片：4:5，最高 34rem，和白色底板同樣的圓角與邊框 / The upright photo beside sign-in and registration: 4:5, at most 34rem tall, the corners and border of the white panels */
+/* 商店分類方塊的照片：固定 3:2，圖還沒載入時不跳版；滑鼠移上時照片微微放大 / The photo of a shop category tile: always 3:2, no jump while it loads; it zooms a little under the mouse */
+.shop-category { overflow: hidden; }
+.shop-category-photo { aspect-ratio: 3 / 2; object-fit: cover; height: auto; transition: transform .3s ease; }
+.shop-category:hover .shop-category-photo, .shop-category:focus-visible .shop-category-photo { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .shop-category-photo { transition: none; } .shop-category:hover .shop-category-photo, .shop-category:focus-visible .shop-category-photo { transform: none; } }
+.auth-photo { display: block; width: 100%; height: auto; max-height: 34rem; aspect-ratio: 4 / 5; object-fit: cover; border-radius: .5rem; border: var(--bs-border-width) solid var(--sp-panel-border); box-shadow: var(--sp-panel-shadow); }
 /* 截圖：細邊框把白底的截圖和頁面分開；角色卡的圖和卡片內容之間一條分隔線
    The screenshots: a thin border sets the white screenshot apart from the page; a line between the picture of a role card and its text */
 .intro-shot { display: block; width: 100%; height: auto; border: var(--bs-border-width) solid var(--bs-border-color); border-radius: var(--bs-border-radius-lg); background: #fff; box-shadow: 0 .25rem .75rem rgba(18, 26, 46, .08); }

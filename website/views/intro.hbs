@@ -7,6 +7,8 @@
   {{!-- 1. 主視覺 / The hero --}}
   <section class="intro-hero rounded-3 p-4 p-md-5 mb-5" aria-labelledby="introTitle">
     <div class="intro-hero-text">
+      {{!-- 大 logo（淺色底版：透明底、夜藍與石板灰字、沒有標語），讓第一次來的人先記住品牌 / A big logo (light version: transparent, navy and slate letters, no tagline), so a first visitor sees the brand first --}}
+      <img class="intro-logo" src="/images/siteproof-logo-light.png" alt="SiteProof" width="580" height="157">
       <h1 id="introTitle" class="intro-title mb-3">{{t "home.intro.title"}}</h1>
       <p class="lead mb-4">{{t "home.intro.lead"}}</p>
       <div class="d-flex flex-wrap gap-2 mb-3">
@@ -54,8 +56,9 @@
     <div class="row row-cols-1 row-cols-md-3 g-4">
       <div class="col">
         <div class="card h-100">
+          {{!-- 情境照（800×450 WebP，捲到這裡才載入）取代原本的小圖示 / A scene photo (800×450 WebP, loaded when scrolled to) instead of the small icon --}}
+          <img class="card-img-top intro-photo" src="/images/photos/why-communication.webp" alt="{{t "home.intro.pain1Photo"}}" width="800" height="450" loading="lazy" decoding="async">
           <div class="card-body">
-            <span class="shop-icon rounded-3 mb-3"><i aria-hidden="true" class="bi bi-chat-dots"></i></span>
             <h3 class="h5">{{t "home.intro.pain1Title"}}</h3>
             <dl class="mb-0">
               <dt class="intro-dt">{{t "home.intro.problem"}}</dt>
@@ -68,8 +71,8 @@
       </div>
       <div class="col">
         <div class="card h-100">
+          <img class="card-img-top intro-photo" src="/images/photos/why-documents.webp" alt="{{t "home.intro.pain2Photo"}}" width="800" height="450" loading="lazy" decoding="async">
           <div class="card-body">
-            <span class="shop-icon rounded-3 mb-3"><i aria-hidden="true" class="bi bi-file-earmark-x"></i></span>
             <h3 class="h5">{{t "home.intro.pain2Title"}}</h3>
             <dl class="mb-0">
               <dt class="intro-dt">{{t "home.intro.problem"}}</dt>
@@ -82,8 +85,8 @@
       </div>
       <div class="col">
         <div class="card h-100">
+          <img class="card-img-top intro-photo" src="/images/photos/why-suppliers.webp" alt="{{t "home.intro.pain3Photo"}}" width="800" height="450" loading="lazy" decoding="async">
           <div class="card-body">
-            <span class="shop-icon rounded-3 mb-3"><i aria-hidden="true" class="bi bi-bar-chart-line"></i></span>
             <h3 class="h5">{{t "home.intro.pain3Title"}}</h3>
             <dl class="mb-0">
               <dt class="intro-dt">{{t "home.intro.problem"}}</dt>
@@ -204,10 +207,12 @@
   </section>
 
   {{!-- 5. 結尾 / The call to action --}}
-  <section class="intro-cta rounded-3 p-4 p-md-5 text-center" aria-labelledby="introCta">
+  {{!-- 背景是清晨工地的照片，左邊疊深藍漸層放字（裝飾用，寫在 CSS，螢幕報讀不念）
+        The background is a photo of a site in the morning, with a navy gradient on the left for the text (decoration, in the CSS, not read by a screen reader) --}}
+  <section class="intro-cta rounded-3 p-4 p-md-5 text-center text-md-start" aria-labelledby="introCta">
     <h2 id="introCta" class="h3">{{t "home.intro.ctaTitle"}}</h2>
     <p class="mb-4">{{t "home.intro.ctaText"}}</p>
-    <div class="d-flex flex-wrap justify-content-center gap-2">
+    <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2">
       <a class="btn btn-primary btn-lg" href="/register"><i aria-hidden="true" class="bi bi-person-plus me-1"></i>{{t "nav.register"}}</a>
       <a class="btn btn-outline-light btn-lg" href="/login"><i aria-hidden="true" class="bi bi-box-arrow-in-right me-1"></i>{{t "nav.signIn"}}</a>
     </div>

@@ -24,9 +24,12 @@
     <div class="row g-3">
       {{#each categories}}
       <div class="col-6 col-lg-3">
-        <a class="shop-tile card h-100 text-decoration-none {{#if chosen}}border-primary border-2{{/if}}" href="/shop?category={{id}}" {{#if chosen}}aria-current="true"{{/if}}>
-          <div class="card-body d-flex align-items-center gap-3">
-            <i aria-hidden="true" class="bi {{icon}} fs-2 text-primary"></i>
+        {{!-- 有照片的分類：照片在上、名稱與數量在下；照片只是裝飾（alt 空白），分類名稱已經寫在下面
+              A category with a photo: the photo on top, the name and the count below; the photo is decoration (empty alt), the name is written below --}}
+        <a class="shop-tile card h-100 text-decoration-none{{#if photo}} shop-category{{/if}} {{#if chosen}}border-primary border-2{{/if}}" href="/shop?category={{id}}" {{#if chosen}}aria-current="true"{{/if}}>
+          {{#if photo}}<img class="card-img-top shop-category-photo" src="{{photo}}" alt="" width="600" height="400" decoding="async">{{/if}}
+          <div class="card-body d-flex align-items-center gap-3{{#if photo}} py-2{{/if}}">
+            {{#unless photo}}<i aria-hidden="true" class="bi {{icon}} fs-2 text-primary"></i>{{/unless}}
             <div>
               <div class="fw-semibold text-body">{{statusLabel name "categories"}}</div>
               <div class="small text-muted">{{materialsText}}</div>

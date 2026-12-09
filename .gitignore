@@ -6,3 +6,6 @@ graphify-out/
 
 # 個人工作交接筆記（本機用，不進 repo）/ Personal work handoff notes (local only, not in the repo)
 HANDOFF.md
+
+# 原始的 AI 生成照片（很大）；網站用的是 website/public/images/photos 裡壓縮過的 WebP / The original AI-made photos (large); the site uses the compressed WebP files in website/public/images/photos
+photo/

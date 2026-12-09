@@ -20,6 +20,10 @@ const OPEN_DELIVERIES = 3;     // the open deliveries shown on the home page
 // An icon for each category of the given data (the materials have no pictures).
 const ICONS = { Labor: 'bi-person-gear', Equipment: 'bi-truck-front', Material: 'bi-bricks', Other: 'bi-box-seam' };
 const icon = name => ICONS[name] || 'bi-box-seam';
+// 四個分類方塊的照片（public/images/photos，600×400 WebP）；不在表裡的分類沒有照片，照舊顯示圖示
+// The photo of each category tile (public/images/photos, 600×400 WebP); a category that is not in the list has no photo and keeps its icon
+const PHOTOS = { Labor: 'cat-labor', Equipment: 'cat-equipment', Material: 'cat-material', Other: 'cat-other' };
+const photo = name => PHOTOS[name] ? '/images/photos/' + PHOTOS[name] + '.webp' : null;
 
 const BADGES = { SCHEDULED: 'secondary', PREPARING: 'info', IN_TRANSIT: 'primary', DELIVERED: 'warning', INSPECTED: 'success' };
 
@@ -49,7 +53,7 @@ async function readCategories(req, chosen) {
          LEFT JOIN (${OFFERS}) o ON o.material_id = m.material_id
          GROUP BY c.category_id, c.category_name
          ORDER BY c.category_id`);
-    return rows.map(c => ({ id: c.id, name: c.name, materials: Number(c.materials), materialsText: req.t('contractor.shop.materials', { n: Number(c.materials) }), icon: icon(c.name), chosen: String(c.id) === chosen }));
+    return rows.map(c => ({ id: c.id, name: c.name, materials: Number(c.materials), materialsText: req.t('contractor.shop.materials', { n: Number(c.materials) }), icon: icon(c.name), photo: photo(c.name), chosen: String(c.id) === chosen }));
 }
 
 // One page of material cards: the popular ones, or those that match the search text and the category. Returns the cards and the pager.
