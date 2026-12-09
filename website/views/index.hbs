@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{title}}</title>
+  {{!-- 搜尋結果與分享連結顯示的說明（跟著介面語言）；還沒有正式網域，所以先不放需要完整網址的 og:image
+       The text shown in a search result and a shared link (in the language of the interface); there is no public domain yet,
+       so og:image, which needs a full URL, is left out for now --}}
+  <meta name="description" content="{{t "shell.description"}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SiteProof">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{t "shell.description"}}">
+  <meta name="theme-color" content="#121a2e">
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <script src="/htmx.min.js"></script>
   <script src="/a11y.js" defer></script>
@@ -24,7 +33,7 @@
        Language switch: a normal form (not boosted); after the cookie is saved the whole page is loaded again. It is above the logo and not in the navbar:
        the navbar is already full on a desktop, and on a phone the switch is visible without opening the menu. --}}
   <form action="/lang" method="post" class="d-flex justify-content-end mt-2">
-    <div class="btn-group btn-group-sm" role="group" aria-label="{{t "lang.label"}}">
+    <div class="btn-group btn-group-sm lang-switch" role="group" aria-label="{{t "lang.label"}}">
       <button name="lang" value="en" lang="en" title="English" class="btn btn-outline-secondary{{#unless isChinese}} active{{/unless}}" aria-pressed="{{#if isChinese}}false{{else}}true{{/if}}">EN</button>
       <button name="lang" value="zh-TW" lang="zh-TW" title="繁體中文" class="btn btn-outline-secondary{{#if isChinese}} active{{/if}}" aria-pressed="{{#if isChinese}}true{{else}}false{{/if}}">中文</button>
     </div>
@@ -32,7 +41,7 @@
   <header class="text-center mb-3">
     {{!-- The logo already contains the name and the tagline, so it replaces the title text. --}}
     <a href="/" hx-boost="true" hx-target="#main">
-      <img src="/images/siteproof-logo.png" alt="{{t "shell.logoAlt"}}" class="img-fluid" style="max-height: 90px;">
+      <img src="/images/siteproof-logo.png" alt="{{t "shell.logoAlt"}}" width="304" height="90" class="img-fluid" style="max-height: 90px;">
     </a>
   </header>
   {{> navbar}}

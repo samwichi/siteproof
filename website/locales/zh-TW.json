@@ -4,7 +4,8 @@
   },
   "shell": {
     "skip": "跳到主要內容",
-    "logoAlt": "SiteProof - 材料交貨與供應商管理"
+    "logoAlt": "SiteProof - 材料交貨與供應商管理",
+    "description": "SiteProof 管理工程材料交貨：從下單、交貨到工地驗收，給承包商、供應商與檢驗員使用。"
   },
   "roles": {
     "CONTRACTOR_PM": "承包商",

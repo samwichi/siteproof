@@ -4,7 +4,8 @@
   },
   "shell": {
     "skip": "Skip to the main content",
-    "logoAlt": "SiteProof - Material Delivery & Supplier Management"
+    "logoAlt": "SiteProof - Material Delivery & Supplier Management",
+    "description": "SiteProof tracks construction material deliveries from the order to the inspection on site, for contractors, suppliers and inspectors."
   },
   "roles": {
     "CONTRACTOR_PM": "Contractor",

@@ -178,6 +178,22 @@ test('the whole page has lang="zh-TW" and a Chinese menu', async t => {
     assert.match(body, /aria-pressed="true">中文</);
 });
 
+// 搜尋結果與分享連結的說明跟著語言；CSS 有壓縮 / The description for search results and shared links follows the language; the CSS is compressed
+test('the page description is in the language of the user, and the CSS is sent compressed', async t => {
+    if (guard(t)) return;
+    const user = new Browser(baseUrl);
+    const english = await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text();
+    assert.match(english, /<meta name="description" content="SiteProof tracks construction material deliveries[^"]*">/);
+    assert.match(english, /<meta property="og:description" content="SiteProof tracks/);
+
+    await choose(user, 'zh-TW', baseUrl + '/');
+    const chinese = await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text();
+    assert.match(chinese, /<meta name="description" content="SiteProof 管理工程材料交貨[^"]*">/);
+
+    const css = await fetch(baseUrl + '/bootstrap.min.css', { headers: { 'Accept-Encoding': 'gzip' } });
+    assert.equal(css.headers.get('content-encoding'), 'gzip');
+});
+
 test('English can be chosen again', async t => {
     if (guard(t)) return;
     const user = new Browser(baseUrl);
