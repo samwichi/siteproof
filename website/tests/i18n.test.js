@@ -218,7 +218,10 @@ test('the search box and the status filter of a list have a visible label', asyn
     await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
     await choose(supplier, 'zh-TW', baseUrl + '/assigned');
     const page = (await supplier.get('/assigned')).body;
-    assert.match(page, /<div class="form-floating">\s*<input class="form-control" type="search" id="listQ"[^>]*>\s*<label for="listQ">用編號、承包商、專案或材料搜尋<\/label>/);
+    assert.match(page, /<div class="form-floating">\s*<input class="form-control" type="search" id="listQ"[^>]*>\s*<label for="listQ">搜尋<\/label>/);
+    // 可搜尋哪些欄位寫在下方，並用 aria-describedby 連到欄位 / What can be searched is written below and tied to the field
+    assert.match(page, /id="listQ"[^>]*aria-describedby="listQHint"/);
+    assert.match(page, /<div class="form-text" id="listQHint">用編號、承包商、專案或材料搜尋<\/div>/);
     assert.match(page, /<select class="form-select" id="listFilterStatus" name="status">/);
     assert.match(page, /<label for="listFilterStatus">依[^<]+篩選<\/label>/);
     assert.doesNotMatch(page, /id="listQ"[^>]*aria-label=/, 'the visible label is the name, no aria-label beside it');
@@ -247,7 +250,7 @@ test('a list in Chinese: search box, filter, clear button and status names', asy
     await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
     await choose(supplier, 'zh-TW', baseUrl + '/documents');
     const page = (await supplier.get('/documents')).body;
-    assert.match(page, /<label for="listQ">[^<]+搜尋<\/label>/);
+    assert.match(page, /<div class="form-text" id="listQHint">[^<]+搜尋<\/div>/);
     assert.match(page, />所有狀態</);
     assert.match(page, /<option value="IN_TRANSIT"\s*>運送中<\/option>/);
     assert.match(page, /清除/);
@@ -265,7 +268,7 @@ test('the shop, a material page and the product table in Chinese', async t => {
     assert.match(shop, /歡迎，Test PM/);
     assert.match(shop, /熱門材料/);
     assert.match(shop, /我未完成的交貨/);
-    assert.match(shop, /placeholder="搜尋材料或供應商"/);
+    assert.match(shop, /<div class="form-text" id="shopQHint">搜尋材料或供應商<\/div>/);
     assert.match(shop, /<div class="fw-semibold text-body">材料<\/div>/, 'the category name is translated');
     assert.match(shop, /0 項材料/, 'the count of a category, with n');
     assert.doesNotMatch(shop, /Popular materials|My open deliveries|Welcome/);
@@ -283,7 +286,7 @@ test('the shop, a material page and the product table in Chinese', async t => {
     const catalog = (await pm.get('/catalog')).body;
     assert.match(catalog, /<h1 class="h2">找商品<\/h1>/);
     assert.match(catalog, /<strong>下單<\/strong>/);
-    assert.match(catalog, /placeholder="用材料、供應商或備註搜尋"/);
+    assert.match(catalog, /id="listQHint">用材料、供應商或備註搜尋</);
     assert.match(catalog, />所有類別</);
     assert.match(catalog, /<option value="1"\s*>材料<\/option>/);
     assert.match(catalog, /供應商評分/);
@@ -299,7 +302,7 @@ test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
 
     const list = (await pm.get('/rfqs')).body;
     assert.match(list, /<h1 class="h2">詢價單<\/h1>/);
-    assert.match(list, /placeholder="用編號、標題或工程專案搜尋"/);
+    assert.match(list, /id="listQHint">用編號、標題或工程專案搜尋</);
     assert.match(list, /交貨日/);
     assert.match(list, /目前還沒有詢價單。/);
     assert.doesNotMatch(list, /Requests for quotation|New RFQ/);

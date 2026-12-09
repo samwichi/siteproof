@@ -7,17 +7,18 @@
 <form id="listForm" class="row g-2 mb-3" action="{{list.path}}" method="get"
       hx-get="{{list.path}}" hx-target="#list" hx-select="#list" hx-swap="outerHTML" hx-push-url="true"
       hx-trigger="input delay:300ms, submit" hx-sync="this:replace">
-  {{!-- 浮動標籤：欄位說明一直看得到（輸入後縮到左上角），不會像 placeholder 一打字就消失；label 也是螢幕閱讀器念的名稱
-        Floating labels: the description of a field stays visible (it moves to the top left when the user types) instead of vanishing
-        like a placeholder; the label is also the name read by screen readers --}}
+  {{!-- 浮動標籤只寫「搜尋」；可搜尋哪些欄位寫在下方小字，長句子才不會被截成「…」（aria-describedby 讓螢幕閱讀器也念得到）
+        The floating label says only "Search"; what can be searched is written below, so a long sentence is not cut off with "..."
+        (aria-describedby lets screen readers read it too) --}}
   <div class="{{#if list.filters.length}}col-lg-4{{else}}col-md-6{{/if}}">
     <div class="input-group">
       <span class="input-group-text"><i aria-hidden="true" class="bi bi-search"></i></span>
       <div class="form-floating">
-        <input class="form-control" type="search" id="listQ" name="q" value="{{list.q}}" placeholder="{{placeholder}}">
-        <label for="listQ">{{placeholder}}</label>
+        <input class="form-control" type="search" id="listQ" name="q" value="{{list.q}}" placeholder="{{t "list.search"}}" aria-describedby="listQHint">
+        <label for="listQ">{{t "list.search"}}</label>
       </div>
     </div>
+    <div class="form-text" id="listQHint">{{placeholder}}</div>
   </div>
   {{#if list.hasStatus}}
   <div class="{{#if list.filters.length}}col-6 col-lg-2{{else}}col-md-4{{/if}}">
@@ -43,9 +44,9 @@
     </div>
   </div>
   {{/each}}
-  {{!-- h-100：清除鈕跟浮動標籤的欄位一樣高 / h-100: the clear button is as tall as the fields with floating labels --}}
+  {{!-- list-clear：清除鈕固定跟浮動標籤的欄位一樣高（public/site.css）/ list-clear: the clear button is always as tall as the fields with floating labels (public/site.css) --}}
   <div class="{{#if list.filters.length}}col-6 col-lg-2{{else}}col-md-2{{/if}}">
-    <a class="btn btn-outline-secondary w-100 h-100 d-flex align-items-center justify-content-center gap-1" href="{{list.path}}" hx-boost="true" hx-target="#main">
+    <a class="btn btn-outline-secondary list-clear w-100 d-flex align-items-center justify-content-center gap-1" href="{{list.path}}" hx-boost="true" hx-target="#main">
       <i aria-hidden="true" class="bi bi-x-circle"></i> {{t "list.clear"}}
     </a>
   </div>
