@@ -4,8 +4,8 @@
     {{#if user}}
     {{!-- On a phone the menu is folded, so the messages and the bell are shown next to its button (without the automatic refresh). --}}
     <div class="d-flex d-lg-none align-items-center ms-auto me-2">
-      {{#if user.canMessage}}<a class="nav-link px-2" href="/messages" title="{{t "nav.messages"}}"><i aria-hidden="true" class="bi bi-chat-dots fs-5"></i><span class="visually-hidden">{{t "nav.messages"}}</span></a>{{/if}}
-      <a class="nav-link px-2 position-relative" href="/notifications" title="{{t "nav.notifications"}}"><i aria-hidden="true" class="bi bi-bell fs-5"></i><span class="visually-hidden">{{t "nav.notifications"}}</span>{{#if unread}}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{unread}}<span class="visually-hidden"> {{t "nav.newNotifications"}}</span></span>{{/if}}</a>
+      {{#if user.canMessage}}<a class="nav-link nav-icon px-2" href="/messages" title="{{t "nav.messages"}}"><i aria-hidden="true" class="bi bi-chat-dots fs-5"></i><span class="visually-hidden">{{t "nav.messages"}}</span></a>{{/if}}
+      <a class="nav-link nav-icon px-2 position-relative" href="/notifications" title="{{t "nav.notifications"}}"><i aria-hidden="true" class="bi bi-bell fs-5"></i><span class="visually-hidden">{{t "nav.notifications"}}</span>{{#if unread}}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{unread}}<span class="visually-hidden"> {{t "nav.newNotifications"}}</span></span>{{/if}}</a>
     </div>
     {{/if}}
     <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="{{t "nav.toggle"}}">

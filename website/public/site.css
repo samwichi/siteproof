@@ -49,9 +49,11 @@
   --bs-pagination-active-bg: var(--sp-orange); --bs-pagination-active-border-color: var(--sp-orange);
 }
 
-/* Form fields: orange glow and checked boxes / 表單欄位：橘色光暈與勾選 */
+/* Form fields: orange glow and checked boxes / 表單欄位：橘色光暈與勾選
+   邊框用深橘（白底 5.2:1），原本的淡橘 #e9a383 只有約 1.5:1，鍵盤使用者看不出焦點在哪一格
+   The border is the dark orange (5.2 : 1 on white); the light #e9a383 had only about 1.5 : 1, so keyboard users could not see which field had the focus */
 .form-control:focus, .form-select:focus, .form-check-input:focus {
-  border-color: #e9a383; box-shadow: 0 0 0 .25rem rgba(var(--sp-orange-rgb), .25);
+  border-color: var(--sp-orange); box-shadow: 0 0 0 .25rem rgba(var(--sp-orange-rgb), .25);
 }
 .form-check-input:checked { background-color: var(--sp-orange); border-color: var(--sp-orange); }
 
@@ -73,6 +75,11 @@
    From 1200px the text of a navbar item never breaks (one row); narrower, English does not fit, so it still breaks and the account menu stays on screen */
 @media (min-width: 1200px) { .site-navbar .navbar-nav .nav-link, .site-navbar .navbar-brand { white-space: nowrap; } }
 .site-navbar .nav-link:hover, .site-navbar .nav-link:focus-visible { color: var(--bs-navbar-hover-color); }
+/* 手機上選單收起時的訊息、鈴鐺圖示（views/navbar.hbs）：每個至少 44px，手指才不會按到隔壁那個
+   The messages and bell icons beside the folded menu on a phone (views/navbar.hbs): each at least 44px, so a thumb does not hit the one beside it */
+.site-navbar .nav-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+/* 導覽列和下面的頁面標題之間留一點空間 / Some room between the navbar and the page heading below it */
+.site-navbar { margin-bottom: 1rem; }
 /* On the navy bar the focus frame is white (orange has only 3.3 : 1 there) / 夜藍底上焦點外框改白色 */
 .site-navbar a:focus-visible, .site-navbar button:focus-visible { outline-color: #fff; }
 

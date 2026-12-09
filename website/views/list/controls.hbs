@@ -7,32 +7,45 @@
 <form id="listForm" class="row g-2 mb-3" action="{{list.path}}" method="get"
       hx-get="{{list.path}}" hx-target="#list" hx-select="#list" hx-swap="outerHTML" hx-push-url="true"
       hx-trigger="input delay:300ms, submit" hx-sync="this:replace">
+  {{!-- 浮動標籤：欄位說明一直看得到（輸入後縮到左上角），不會像 placeholder 一打字就消失；label 也是螢幕閱讀器念的名稱
+        Floating labels: the description of a field stays visible (it moves to the top left when the user types) instead of vanishing
+        like a placeholder; the label is also the name read by screen readers --}}
   <div class="{{#if list.filters.length}}col-lg-4{{else}}col-md-6{{/if}}">
     <div class="input-group">
       <span class="input-group-text"><i aria-hidden="true" class="bi bi-search"></i></span>
-      <input class="form-control" type="search" name="q" value="{{list.q}}" placeholder="{{placeholder}}" aria-label="{{t "list.search"}}">
+      <div class="form-floating">
+        <input class="form-control" type="search" id="listQ" name="q" value="{{list.q}}" placeholder="{{placeholder}}">
+        <label for="listQ">{{placeholder}}</label>
+      </div>
     </div>
   </div>
   {{#if list.hasStatus}}
   <div class="{{#if list.filters.length}}col-6 col-lg-2{{else}}col-md-4{{/if}}">
-    <select class="form-select" name="status" aria-label="{{t "list.filterBy" label=list.filterLabel}}">
-      {{#each list.statusOptions}}
-        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
+    <div class="form-floating">
+      <select class="form-select" id="listFilterStatus" name="status">
+        {{#each list.statusOptions}}
+          <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+      </select>
+      <label for="listFilterStatus">{{t "list.filterBy" label=list.filterLabel}}</label>
+    </div>
   </div>
   {{/if}}
   {{#each list.filters}}
   <div class="col-6 col-lg-2">
-    <select class="form-select" name="{{name}}" aria-label="{{t "list.filterBy" label=label}}">
-      {{#each options}}
-        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
+    <div class="form-floating">
+      <select class="form-select" id="listFilter-{{name}}" name="{{name}}">
+        {{#each options}}
+          <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+      </select>
+      <label for="listFilter-{{name}}">{{t "list.filterBy" label=label}}</label>
+    </div>
   </div>
   {{/each}}
+  {{!-- h-100：清除鈕跟浮動標籤的欄位一樣高 / h-100: the clear button is as tall as the fields with floating labels --}}
   <div class="{{#if list.filters.length}}col-6 col-lg-2{{else}}col-md-2{{/if}}">
-    <a class="btn btn-outline-secondary w-100" href="{{list.path}}" hx-boost="true" hx-target="#main">
+    <a class="btn btn-outline-secondary w-100 h-100 d-flex align-items-center justify-content-center gap-1" href="{{list.path}}" hx-boost="true" hx-target="#main">
       <i aria-hidden="true" class="bi bi-x-circle"></i> {{t "list.clear"}}
     </a>
   </div>

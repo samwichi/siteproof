@@ -194,6 +194,36 @@ test('the page description is in the language of the user, and the CSS is sent c
     assert.equal(css.headers.get('content-encoding'), 'gzip');
 });
 
+// 重新整理首頁：承包商、供應商的外框要再用 HTMX 拿商城／供應商中心，其他角色直接是歡迎文字
+// Reloading Home: for a contractor or a supplier the shell asks HTMX for the shop / seller center; the other roles get the welcome text at once
+test('a reload of Home loads the shop or the seller center for a contractor or a supplier', async t => {
+    if (guard(t)) return;
+    const shell = async email => {
+        const user = new Browser(baseUrl);
+        await user.login(email, testDatabase.PASSWORD);
+        return (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text();
+    };
+    const loadsHome = /<main id="main" tabindex="-1"\s+hx-trigger="load" hx-get="\/"/;
+    assert.match(await shell('pm@test.example.com'), loadsHome, 'contractor');
+    assert.match(await shell('supplier@test.example.com'), loadsHome, 'supplier');
+    const inspector = await shell('inspector@test.example.com');
+    assert.doesNotMatch(inspector, loadsHome, 'the inspector keeps the welcome text');
+    assert.match(inspector, /<h1 class="h2">Welcome, /);
+});
+
+// 列表的搜尋框與篩選有看得見的標籤（浮動標籤），標籤就是欄位的名稱 / The search box and the filters of a list have a visible label (floating label), which is the name of the field
+test('the search box and the status filter of a list have a visible label', async t => {
+    if (guard(t)) return;
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/assigned');
+    const page = (await supplier.get('/assigned')).body;
+    assert.match(page, /<div class="form-floating">\s*<input class="form-control" type="search" id="listQ"[^>]*>\s*<label for="listQ">用編號、承包商、專案或材料搜尋<\/label>/);
+    assert.match(page, /<select class="form-select" id="listFilterStatus" name="status">/);
+    assert.match(page, /<label for="listFilterStatus">依[^<]+篩選<\/label>/);
+    assert.doesNotMatch(page, /id="listQ"[^>]*aria-label=/, 'the visible label is the name, no aria-label beside it');
+});
+
 test('English can be chosen again', async t => {
     if (guard(t)) return;
     const user = new Browser(baseUrl);
@@ -217,7 +247,7 @@ test('a list in Chinese: search box, filter, clear button and status names', asy
     await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
     await choose(supplier, 'zh-TW', baseUrl + '/documents');
     const page = (await supplier.get('/documents')).body;
-    assert.match(page, /aria-label="搜尋"/);
+    assert.match(page, /<label for="listQ">[^<]+搜尋<\/label>/);
     assert.match(page, />所有狀態</);
     assert.match(page, /<option value="IN_TRANSIT"\s*>運送中<\/option>/);
     assert.match(page, /清除/);
@@ -554,7 +584,7 @@ test('Administrator in Chinese: companies, one company, all users and all produc
     const users = (await admin.get('/admin/users')).body;
     assert.match(users, /<h1 class="h2">所有使用者<\/h1>/);
     assert.match(users, />所有角色<\/option>/);
-    assert.match(users, /aria-label="依角色篩選"/);
+    assert.match(users, /<label for="listFilter[\w-]+">依角色篩選<\/label>/);
     assert.match(users, /<td class="text-nowrap">檢驗員<\/td>/);
     assert.doesNotMatch(users, /Everybody who has an account|All roles|>Inspector<\/td>/);
 

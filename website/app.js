@@ -99,6 +99,12 @@ app.get('/', (req, res, next) => {
     else if (req.get('HX-Request')) {
         res.render('home');
     }
+    // 承包商、供應商重新整理或直接打開首頁：跟其他頁一樣，外框載入後再用 HTMX 拿商城／供應商中心（上面的分支），不然會看到別的角色用的歡迎文字
+    // A contractor or a supplier reloads or opens the Home page: like every other page, the shell then asks HTMX for the shop / seller center
+    // (the branches above); otherwise they would see the welcome text of the other roles
+    else if (res.locals.isContractor || res.locals.isSupplier) {
+        res.render('index', { title: 'SiteProof', where: '/' });
+    }
     else {
         res.render('index', { title: 'SiteProof' });
     }
