@@ -372,10 +372,12 @@
     "closedCancelled": "這張詢價單已結束：承包商已取消。",
     "closedDecided": "這張詢價單已結束：已過截止日，或承包商已決定。",
     "requestOf": "{name} 的詢價內容",
-    "project": "工程專案：",
-    "wanted": "希望交貨時間：",
-    "lastDay": "報價截止日：",
-    "contractorNote": "承包商備註：",
+    "fields": {
+      "project": "工程專案",
+      "wanted": "交貨時段",
+      "lastDay": "截止日",
+      "contractorNote": "備註"
+    },
     "yours": "你的報價",
     "total": "總價 NT$ {total}",
     "pricesCaption": "你報價的單價",
@@ -471,10 +473,12 @@
       "confirmSendOne": "確定把詢價單 #{id} 送給 {n} 家供應商嗎？送出後就不能再修改或刪除。",
       "confirmSendMany": "確定把詢價單 #{id} 送給 {n} 家供應商嗎？送出後就不能再修改或刪除。",
       "confirmCancel": "確定取消詢價單 #{id} 嗎？供應商會看到它已取消，之後也不能再接受任何報價單。",
-      "projectColon": "工程專案：",
-      "wantedColon": "希望交貨時段：",
-      "dueColon": "報價截止日：",
-      "noteLabel": "備註：",
+      "fields": {
+        "project": "工程專案",
+        "wanted": "交貨時段",
+        "due": "截止日",
+        "note": "備註"
+      },
       "createdBy": "建立者：{name}",
       "sendHelp": "至少加入一項材料、邀請一家供應商，才能送出。",
       "materialsTitle": "材料（{n}）",

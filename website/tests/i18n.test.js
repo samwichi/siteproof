@@ -430,6 +430,9 @@ test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
     assert.match(detail, /aria-label="Rebar SD420 的數量（ton）"/, 'the material name and unit are user data');
     assert.match(detail, /至少加入一項材料、邀請一家供應商，才能送出。/);
     assert.doesNotMatch(detail, /This is a draft|Invited suppliers|General data/);
+    // 欄位是兩欄，名稱不加冒號 / The fields in two columns, names without a colon
+    assert.match(detail, /<dt>截止日<\/dt><dd class="detail-number">2099-01-05<\/dd>/);
+    assert.doesNotMatch(detail, /<dt>[^<]*[：:]<\/dt>/);
 
     // 邀請供應商的下拉選單（HTMX 單獨載入的片段）/ The supplier options (a part that HTMX loads on its own)
     const options = (await pm.get('/rfqs/' + id + '/suppliers?q=Test')).body;
@@ -443,6 +446,13 @@ test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
     assert.match((await pm.post('/rfqs/' + id + '/send')).body, /發出詢價單前，請至少邀請一家供應商。/);
     assert.match((await pm.post('/rfqs/' + id + '/suppliers', { org_id: '90000202' })).body, /已邀請 Test Supplier。/);
     assert.match((await pm.post('/rfqs/' + id + '/send')).body, new RegExp('詢價單 #' + id + ' 已發給 1 家供應商，報價截止日為 2099-01-05。'));
+    // 受邀的供應商看到的詢價內容：同樣的兩欄欄位 / What the invited supplier sees: the same two-column fields
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/quotations/' + id);
+    const request = (await supplier.get('/quotations/' + id)).body;
+    assert.match(request, /<dt>交貨時段<\/dt><dd class="detail-number">/);
+    assert.doesNotMatch(request, /<dt>[^<]*[：:]<\/dt>/);
     assert.match((await pm.post('/rfqs/' + id + '/cancel')).body, new RegExp('詢價單 #' + id + ' 已取消。'));
 });
 
@@ -681,7 +691,8 @@ test('Administrator in Chinese: companies, one company, all users and all produc
     assert.doesNotMatch(home, /Welcome|in the menu/);
 
     const company = (await admin.get('/admin/companies/90000202')).body;
-    assert.match(company, /<dt class="col-sm-4">類型<\/dt><dd class="col-sm-8">供應商<\/dd>/);
+    assert.match(company, /<div><dt>類型<\/dt><dd>供應商<\/dd><\/div>/);
+    assert.doesNotMatch(company, /<dt>[^<]*[：:]<\/dt>/, 'field names without a colon');
     assert.match(company, /另有 1 家公司同名<\/h2>/);
     assert.match(company, /<h2 class="h5">審核<\/h2>/);
     assert.match(company, /停用這家公司/);

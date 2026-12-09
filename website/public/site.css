@@ -423,6 +423,11 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 :lang(zh-TW) .detail-fields > div { grid-template-columns: 5.5rem 1fr; }
 .detail-fields dt { font-weight: 400; color: var(--bs-secondary-color); }
 .detail-fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+/* 欄位清單下面的附註（例如詢價單的建立者）：小字灰色，和欄位同樣的內距與分隔線
+   A note under the field list (such as who created the RFQ): small grey text, the same padding and line as the fields */
+.detail-fields-footer {
+  padding: .5rem 1rem; border-top: var(--bs-border-width) solid var(--sp-panel-border); font-size: .875rem; color: var(--bs-secondary-color);
+}
 .detail-number { font-variant-numeric: tabular-nums; }
 .detail-amount { font-weight: 600; }
 /* 手機（直排）時名稱欄固定寬，時間才對齊成一欄；欄位名稱欄窄一點，留給值
