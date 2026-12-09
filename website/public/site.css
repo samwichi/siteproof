@@ -82,6 +82,17 @@
 /* 手機上選單收起時的訊息、鈴鐺圖示（views/navbar.hbs）：每個至少 44px，手指才不會按到隔壁那個
    The messages and bell icons beside the folded menu on a phone (views/navbar.hbs): each at least 44px, so a thumb does not hit the one beside it */
 .site-navbar .nav-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+/* 選單收起時（992px 以下，手機與平板）：「首頁」、選單鈕、選單裡每一項、帳號選單至少 44px 高（原本 40px，帳號只有 24px）
+   While the menu is folded (below 992px, phones and tablets): Home, the menu button, every item of the menu and the account menu are at least 44px tall
+   (they were 40px, the account only 24px) */
+@media (max-width: 991.98px) {
+  .site-navbar .navbar-brand { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; }
+  .site-navbar .navbar-toggler { min-width: 44px; min-height: 44px; }
+  .site-navbar .navbar-collapse .nav-link { display: flex; align-items: center; gap: .25rem; min-height: 44px; }
+  .site-navbar .dropdown-item { min-height: 44px; display: flex; align-items: center; gap: .25rem; }
+  /* 沒登入時選單裡的「註冊」「登入」（btn-sm，原本 31px）/ Register and Sign in in the menu when nobody is signed in (btn-sm, they were 31px) */
+  .site-navbar .navbar-collapse .btn { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; }
+}
 /* 導覽列和下面的頁面標題之間留一點空間 / Some room between the navbar and the page heading below it */
 .site-navbar { margin-bottom: 1rem; }
 /* On the navy bar the focus frame is white (orange has only 3.3 : 1 there) / 夜藍底上焦點外框改白色 */
