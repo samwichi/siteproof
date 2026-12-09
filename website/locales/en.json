@@ -971,7 +971,8 @@
       "demoTitle": "Try the demo",
       "demoLead": "This website runs in demo mode with sample data. Sign in with one of these accounts to see each role.",
       "demoPassword": "Password of all of them:",
-      "demoSignIn": "Sign in as {role}"
+      "demoSignIn": "Sign in as {role}",
+      "shotOpen": "(opens the picture at full size in a new tab)"
     }
   },
   "messages": {

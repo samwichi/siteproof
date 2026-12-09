@@ -971,7 +971,8 @@
       "demoTitle": "試用示範帳號",
       "demoLead": "這個網站目前是示範模式，資料都是範例資料。用下面任一個帳號登入，就能看到各角色的畫面。",
       "demoPassword": "密碼都是：",
-      "demoSignIn": "以{role}身分登入"
+      "demoSignIn": "以{role}身分登入",
+      "shotOpen": "（在新分頁開啟原尺寸圖片）"
     }
   },
   "messages": {

@@ -243,6 +243,10 @@ test('Home without signing in is the intro page, in both languages', async t => 
         const shots = [...body.matchAll(/<img class="[^"]*intro[^"]*" src="\/images\/intro\/([a-z]+)-([a-zA-Z-]+)\.webp"[^>]* alt="([^"]+)"/g)];
         assert.deepEqual(shots.map(s => s[1]), ['hero', 'contractor', 'supplier', 'inspector'], 'four screenshots: ' + where);
         for (const s of shots) assert.equal(s[2], words.lang, 'language of ' + s[1] + ': ' + where);
+        // 每張截圖都能點開原圖（新分頁、不經 HTMX）/ Each screenshot opens the full-size picture (new tab, not through HTMX)
+        const links = [...body.matchAll(/<a class="intro-zoom[^"]*" href="([^"]+)" target="_blank" rel="noopener" hx-boost="false"><img [^>]*src="([^"]+)"/g)];
+        assert.equal(links.length, 4, 'four zoom links: ' + where);
+        for (const l of links) assert.equal(l[1], l[2], 'link to the same picture: ' + where);
         return shots.map(s => s[0].match(/src="([^"]+)"/)[1]);
     };
     const english = { title: 'Every material delivery, from schedule to acceptance, in one record', step6: 'Complete and rate', lang: 'en' };
