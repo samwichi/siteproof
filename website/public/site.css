@@ -187,6 +187,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 .intro-checks li { position: relative; padding-left: 1.75rem; margin-bottom: .5rem; }
 .intro-checks li::before { content: "\F272"; content: "\F272" / ""; font-family: "bootstrap-icons"; position: absolute; left: 0; top: 0; color: var(--role); font-weight: 700; }
 .intro-cta { background: var(--sp-navy); color: #fff; }
+/* 截圖：細邊框把白底的截圖和頁面分開；角色卡的圖和卡片內容之間一條分隔線
+   The screenshots: a thin border sets the white screenshot apart from the page; a line between the picture of a role card and its text */
+.intro-shot { display: block; width: 100%; height: auto; border: var(--bs-border-width) solid var(--bs-border-color); border-radius: var(--bs-border-radius-lg); background: #fff; box-shadow: 0 .25rem .75rem rgba(18, 26, 46, .08); }
+.intro-card-shot { height: auto; border-bottom: var(--bs-border-width) solid var(--bs-border-color); }
 
 /* Text selection in the brand tint / 選取文字用品牌淺色 */
 ::selection { background: #f6c9b3; color: #212529; }
