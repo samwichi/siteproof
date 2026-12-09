@@ -261,7 +261,7 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 - **Primary：** 加深工地橘實心，用在搜尋、儲存、一般送出、登入，以及**新增**（New delivery、New document、New RFQ、Create project、Add、Invite、Appoint）。新增不是「讓流程往前走」，所以不用綠色；綠色是 COMPLETED 等狀態的顏色，留給推進流程的動作。
 - **編輯（鉛筆）：** 一律用 `btn-outline-primary`（橘色外框）。它常緊貼著紅色實心的刪除鈕，兩顆都實心時深橘和紅在手機上太像、容易按錯，所以實心紅只留給刪除。
 - **Danger：** 紅色實心，用在刪除、退回、拒絕。需要確認的破壞性動作才用實心，次要的用 `btn-outline-danger`。
-- **Outline：** `btn-outline-primary` 和 `btn-outline-secondary` 用在次要動作（例如商店側欄的「新的報價請求」「改用表格看全部商品」）。
+- **Outline：** `btn-outline-primary` 和 `btn-outline-secondary` 用在次要動作（例如商店側欄的「新的報價請求」「改用表格看全部商品」）。灰色外框用深一階的 #5c636a，不用 Bootstrap 原本的 #6c757d：後者在淡灰頁面底只有 4.34:1，不到 AA。
 - **Size:** 表格列裡的按鈕一律用 `btn-sm`（全站 59 處）。
 - **Hover / Focus:** 顏色加深（橘色按鈕換成 `primary-hover`）；所有可聚焦元素在鍵盤聚焦時都有 3px 的橘色外框，外框距離元素 2px（導覽列上改白色）。
 - **導覽列上的按鈕：** 夜藍底上的「Sign out」「Register」用白色外框按鈕（`btn-outline-light`）。
