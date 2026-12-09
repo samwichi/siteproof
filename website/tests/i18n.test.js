@@ -768,6 +768,19 @@ test('a notification about a delivery is shown in Chinese to a Chinese user and 
     assert.match((await supplier.get('/notifications')).body, new RegExp('Test Contractor 建立了新的交貨 #' + delivery.id + '：Rebar SD420，用於 Test Tower。'));
 });
 
+// 螢幕閱讀器念的列表筆數依使用者的語言 / The count of a list that screen readers read is in the language of the user
+test('the hidden count of a list for screen readers is in the language of the user', async t => {
+    if (guard(t)) return;
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    assert.match((await supplier.get('/notifications')).body, /id="listStatus"[^>]*data-one="\{n\} result" data-many="\{n\} results"/);
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    assert.match((await supplier.get('/notifications')).body, /id="listStatus"[^>]*data-one="共 \{n\} 筆結果" data-many="共 \{n\} 筆結果"/);
+    // a11y.js 不再寫死英文 / a11y.js has no English text of its own any more, except the fallback
+    const script = fs.readFileSync(path.join(__dirname, '..', 'public', 'a11y.js'), 'utf8');
+    assert.match(script, /status\.dataset\.one/);
+});
+
 // 通知頁用中文關鍵字搜尋（通知存英文）/ Searching the notifications with Chinese words (they are stored in English)
 test('the notifications are found with the words the user sees, in Chinese or in English', async t => {
     if (guard(t)) return;

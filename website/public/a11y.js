@@ -61,7 +61,10 @@
         const list = document.querySelector('#list');
         const status = document.querySelector('#listStatus');
         if (list && status && list.dataset.count !== undefined && target && target.id === 'list') {
-            status.textContent = list.dataset.count + (list.dataset.count === '1' ? ' result' : ' results');
+            // 文字來自 list/controls.hbs 的 data-one／data-many（使用者的語言）/ The text comes from data-one / data-many of list/controls.hbs (the language of the user)
+            const count = list.dataset.count;
+            const text = (count === '1' ? status.dataset.one : status.dataset.many) || (count === '1' ? '{n} result' : '{n} results');
+            status.textContent = text.replace('{n}', count);
         }
     });
 })();

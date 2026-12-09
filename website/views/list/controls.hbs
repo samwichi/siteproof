@@ -1,7 +1,9 @@
 {{!-- The search box and the status filter of a list. It is outside <div id="list">, so the cursor stays in the box while the list is replaced.
       Parameter: placeholder. --}}
 {{!-- A hidden message that screen readers read after each update of the list (see public/a11y.js). --}}
-<div id="listStatus" class="visually-hidden" role="status" aria-live="polite"></div>
+{{!-- 筆數的文字依使用者的語言，{n} 由 a11y.js 填入 / The text of the count is in the language of the user; a11y.js fills in {n} --}}
+<div id="listStatus" class="visually-hidden" role="status" aria-live="polite"
+     data-one="{{t "list.resultsOne"}}" data-many="{{t "list.resultsMany"}}"></div>
 <form id="listForm" class="row g-2 mb-3" action="{{list.path}}" method="get"
       hx-get="{{list.path}}" hx-target="#list" hx-select="#list" hx-swap="outerHTML" hx-push-url="true"
       hx-trigger="input delay:300ms, submit" hx-sync="this:replace">
