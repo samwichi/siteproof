@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "bootstrap-icons",
+        "createdAt": "2026-12-09T03:53:57.632Z",
+        "reason": "Claude: icon font already loaded site-wide via bootstrap-icons.min.css; used only for the check mark of .intro-checks (site.css L158), not a text typeface"
+      }
+    ]
+  }
+}
