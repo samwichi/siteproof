@@ -1,0 +1,6 @@
+# graphify 建圖時要略過的路徑（gitignore 語法）/ Paths graphify skips when building the graph (gitignore syntax)
+
+# 外部的 impeccable 設計 skill，不是 SiteProof 的程式碼，放進圖譜只會干擾查詢
+# The vendored impeccable design skill is not SiteProof code; in the graph it only adds noise to queries
+/.claude/skills/impeccable/
+/.agents/skills/impeccable/
