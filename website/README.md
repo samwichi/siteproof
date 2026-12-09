@@ -210,7 +210,16 @@ Rules:
 ## 2.17 Language (EN / 中文 at the top of every page)
 
 * The texts are in `locales/en.json` and `locales/zh-TW.json`; templates use `{{t "key"}}`, routes use `req.t('key')`. The choice is kept in the cookie `lang` (English by default). A text without a translation is shown in English.
-* Translated so far: the menu, the sign in, the supplier pages and Supplier ratings. The terms follow `locales/GLOSSARY.md`.
+* Every page is translated, also the notifications, the system notes of the delivery history and the hidden texts for screen readers. The terms follow `locales/GLOSSARY.md`.
+* `tests/i18n.test.js` checks that both files have the same keys and placeholders and that every key used in a template or a route exists.
+* Chinese gets its own line height (1.7) and letter spacing in `public/site.css`.
+
+## 2.18 Intro page (Home of a visitor who is not signed in)
+
+* `views/intro.hbs`, shown by `/` when nobody is signed in. From the top: the big logo, the heading and the links to register and sign in, a screenshot of a completed delivery; the demo accounts (only in demo mode, see section 2); **Why SiteProof** (three problems with a photo each); the **six steps** of the closed loop in the colors of the roles; what each **role** does, with a screenshot; and a last call to register.
+* The screenshots are in `public/images/intro/`, one per language (`hero-en.webp`, `hero-zh-TW.webp`, ...); a click opens the picture at full size in a new tab.
+* The photos are in `public/images/photos/` (WebP, made with an AI image generator); the original PNGs stay outside git (`photo/` is in `.gitignore`). Where photos may be used is written in `DESIGN.md` (section Imagery): only on the intro page, the sign in and registration pages and the shop categories, never on the pages where the work is done.
+* No database change.
 
 ## 3. Folders
 
@@ -302,6 +311,9 @@ Each member works in his own branch (for example `feature/delivery-crud`). After
 - `public/a11y.js` moves the focus after HTMX changes the page (HTMX does not do it like a normal page load): to the page title after a menu click, back to the same row after a form is saved or cancelled, to the same column header after sorting, to the list after a page number click. A hidden `role="status"` message tells screen readers how many results a list has after a search.
 - `public/site.css`: darker star colour (contrast), clear focus frame.
 - Check: axe-core (WCAG 2.x A/AA rules) on all pages of the three roles, including the open inline forms: 0 violations.
+- Phone: every page works at 390 px wide without sideways scrolling; buttons, page numbers and form fields are at least 44 px high.
+- Contrast: the colors of `public/site.css` reach WCAG AA on the light grey page and on the white panels (for example the grey outline buttons use `#5c636a`, see `DESIGN.md`).
+- Check on 2026-12-09: a design audit of all 26 pages (5 roles and the pages without sign in) at 1280 px and 390 px, and 11 pages in Chinese: no open issue.
 
 ## Automated tests
 
@@ -325,6 +337,7 @@ npm test
 | `tests/i18n.test.js` | The two languages: both translation files have the same keys and placeholders, every key used in a template or a route exists, every status code has a name; the switch EN / 中文 keeps the page and only accepts a path of the website | for the language switch |
 | `tests/closedLoop.test.js` | The whole closed loop through the real routes: create, status steps, document upload, inspection with retention, rating, history, notifications; and what must be refused at each step | yes |
 | `tests/registration.test.js` | Demo steps 1 to 4: a supplier company registers with a proof document, the administrator approves (or rejects with a reason), a person registers for the company and its company account approves, the new supplier lists, unlists and lists again a product that contractors find; and what must be refused at each step (wrong values, wrong role or company type, another company) | yes |
+| `tests/views.test.js` | The templates: every element that updates itself on a timer (the bell, the messages of a conversation) has its own loading mark and replaces only itself (otherwise the navbar could disappear) | no |
 | `tests/rfq.test.js` | Demo steps 5 to 7: draft RFQ with materials and invited suppliers, send, quotations (send, change, withdraw), comparison (cheapest first), acceptance that creates one SCHEDULED delivery per material, notifications; cancel, the last day for the quotations (boundary), delete of a draft; and what must be refused at each step | yes |
 
 The tests that need MySQL use their own database **`siteproof_test`**, made again from `database/01_schema.sql` at every run, so the data of the website are never changed. The database user of `config.js` needs the right to create it (once, as root in the MySQL container):
