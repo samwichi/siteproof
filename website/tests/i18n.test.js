@@ -211,6 +211,31 @@ test('a reload of Home loads the shop or the seller center for a contractor or a
     assert.match(inspector, /<h1 class="h2">Welcome, /);
 });
 
+// 沒登入的首頁是介紹頁：整頁載入與 HTMX 換頁都一樣，中英文都有一個 h1、六個步驟、註冊與登入按鈕
+// Home without signing in is the intro page: the same for a full load and an HTMX swap, in both languages one h1, six steps, the register and sign-in buttons
+test('Home without signing in is the intro page, in both languages', async t => {
+    if (guard(t)) return;
+    const user = new Browser(baseUrl);
+    const check = (body, words, where) => {
+        assert.equal((body.match(/<h1[ >]/g) || []).length, 1, 'one h1: ' + where);
+        assert.match(body, new RegExp('<h1 id="introTitle" class="intro-title mb-3">' + words.title + '</h1>'), where);
+        assert.equal((body.match(/class="intro-step /g) || []).length, 6, 'six steps: ' + where);
+        assert.match(body, new RegExp(words.step6), where);
+        assert.equal((body.match(/href="\/register"/g) || []).length >= 2, true, 'register twice: ' + where);
+        assert.doesNotMatch(body, /home\.intro\./, 'no key without a text: ' + where);
+    };
+    const english = { title: 'Every material delivery, from schedule to acceptance, in one record', step6: 'Complete and rate' };
+    const chinese = { title: '每一筆材料交貨，從排程到驗收，都在同一筆紀錄裡', step6: '完成並評分' };
+
+    // 整頁（外框裡有 h1 的只有介紹頁）/ The whole page (only the intro page has an h1 in the shell)
+    check(await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text(), english, 'en, full page');
+    check((await user.get('/')).body, english, 'en, HTMX');
+
+    await choose(user, 'zh-TW', baseUrl + '/');
+    check(await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text(), chinese, 'zh-TW, full page');
+    check((await user.get('/')).body, chinese, 'zh-TW, HTMX');
+});
+
 // 列表的搜尋框與篩選有看得見的標籤（浮動標籤），標籤就是欄位的名稱 / The search box and the filters of a list have a visible label (floating label), which is the name of the field
 test('the search box and the status filter of a list have a visible label', async t => {
     if (guard(t)) return;
