@@ -1,0 +1,181 @@
+{{!-- 介紹頁：沒登入時的首頁（views/home.hbs 的 else 分支）。連結用 HTMX（hx-boost）只換 main#main，跟商店頁一樣
+      The intro page: the Home page when nobody is signed in (the else branch of views/home.hbs). Links use HTMX (hx-boost) and change only main#main, like the shop
+      每段文字寫成一行，中文句子之間才不會多出空格 / Each text on one line, so that no space comes between the Chinese sentences
+      角色的顏色只是輔助，每一處都另外寫出角色名稱（WCAG 1.4.1）/ The color of a role only helps: its name is always written too (WCAG 1.4.1) --}}
+<div class="intro" hx-boost:inherited="true" hx-target:inherited="#main">
+
+  {{!-- 1. 主視覺 / The hero --}}
+  <section class="intro-hero rounded-3 p-4 p-md-5 mb-5" aria-labelledby="introTitle">
+    <div class="intro-hero-text">
+      <p class="intro-eyebrow mb-2"><i aria-hidden="true" class="bi bi-truck me-1"></i>{{t "home.intro.eyebrow"}}</p>
+      <h1 id="introTitle" class="intro-title mb-3">{{t "home.intro.title"}}</h1>
+      <p class="lead mb-4">{{t "home.intro.lead"}}</p>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-primary btn-lg" href="/register"><i aria-hidden="true" class="bi bi-person-plus me-1"></i>{{t "nav.register"}}</a>
+        <a class="btn btn-outline-primary btn-lg" href="/login"><i aria-hidden="true" class="bi bi-box-arrow-in-right me-1"></i>{{t "nav.signIn"}}</a>
+      </div>
+      <p class="small text-body-secondary mb-0">{{t "home.intro.approvalNote"}}</p>
+    </div>
+  </section>
+
+  {{!-- 2. 痛點與做法 / The problems and what SiteProof does --}}
+  <section class="mb-5" aria-labelledby="introWhy">
+    <h2 id="introWhy" class="h3 mb-4">{{t "home.intro.whyTitle"}}</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      <div class="col">
+        <div class="card h-100 intro-card">
+          <div class="card-body">
+            <span class="shop-icon rounded-3 mb-3"><i aria-hidden="true" class="bi bi-chat-dots"></i></span>
+            <h3 class="h5">{{t "home.intro.pain1Title"}}</h3>
+            <dl class="mb-0">
+              <dt class="intro-dt">{{t "home.intro.problem"}}</dt>
+              <dd>{{t "home.intro.pain1Problem"}}</dd>
+              <dt class="intro-dt intro-dt-solution">{{t "home.intro.solution"}}</dt>
+              <dd class="mb-0">{{t "home.intro.pain1Solution"}}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card h-100 intro-card">
+          <div class="card-body">
+            <span class="shop-icon rounded-3 mb-3"><i aria-hidden="true" class="bi bi-file-earmark-x"></i></span>
+            <h3 class="h5">{{t "home.intro.pain2Title"}}</h3>
+            <dl class="mb-0">
+              <dt class="intro-dt">{{t "home.intro.problem"}}</dt>
+              <dd>{{t "home.intro.pain2Problem"}}</dd>
+              <dt class="intro-dt intro-dt-solution">{{t "home.intro.solution"}}</dt>
+              <dd class="mb-0">{{t "home.intro.pain2Solution"}}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card h-100 intro-card">
+          <div class="card-body">
+            <span class="shop-icon rounded-3 mb-3"><i aria-hidden="true" class="bi bi-bar-chart-line"></i></span>
+            <h3 class="h5">{{t "home.intro.pain3Title"}}</h3>
+            <dl class="mb-0">
+              <dt class="intro-dt">{{t "home.intro.problem"}}</dt>
+              <dd>{{t "home.intro.pain3Problem"}}</dd>
+              <dt class="intro-dt intro-dt-solution">{{t "home.intro.solution"}}</dt>
+              <dd class="mb-0">{{t "home.intro.pain3Solution"}}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {{!-- 3. 六步驟閉環：手機直排、平板 3×2、1200px 以上一列 6 步（992px 時英文排 6 欄太擠）
+        The six steps of the closed loop: one column on a phone, 3 × 2 on a tablet, one row of 6 from 1200px (6 columns of English are too narrow at 992px)
+        role="list"：list-unstyled 拿掉編號後，Safari 的 VoiceOver 不再當成清單 / role="list": without the numbers, VoiceOver in Safari no longer treats it as a list --}}
+  <section class="mb-5" aria-labelledby="introFlow">
+    <h2 id="introFlow" class="h3 mb-2">{{t "home.intro.flowTitle"}}</h2>
+    <p class="text-body-secondary mb-4">{{t "home.intro.flowLead"}}</p>
+    <ol class="row row-cols-1 row-cols-md-3 row-cols-xl-6 g-3 list-unstyled mb-0 intro-steps" role="list">
+      <li class="col">
+        <div class="intro-step h-100 rounded-3 p-3 role-contractor">
+          <div class="d-flex align-items-center justify-content-between mb-2"><span class="intro-step-no">{{t "home.intro.stepLabel" n=1}}</span><i aria-hidden="true" class="bi bi-calendar-plus intro-step-icon"></i></div>
+          <span class="intro-role">{{t "roles.CONTRACTOR_PM"}}</span>
+          <h3 class="h6 mt-2 mb-1">{{t "home.intro.step1Title"}}</h3>
+          <p class="small mb-0">{{t "home.intro.step1Text"}}</p>
+        </div>
+      </li>
+      <li class="col">
+        <div class="intro-step h-100 rounded-3 p-3 role-supplier">
+          <div class="d-flex align-items-center justify-content-between mb-2"><span class="intro-step-no">{{t "home.intro.stepLabel" n=2}}</span><i aria-hidden="true" class="bi bi-truck intro-step-icon"></i></div>
+          <span class="intro-role">{{t "roles.SUPPLIER"}}</span>
+          <h3 class="h6 mt-2 mb-1">{{t "home.intro.step2Title"}}</h3>
+          <p class="small mb-0">{{t "home.intro.step2Text"}}</p>
+        </div>
+      </li>
+      <li class="col">
+        <div class="intro-step h-100 rounded-3 p-3 role-supplier">
+          <div class="d-flex align-items-center justify-content-between mb-2"><span class="intro-step-no">{{t "home.intro.stepLabel" n=3}}</span><i aria-hidden="true" class="bi bi-file-earmark-arrow-up intro-step-icon"></i></div>
+          <span class="intro-role">{{t "roles.SUPPLIER"}}</span>
+          <h3 class="h6 mt-2 mb-1">{{t "home.intro.step3Title"}}</h3>
+          <p class="small mb-0">{{t "home.intro.step3Text"}}</p>
+        </div>
+      </li>
+      <li class="col">
+        <div class="intro-step h-100 rounded-3 p-3 role-inspector">
+          <div class="d-flex align-items-center justify-content-between mb-2"><span class="intro-step-no">{{t "home.intro.stepLabel" n=4}}</span><i aria-hidden="true" class="bi bi-clipboard-check intro-step-icon"></i></div>
+          <span class="intro-role">{{t "roles.INSPECTOR"}}</span>
+          <h3 class="h6 mt-2 mb-1">{{t "home.intro.step4Title"}}</h3>
+          <p class="small mb-0">{{t "home.intro.step4Text"}}</p>
+        </div>
+      </li>
+      <li class="col">
+        <div class="intro-step h-100 rounded-3 p-3 role-system">
+          <div class="d-flex align-items-center justify-content-between mb-2"><span class="intro-step-no">{{t "home.intro.stepLabel" n=5}}</span><i aria-hidden="true" class="bi bi-calculator intro-step-icon"></i></div>
+          <span class="intro-role">{{t "home.intro.system"}}</span>
+          <h3 class="h6 mt-2 mb-1">{{t "home.intro.step5Title"}}</h3>
+          <p class="small mb-0">{{t "home.intro.step5Text"}}</p>
+        </div>
+      </li>
+      <li class="col">
+        <div class="intro-step h-100 rounded-3 p-3 role-contractor">
+          <div class="d-flex align-items-center justify-content-between mb-2"><span class="intro-step-no">{{t "home.intro.stepLabel" n=6}}</span><i aria-hidden="true" class="bi bi-star intro-step-icon"></i></div>
+          <span class="intro-role">{{t "roles.CONTRACTOR_PM"}}</span>
+          <h3 class="h6 mt-2 mb-1">{{t "home.intro.step6Title"}}</h3>
+          <p class="small mb-0">{{t "home.intro.step6Text"}}</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  {{!-- 4. 三種角色 / The three roles --}}
+  <section class="mb-5" aria-labelledby="introRoles">
+    <h2 id="introRoles" class="h3 mb-4">{{t "home.intro.rolesTitle"}}</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      <div class="col">
+        <div class="card h-100 intro-card intro-role-card role-contractor">
+          <div class="card-body">
+            <h3 class="h5 d-flex align-items-center gap-2"><i aria-hidden="true" class="bi bi-buildings intro-role-icon"></i>{{t "roles.CONTRACTOR_PM"}}</h3>
+            <ul class="intro-checks mb-0">
+              <li>{{t "home.intro.contractor1"}}</li>
+              <li>{{t "home.intro.contractor2"}}</li>
+              <li>{{t "home.intro.contractor3"}}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card h-100 intro-card intro-role-card role-supplier">
+          <div class="card-body">
+            <h3 class="h5 d-flex align-items-center gap-2"><i aria-hidden="true" class="bi bi-box-seam intro-role-icon"></i>{{t "roles.SUPPLIER"}}</h3>
+            <ul class="intro-checks mb-0">
+              <li>{{t "home.intro.supplier1"}}</li>
+              <li>{{t "home.intro.supplier2"}}</li>
+              <li>{{t "home.intro.supplier3"}}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card h-100 intro-card intro-role-card role-inspector">
+          <div class="card-body">
+            <h3 class="h5 d-flex align-items-center gap-2"><i aria-hidden="true" class="bi bi-clipboard-check intro-role-icon"></i>{{t "roles.INSPECTOR"}}</h3>
+            <ul class="intro-checks mb-0">
+              <li>{{t "home.intro.inspector1"}}</li>
+              <li>{{t "home.intro.inspector2"}}</li>
+              <li>{{t "home.intro.inspector3"}}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="small text-body-secondary mt-3 mb-0">{{t "home.intro.rolesNote"}}</p>
+  </section>
+
+  {{!-- 5. 結尾 / The call to action --}}
+  <section class="intro-cta rounded-3 p-4 p-md-5 text-center" aria-labelledby="introCta">
+    <h2 id="introCta" class="h3">{{t "home.intro.ctaTitle"}}</h2>
+    <p class="mb-4">{{t "home.intro.ctaText"}}</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a class="btn btn-primary btn-lg" href="/register"><i aria-hidden="true" class="bi bi-person-plus me-1"></i>{{t "nav.register"}}</a>
+      <a class="btn btn-outline-light btn-lg" href="/login"><i aria-hidden="true" class="bi bi-box-arrow-in-right me-1"></i>{{t "nav.signIn"}}</a>
+    </div>
+  </section>
+</div>
