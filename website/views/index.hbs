@@ -14,13 +14,18 @@
   <meta property="og:description" content="{{t "shell.description"}}">
   <meta name="theme-color" content="#121a2e">
   <link rel="icon" type="image/png" href="/images/favicon.png">
-  <script src="/htmx.min.js"></script>
+  {{!-- 三個 JS 都 defer：先畫出頁面，HTML 讀完才依序執行，不再擋住畫面。a11y.js 要排在 htmx 前面：
+        它得先掛好事件，htmx 之後才初始化（defer 時 htmx 用 setTimeout 初始化），第一次載入的事件才不會漏掉
+        All three scripts are deferred: the page is drawn first and they run in this order after the HTML is read, so they no longer block it.
+        a11y.js must come before htmx: its listeners are in place before htmx initializes (deferred, htmx initializes in a setTimeout),
+        so the events of the first load are not missed --}}
   <script src="/a11y.js" defer></script>
+  <script src="/htmx.min.js" defer></script>
+  <script src="/bootstrap.bundle.min.js" defer></script>
 
   <link rel="stylesheet" href="/bootstrap.min.css">
   <link rel="stylesheet" href="/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/site.css">
-  <script src="/bootstrap.bundle.min.js"></script>
 </head>
 <body class="container" hx-indicator:inherited="#loading">
   {{!-- A thin bar at the top of the window, visible while HTMX waits for the server (class htmx-request). --}}
