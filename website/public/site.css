@@ -110,10 +110,11 @@
 /* Star ratings: dark yellow instead of the Bootstrap yellow, so the stars can be read on a white background (contrast 4.8 : 1). */
 .stars { color: #a66100; }
 
-/* 頁面標題下面的說明（23 頁都是 h1 加 p.text-muted）：一行最多約 75 個字元，寬螢幕上眼睛才不會找不到下一行的開頭（原本 /documents、/company 一行約 146 字元）
-   The description below the page heading (23 pages use h1 plus p.text-muted): at most about 75 characters a line, so on a wide screen the eye finds
-   the start of the next line (/documents and /company had about 146) */
-h1 + p.text-muted { max-width: 75ch; }
+/* 頁面標題下面的說明（23 頁都是 h1 加 p.text-muted）：英文一行最多約 75 個字元，寬螢幕上眼睛才不會找不到下一行的開頭
+   ch 是數字「0」的寬度，英文字母平均比較窄：75ch 實際約 95 字元，60ch 約 75 字元；中文一行約 35 字
+   The description below the page heading (23 pages use h1 plus p.text-muted): at most about 75 English characters a line, so on a wide screen
+   the eye finds the start of the next line. A ch is the width of "0" and letters are narrower on average: 75ch held about 95 characters, 60ch holds about 75 */
+h1 + p.text-muted { max-width: 60ch; }
 
 /* The heading or the list that gets the keyboard focus after HTMX changed the page: no frame around it (it is not a control). */
 main:focus, h1:focus, #list:focus { outline: none; }
@@ -153,6 +154,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 /* Page numbers: at least 32 px wide, also for a one-digit number (touch target of 24 px, WCAG 2.2). */
 .pagination .page-link { min-width: 2rem; text-align: center; }
 
+/* 分類按鈕上的數量（views/deliveries/materialButtons.hbs）：至少 12px；徽章原本是按鈕字的 0.75 倍，btn-sm 裡只剩 10.5px
+   The counts on the category buttons (views/deliveries/materialButtons.hbs): at least 12px; a badge is 0.75 of the button text, only 10.5px in a btn-sm */
+.material-count { font-size: .75rem; }
+
 /* 手機上其餘的按鈕、分頁、表單欄位也至少 44px（表格、導覽列、語言切換上面已各自處理）：供應商多半用手機，Bootstrap 原本只有 31–38px
    例如「新增交貨」、商品的分類篩選、通知頁的按鈕、分頁、各表單的欄位與送出鈕。inline-flex 讓文字在加高後仍垂直置中；gap 補回圖示與文字間的空格（flex 會吃掉那個空白）
    On a phone the other buttons, page numbers and form fields are at least 44px too (tables, the navbar and the language switch have their own rules above):
@@ -185,7 +190,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 .intro .role-system { --role: var(--sp-role-system); }
 .intro-hero { background: linear-gradient(135deg, var(--sp-orange-tint) 0%, #f8f9fa 100%); border: 1px solid var(--sp-orange-tint-border); }
 .intro-hero-text { max-width: 46rem; }
-.intro-eyebrow { color: var(--sp-orange); font-weight: 600; letter-spacing: .02em; }
 .intro-title { font-size: calc(1.6rem + 1.5vw); font-weight: 700; line-height: 1.25; text-wrap: balance; }
 @media (min-width: 1200px) { .intro-title { font-size: 2.6rem; } }
 /* 問題用灰、做法用品牌橘 / The problem in grey, what SiteProof does in the brand orange */
