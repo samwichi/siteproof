@@ -239,17 +239,29 @@ test('Home without signing in is the intro page, in both languages', async t => 
         assert.match(body, new RegExp(words.step6), where);
         assert.equal((body.match(/href="\/register"/g) || []).length >= 2, true, 'register twice: ' + where);
         assert.doesNotMatch(body, /home\.intro\./, 'no key without a text: ' + where);
+        // 四張截圖都是這個語言的版本，而且都有替代文字 / The four screenshots are the ones of this language, each with an alt text
+        const shots = [...body.matchAll(/<img class="[^"]*intro[^"]*" src="\/images\/intro\/([a-z]+)-([a-zA-Z-]+)\.webp"[^>]* alt="([^"]+)"/g)];
+        assert.deepEqual(shots.map(s => s[1]), ['hero', 'contractor', 'supplier', 'inspector'], 'four screenshots: ' + where);
+        for (const s of shots) assert.equal(s[2], words.lang, 'language of ' + s[1] + ': ' + where);
+        return shots.map(s => s[0].match(/src="([^"]+)"/)[1]);
     };
-    const english = { title: 'Every material delivery, from schedule to acceptance, in one record', step6: 'Complete and rate' };
-    const chinese = { title: '每一筆材料交貨，從排程到驗收，都在同一筆紀錄裡', step6: '完成並評分' };
+    const english = { title: 'Every material delivery, from schedule to acceptance, in one record', step6: 'Complete and rate', lang: 'en' };
+    const chinese = { title: '每一筆材料交貨，從排程到驗收，都在同一筆紀錄裡', step6: '完成並評分', lang: 'zh-TW' };
 
     // 整頁（外框裡有 h1 的只有介紹頁）/ The whole page (only the intro page has an h1 in the shell)
-    check(await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text(), english, 'en, full page');
+    const images = check(await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text(), english, 'en, full page');
     check((await user.get('/')).body, english, 'en, HTMX');
 
     await choose(user, 'zh-TW', baseUrl + '/');
-    check(await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text(), chinese, 'zh-TW, full page');
+    images.push(...check(await (await fetch(baseUrl + '/', { headers: { Cookie: user.cookie } })).text(), chinese, 'zh-TW, full page'));
     check((await user.get('/')).body, chinese, 'zh-TW, HTMX');
+
+    // 八張圖都真的存在 / All eight pictures exist
+    for (const src of images) {
+        const res = await fetch(baseUrl + src);
+        assert.equal(res.status, 200, src);
+        assert.equal(res.headers.get('content-type'), 'image/webp', src);
+    }
 });
 
 // 列表的搜尋框與篩選有看得見的標籤（浮動標籤），標籤就是欄位的名稱 / The search box and the filters of a list have a visible label (floating label), which is the name of the field

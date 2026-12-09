@@ -16,6 +16,10 @@
       </div>
       <p class="small text-body-secondary mb-0">{{t "home.intro.approvalNote"}}</p>
     </div>
+    {{!-- 截圖放在文字下面、整個寬度：圖很寬（1148 × 444），放成兩欄會縮到一半，字就看不清楚。圖依介面語言（public/images/intro/*-<語言>.webp）
+          The screenshot is below the text, full width: it is wide (1148 × 444), and in two columns it would shrink to half and its text could not be read.
+          The picture is in the language of the interface (public/images/intro/*-<language>.webp) --}}
+    <img class="intro-shot mt-4" src="/images/intro/hero-{{lang}}.webp" width="1148" height="444" alt="{{t "home.intro.shotHeroAlt"}}" fetchpriority="high">
   </section>
 
   {{!-- 2. 痛點與做法 / The problems and what SiteProof does --}}
@@ -125,12 +129,14 @@
     </ol>
   </section>
 
-  {{!-- 4. 三種角色 / The three roles --}}
+  {{!-- 4. 三種角色，每張卡片上面是該角色最常用的畫面（往下捲才看得到，所以 loading="lazy"）
+        The three roles; on top of each card the page that role uses most (only seen after scrolling, so loading="lazy") --}}
   <section class="mb-5" aria-labelledby="introRoles">
     <h2 id="introRoles" class="h3 mb-4">{{t "home.intro.rolesTitle"}}</h2>
     <div class="row row-cols-1 row-cols-md-3 g-4">
       <div class="col">
         <div class="card h-100 role-contractor">
+          <img class="card-img-top intro-card-shot" src="/images/intro/contractor-{{lang}}.webp" width="1148" height="444" alt="{{t "home.intro.shotContractorAlt"}}" loading="lazy">
           <div class="card-body">
             <h3 class="h5 d-flex align-items-center gap-2"><i aria-hidden="true" class="bi bi-buildings intro-role-icon"></i>{{t "roles.CONTRACTOR_PM"}}</h3>
             <ul class="intro-checks mb-0">
@@ -143,6 +149,7 @@
       </div>
       <div class="col">
         <div class="card h-100 role-supplier">
+          <img class="card-img-top intro-card-shot" src="/images/intro/supplier-{{lang}}.webp" width="1148" height="444" alt="{{t "home.intro.shotSupplierAlt"}}" loading="lazy">
           <div class="card-body">
             <h3 class="h5 d-flex align-items-center gap-2"><i aria-hidden="true" class="bi bi-box-seam intro-role-icon"></i>{{t "roles.SUPPLIER"}}</h3>
             <ul class="intro-checks mb-0">
@@ -155,6 +162,7 @@
       </div>
       <div class="col">
         <div class="card h-100 role-inspector">
+          <img class="card-img-top intro-card-shot" src="/images/intro/inspector-{{lang}}.webp" width="1148" height="444" alt="{{t "home.intro.shotInspectorAlt"}}" loading="lazy">
           <div class="card-body">
             <h3 class="h5 d-flex align-items-center gap-2"><i aria-hidden="true" class="bi bi-clipboard-check intro-role-icon"></i>{{t "roles.INSPECTOR"}}</h3>
             <ul class="intro-checks mb-0">
