@@ -37,6 +37,11 @@ FROM material m
 JOIN material_category c ON m.category_id = c.category_id
 GROUP BY c.category_name;
 
+-- 5.6b The catalog prefix is gone from the names (expected 0; the one item that is only "Products." stays, so it is not counted).
+SELECT COUNT(*) AS names_with_prefix
+FROM material
+WHERE material_name REGEXP '^Products?[.:] ';
+
 -- 5.7 The constraints protect the data: this insert has an impossible date, so it must FAIL (expected error).
 INSERT INTO purchase (purchase_id, org_id, material_id, quantity, unit_price, discount_rate, purchase_date)
 VALUES ('TEST0001', '03028108', '51019678', 10, 100, 0, '1959-06-29');
