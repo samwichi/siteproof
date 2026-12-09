@@ -69,6 +69,9 @@
 }
 /* Links of the bar outside the menu list (messages, bell, account) / 選單清單外的連結（訊息、鈴鐺、帳號） */
 .site-navbar .nav-link { color: var(--bs-navbar-color); }
+/* 1200px 以上導覽列項目的文字不在項目裡斷行（排成一列）；更窄時英文放不下，照舊在項目裡斷行，帳號選單才不會被擠出畫面
+   From 1200px the text of a navbar item never breaks (one row); narrower, English does not fit, so it still breaks and the account menu stays on screen */
+@media (min-width: 1200px) { .site-navbar .navbar-nav .nav-link, .site-navbar .navbar-brand { white-space: nowrap; } }
 .site-navbar .nav-link:hover, .site-navbar .nav-link:focus-visible { color: var(--bs-navbar-hover-color); }
 /* On the navy bar the focus frame is white (orange has only 3.3 : 1 there) / 夜藍底上焦點外框改白色 */
 .site-navbar a:focus-visible, .site-navbar button:focus-visible { outline-color: #fff; }
