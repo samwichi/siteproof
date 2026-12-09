@@ -59,6 +59,10 @@
 
 /* The loading bar at the top of the window / 視窗頂端的載入條 */
 #loading .progress { --bs-progress-bar-bg: var(--sp-orange-logo); }
+/* 條紋動畫只在等伺服器時跑（htmx 這時加上 htmx-request）；平常載入條是隱藏的，動畫卻一直在跑，白白耗電
+   The stripes move only while HTMX waits for the server (it then adds htmx-request); the rest of the time the bar is hidden,
+   and an animation that keeps running there only costs battery */
+#loading:not(.htmx-request) .progress-bar-animated { animation: none; }
 
 /* Navigation bar: night navy of the logo, white text (data-bs-theme="dark" in views/navbar.hbs) / 導覽列：logo 的夜藍底、白字 */
 .navbar.site-navbar[data-bs-theme] { /* beats Bootstrap's .navbar[data-bs-theme=dark] / 優先於 Bootstrap 的深色導覽列設定 */

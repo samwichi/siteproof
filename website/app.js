@@ -32,10 +32,15 @@ app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => { req.body = req.body || {}; next(); });
 app.use(cookieParser(cookieSecret(configs.cookieSecret)));      // never the public example (lib/secret.js)
 app.use(express.static('public'));
-app.use(express.static('node_modules/htmx.org/dist'));
-app.use(express.static('node_modules/bootstrap/dist/css'));
-app.use(express.static('node_modules/bootstrap/dist/js'));
-app.use(express.static('node_modules/bootstrap-icons/font'));
+// 套件檔（htmx、Bootstrap、圖示字型）只有升級套件時才會變，瀏覽器可以直接用快取一天，不用每次回伺服器確認；
+// public/ 裡我們自己的 CSS、JS 常常改，維持每次確認（max-age=0 加 ETag）
+// The package files (htmx, Bootstrap, the icon font) change only when a package is upgraded, so the browser may use its copy for a day
+// without asking the server again; our own CSS and JS in public/ change often and are still checked every time (max-age=0 with an ETag)
+const PACKAGE_FILES = { maxAge: '1d' };
+app.use(express.static('node_modules/htmx.org/dist', PACKAGE_FILES));
+app.use(express.static('node_modules/bootstrap/dist/css', PACKAGE_FILES));
+app.use(express.static('node_modules/bootstrap/dist/js', PACKAGE_FILES));
+app.use(express.static('node_modules/bootstrap-icons/font', PACKAGE_FILES));
 
 // ---- 介面語言（cookie "lang"，預設英文）/ Language of the interface (cookie "lang", English by default) ----
 app.use(i18n.middleware);

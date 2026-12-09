@@ -194,6 +194,22 @@ test('the page description is in the language of the user, and the CSS is sent c
     assert.equal(css.headers.get('content-encoding'), 'gzip');
 });
 
+// 套件檔快取一天、我們自己的檔每次確認；三個 JS 都 defer，a11y.js 在 htmx 前面（先掛好事件）
+// The package files are cached for a day, our own files are checked every time; all three scripts are deferred, a11y.js before htmx (its listeners first)
+test('the package files are cached, and the scripts do not block the page', async t => {
+    if (guard(t)) return;
+    for (const file of ['/htmx.min.js', '/bootstrap.bundle.min.js', '/bootstrap.min.css', '/bootstrap-icons.min.css']) {
+        assert.equal((await fetch(baseUrl + file)).headers.get('cache-control'), 'public, max-age=86400', file);
+    }
+    for (const file of ['/site.css', '/a11y.js']) {
+        assert.equal((await fetch(baseUrl + file)).headers.get('cache-control'), 'public, max-age=0', file);
+    }
+    const page = await (await fetch(baseUrl + '/')).text();
+    const scripts = [...page.matchAll(/<script src="([^"]+)"([^>]*)><\/script>/g)];
+    assert.deepEqual(scripts.map(s => s[1]), ['/a11y.js', '/htmx.min.js', '/bootstrap.bundle.min.js']);
+    for (const s of scripts) assert.match(s[2], /\sdefer\b/, s[1]);
+});
+
 // 重新整理首頁：承包商、供應商的外框要再用 HTMX 拿商城／供應商中心，其他角色直接是歡迎文字
 // Reloading Home: for a contractor or a supplier the shell asks HTMX for the shop / seller center; the other roles get the welcome text at once
 test('a reload of Home loads the shop or the seller center for a contractor or a supplier', async t => {
