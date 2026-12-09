@@ -15,52 +15,74 @@
   <div class="alert alert-danger"><i aria-hidden="true" class="bi bi-x-circle"></i> <strong>{{t "contractor.deliveries.declinedBy" supplier=supplier}}</strong>{{declineReason}}
     <br>{{t "contractor.deliveries.declineHelp"}}</div>
 {{/if}}
-{{!-- 進度列：外層不加 small，徽章與時間才是 12px（0.75em × 16px）；加了 small 會縮成 10.5px，看不清楚
-      The progress line: no small on the wrapper, so the badges and the times are 12px (0.75em of 16px); with small they shrink to 10.5px, too small to read --}}
-<div class="d-flex flex-wrap gap-1 align-items-center my-3">
+{{!-- 下一步：這筆交貨現在等誰、承包商要不要做什麼（routes/deliveries.js 用 lib/nextStep.js 算）。黃色＝要處理，淺色＝只是說明
+      The next step: who the delivery waits for, and whether the contractor has to act (lib/nextStep.js). Yellow = act, light = information --}}
+{{#if next}}
+  <div class="alert alert-{{next.kind}} delivery-next d-flex flex-wrap align-items-center gap-2 py-2 mt-3 mb-0">
+    {{!-- 圖示和文字放在同一組，手機上換行時圖示才不會自己佔一行 / Icon and text in one group, so on a phone the icon never sits alone on a line --}}
+    <span class="d-flex gap-2 me-auto"><i aria-hidden="true" class="bi {{#if next.action}}bi-exclamation-triangle{{else}}bi-info-circle{{/if}}"></i><span>{{t "contractor.deliveries.next" next.key slot=next.params.slot}}</span></span>
+    {{!-- 動作只有兩種：驗收後（canRate）是完成並評分，其他是傳訊息給供應商 / Only two actions: after the inspection (canRate) complete and rate, otherwise write to the supplier --}}
+    {{#if next.action}}
+      {{#if canRate}}
+        <a class="btn btn-success btn-sm" href="/ratings" hx-boost="true" hx-target="#main"><i aria-hidden="true" class="bi bi-star-fill"></i> {{t "nav.completeAndRate"}}</a>
+      {{else}}
+        <a class="btn btn-outline-primary btn-sm" href="/messages/delivery/{{ID}}" hx-boost="true" hx-target="#main"><i aria-hidden="true" class="bi bi-chat-dots"></i> {{t "contractor.deliveries.next.askSupplier"}}</a>
+      {{/if}}
+    {{/if}}
+  </div>
+{{/if}}
+{{!-- 進度列：一條連續的線，做完的步驟是綠點打勾、目前步驟是較大的藍點、還沒到的是空心灰點，時間在名稱下面。
+      不用徽章，未來步驟才不會看起來像可以按的按鈕。768px 以下改成直的一列（六個步驟加時間橫排放不下）。樣式在 public/site.css 的 .delivery-steps
+      The progress line: one continuous line; done steps are green dots with a check, the current step a bigger blue dot, the steps to come hollow grey dots,
+      the time under the name. No badges, so the steps to come do not look like buttons. Below 768px a vertical list (six steps with times do not fit in a row).
+      Styles: .delivery-steps in public/site.css --}}
+<ol class="delivery-steps" aria-label="{{t "contractor.deliveries.progress"}}">
   {{#each steps}}
-    <span class="d-inline-flex flex-column align-items-center">
-      <span class="badge {{#if current}}text-bg-primary{{else}}{{#if done}}text-bg-success{{else}}text-bg-light border text-muted{{/if}}{{/if}}">{{statusLabel name}}</span>
-      <span class="text-muted" style="font-size: 0.75em;">{{#if time}}{{time}}{{else}}&nbsp;{{/if}}</span>
-    </span>
-    <i aria-hidden="true" class="bi bi-chevron-right text-muted"></i>
+    <li class="delivery-step{{#if done}} is-done{{/if}}{{#if current}} is-current{{/if}}"{{#if current}} aria-current="step"{{/if}}>
+      <span class="delivery-step-dot" aria-hidden="true">{{#if done}}{{#unless current}}<i class="bi bi-check"></i>{{/unless}}{{/if}}</span>
+      <span class="delivery-step-label">{{statusLabel name}}</span>
+      {{#if time}}<span class="delivery-step-time">{{time}}</span>{{/if}}
+    </li>
   {{/each}}
-</div>
+</ol>
 
-<div class="row g-3">
+{{!-- 左欄訂單、右欄依序是驗收與保留款、品管文件、供應商評分。卡片不拉成一樣高（不用 h-100），還沒有內容的卡片就只有一行，不會留下一大塊空白；手機上照同樣順序排成一欄
+      The order on the left; on the right the inspection and retention, the quality documents and the supplier rating, one under the other.
+      The cards are not stretched to the same height (no h-100), so a card without content yet is one line and leaves no big empty area; on a phone the same order in one column --}}
+<div class="row g-3 align-items-start">
   <div class="col-lg-6">
-    <div class="card h-100">
+    <div class="card">
       <div class="card-header"><i aria-hidden="true" class="bi bi-box-seam"></i> {{t "contractor.deliveries.order"}}</div>
-      <ul class="list-group list-group-flush">
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.projectColon"}}</strong>{{project}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.supplierColon"}}</strong>{{supplier}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.materialColon"}}</strong>{{material}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.quantityColon"}}</strong>{{quantity}} {{unit}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.valueColon"}}</strong>NT$ {{value}}</li>
-        <li class="list-group-item"><strong>{{t "contractor.deliveries.slotColon"}}</strong>{{slotStart}} - {{slotEnd}}{{#if arrival}} <span class="badge text-bg-{{arrival.kind}}">{{arrival.text}}</span>{{/if}}</li>
-        {{#if source}}<li class="list-group-item"><strong>{{t "contractor.deliveries.fromColon"}}</strong><a href="/rfqs/{{source.rfqId}}" hx-boost="true" hx-target="#main">{{t "seller.rfqLink" id=source.rfqId title=source.rfqTitle}}</a> {{t "contractor.deliveries.acceptedQuotation"}}</li>{{/if}}
-      </ul>
+      {{!-- 欄位：左邊是灰色的名稱，右邊是值，眼睛直接往右掃就找到值；金額加粗、數字等寬（.detail-fields，public/site.css）
+            Fields: the grey name on the left, the value on the right, so the eye finds the value at once; amounts bold with even digits (.detail-fields, public/site.css) --}}
+      <dl class="detail-fields">
+        <div><dt>{{t "contractor.deliveries.fields.project"}}</dt><dd>{{project}}</dd></div>
+        <div><dt>{{t "contractor.deliveries.fields.supplier"}}</dt><dd>{{supplier}}</dd></div>
+        <div><dt>{{t "contractor.deliveries.fields.material"}}</dt><dd>{{material}}</dd></div>
+        <div><dt>{{t "contractor.deliveries.fields.quantity"}}</dt><dd class="detail-number">{{quantity}} {{unit}}</dd></div>
+        <div><dt>{{t "contractor.deliveries.fields.value"}}</dt><dd class="detail-number detail-amount">NT$ {{value}}</dd></div>
+        <div><dt>{{t "contractor.deliveries.fields.slot"}}</dt><dd class="detail-number">{{slotStart}} - {{slotEnd}}{{#if arrival}} <span class="badge text-bg-{{arrival.kind}}">{{arrival.text}}</span>{{/if}}</dd></div>
+        {{#if source}}<div><dt>{{t "contractor.deliveries.fields.from"}}</dt><dd><a href="/rfqs/{{source.rfqId}}" hx-boost="true" hx-target="#main">{{t "seller.rfqLink" id=source.rfqId title=source.rfqTitle}}</a> {{t "contractor.deliveries.acceptedQuotation"}}</dd></div>{{/if}}
+      </dl>
     </div>
   </div>
 
-  <div class="col-lg-6">
-    <div class="card h-100">
+  <div class="col-lg-6 d-flex flex-column gap-3">
+    <div class="card">
       <div class="card-header"><i aria-hidden="true" class="bi bi-clipboard-check"></i> {{t "contractor.deliveries.inspectionRetention"}}</div>
       {{#if inspection}}
-        <ul class="list-group list-group-flush">
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.decisionColon"}}</strong>{{t "contractor.deliveries.decisions" inspection.decision}} {{t "contractor.deliveries.inspectedBy" name=inspection.inspector}}</li>
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.quantityColon"}}</strong>{{t "contractor.deliveries.receivedAccepted" received=inspection.received accepted=inspection.accepted unit=unit}}</li>
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.acceptedValueColon"}}</strong>NT$ {{inspection.acceptedValue}}</li>
-          <li class="list-group-item"><strong>{{t "contractor.deliveries.retentionColon"}}</strong>NT$ {{inspection.retention}} {{t "contractor.deliveries.retentionPercent" percent=inspection.retentionPercent}}</li>
-        </ul>
+        <dl class="detail-fields">
+          <div><dt>{{t "contractor.deliveries.fields.decision"}}</dt><dd>{{t "contractor.deliveries.decisions" inspection.decision}} {{t "contractor.deliveries.inspectedBy" name=inspection.inspector}}</dd></div>
+          <div><dt>{{t "contractor.deliveries.fields.quantity"}}</dt><dd class="detail-number">{{t "contractor.deliveries.receivedAccepted" received=inspection.received accepted=inspection.accepted unit=unit}}</dd></div>
+          <div><dt>{{t "contractor.deliveries.fields.acceptedValue"}}</dt><dd class="detail-number detail-amount">NT$ {{inspection.acceptedValue}}</dd></div>
+          <div><dt>{{t "contractor.deliveries.fields.retention"}}</dt><dd class="detail-number"><span class="detail-amount">NT$ {{inspection.retention}}</span> {{t "contractor.deliveries.retentionPercent" percent=inspection.retentionPercent}}</dd></div>
+        </dl>
       {{else}}
         <div class="card-body text-muted">{{t "contractor.deliveries.notInspected"}}</div>
       {{/if}}
     </div>
-  </div>
 
-  <div class="col-lg-6">
-    <div class="card h-100">
+    <div class="card">
       <div class="card-header"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{t "contractor.deliveries.qualityDocuments"}}</div>
       {{#if documents.length}}
         <ul class="list-group list-group-flush">
@@ -72,18 +94,17 @@
         <div class="card-body text-muted">{{t "contractor.deliveries.noDocuments"}}</div>
       {{/if}}
     </div>
-  </div>
 
-  <div class="col-lg-6">
-    <div class="card h-100">
+    <div class="card">
       <div class="card-header"><i aria-hidden="true" class="bi bi-star"></i> {{t "cols.supplierRating"}}</div>
       <div class="card-body">
         {{#if rating}}
           <span class="stars fs-4" role="img" aria-label="{{t "common.outOf5" score=rating.score}}">{{rating.stars}}</span> {{t "contractor.deliveries.scoreOf" score=rating.score}}<br>
           <small class="text-muted">{{t "contractor.deliveries.ratedBy" name=rating.ratedBy}}</small>
         {{else}}
-          <span class="text-muted">{{t "contractor.deliveries.notRatedYet"}}</span>
+          {{!-- 驗收前只說一句「驗收後才能評分」；驗收後才有「還沒有評分」和按鈕 / Before the inspection one sentence only; after it "not rated yet" and the button --}}
           {{#if canRate}}
+            <span class="text-muted">{{t "contractor.deliveries.notRatedYet"}}</span>
             <a class="btn btn-success btn-sm ms-2" href="/ratings" hx-boost="true" hx-target="#main">
               <i aria-hidden="true" class="bi bi-star-fill"></i> {{t "nav.completeAndRate"}}
             </a>
@@ -101,8 +122,8 @@
   {{#if history.length}}
     <ul class="list-group list-group-flush">
       {{#each history}}
-        <li class="list-group-item d-flex flex-wrap gap-2">
-          <span class="text-muted text-nowrap">{{time}}</span>
+        <li class="list-group-item d-flex flex-wrap column-gap-2 py-2 small">
+          <span class="text-muted text-nowrap detail-number">{{time}}</span>
           <strong>{{label}}</strong>
           <span>{{#if company}}{{t "contractor.deliveries.byPersonCompany" name=person company=company}}{{else}}{{t "contractor.deliveries.byPerson" name=person}}{{/if}}</span>
           {{#if note}}<span class="text-muted">· {{note}}</span>{{/if}}

@@ -470,9 +470,12 @@ test('My deliveries, the new form and the detail page of a delivery in Chinese',
     const detail = (await pm.get('/deliveries/' + delivery.id)).body;
     assert.match(detail, new RegExp('交貨 #' + delivery.id));
     assert.match(detail, />備貨中</, 'the steps of the progress line');
-    // 全形冒號後不加空格（第 9 步）/ No space after the full-width colon (step 9)
-    assert.match(detail, /工程專案：<\/strong>Test Tower/);
-    assert.doesNotMatch(detail, /：<\/strong> /);
+    // 欄位名稱與值分成兩欄（dt／dd），名稱不帶冒號 / The field name and the value in two columns (dt / dd), the name without a colon
+    assert.match(detail, /<dt>工程專案<\/dt><dd>Test Tower<\/dd>/);
+    assert.doesNotMatch(detail, /<dt>[^<]*[：:]<\/dt>/);
+    // 進度列：目前步驟有 aria-current / The progress line: the current step has aria-current
+    assert.match(detail, /<ol class="delivery-steps" aria-label="交貨進度">/);
+    assert.match(detail, /aria-current="step">[\s\S]*?<span class="delivery-step-label">已排定<\/span>/);
     // 導覽列的名稱用全形括號與逗號 / The name in the navbar uses full-width brackets and comma
     const page = await (await fetch(baseUrl + '/deliveries', { headers: { Cookie: pm.cookie } })).text();
     assert.match(page, /Test PM（承包商，Test Contractor）<\/span>/);       // 在導覽列的帳號選單裡 / in the account menu of the navbar
