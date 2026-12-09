@@ -183,7 +183,7 @@
     "confirmChange": "Change delivery #{id} from {from} to {to}?",
     "next": {
       "SCHEDULED": "Start preparing",
-      "PREPARING": "Mark in transit",
+      "PREPARING": "Mark on the way",
       "IN_TRANSIT": "Mark delivered"
     },
     "openDocuments": "Open the quality documents",
@@ -957,7 +957,7 @@
       "step1Title": "Schedule the delivery",
       "step1Text": "Create the delivery record with the material, the quantity and the time slot.",
       "step2Title": "Update the status",
-      "step2Text": "Move the delivery from scheduled to preparing, in transit and delivered.",
+      "step2Text": "Move the delivery from scheduled to preparing, on the way and delivered.",
       "step3Title": "Upload quality documents",
       "step3Text": "Add the delivery note and the test reports to the delivery.",
       "step4Title": "Inspect and decide",
