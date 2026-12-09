@@ -15,7 +15,9 @@
   <div class="alert alert-danger"><i aria-hidden="true" class="bi bi-x-circle"></i> <strong>{{t "contractor.deliveries.declinedBy" supplier=supplier}}</strong>{{declineReason}}
     <br>{{t "contractor.deliveries.declineHelp"}}</div>
 {{/if}}
-<div class="d-flex flex-wrap gap-1 align-items-center my-3 small">
+{{!-- 進度列：外層不加 small，徽章與時間才是 12px（0.75em × 16px）；加了 small 會縮成 10.5px，看不清楚
+      The progress line: no small on the wrapper, so the badges and the times are 12px (0.75em of 16px); with small they shrink to 10.5px, too small to read --}}
+<div class="d-flex flex-wrap gap-1 align-items-center my-3">
   {{#each steps}}
     <span class="d-inline-flex flex-column align-items-center">
       <span class="badge {{#if current}}text-bg-primary{{else}}{{#if done}}text-bg-success{{else}}text-bg-light border text-muted{{/if}}{{/if}}">{{statusLabel name}}</span>
