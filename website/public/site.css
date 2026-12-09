@@ -438,3 +438,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
   .detail-fields > div { grid-template-columns: 6.5rem 1fr; }
   :lang(zh-TW) .detail-fields > div { grid-template-columns: 4.5rem 1fr; }
 }
+
+/* 驗收表頭「驗收金額／保留款」：手機上不斷行，桌面可換行 / Inspection table header: no wrapping on a phone, may wrap on a desktop */
+@media (max-width: 767.98px) {
+  .th-nowrap-sm { white-space: nowrap; }
+}
