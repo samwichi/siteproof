@@ -43,7 +43,8 @@
       </button>
     {{/if}}
   </td>
-  <td>{{name}}</td>
+  {{!-- 姓名不斷行：手機上原本被擠成一個字一行（表格本來就能左右滑）/ The name does not wrap: on a phone it was squeezed to one word a line (the table scrolls sideways anyway) --}}
+  <td class="text-nowrap">{{name}}</td>
   <td>{{email}}</td>
   <td>{{statusLabel role "roles"}}</td>
   <td>

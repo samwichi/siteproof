@@ -22,7 +22,7 @@
   <td>{{project}}</td>
   <td>{{supplier}}</td>
   <td class="text-truncate" style="max-width: 220px;" title="{{material}}">{{material}}</td>
-  <td>{{t "contractor.deliveries.decisions" decision}}<br><small class="text-muted">{{t "contractor.ratings.amounts" received=received accepted=accepted}}</small></td>
+  <td class="cell-decision">{{t "contractor.deliveries.decisions" decision}}<br><small class="text-muted">{{t "contractor.ratings.amounts" received=received accepted=accepted}}</small></td>
   <td class="text-nowrap">
     {{#if stars}}
       <span class="stars" role="img" aria-label="{{t "common.outOf5" score=score}}">{{stars}}</span><br><small class="text-muted">{{t "contractor.deliveries.ratedBy" name=ratedBy}}</small>

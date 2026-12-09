@@ -43,7 +43,7 @@
           <td class="text-end">{{value}}</td>
           <td class="text-nowrap">{{day}}</td>
           <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if declined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span>{{/if}}</td>
-          <td class="small">{{#if decisionKey}}{{t "company.orders.decisionLine" decision=(t "contractor.deliveries.decisions" decisionKey) accepted=accepted received=received unit=unit}}<div class="text-muted">{{t "company.orders.moneyLine" accepted=acceptedValue kept=retention}}</div>{{else}}<span class="text-muted">-</span>{{/if}}</td>
+          <td class="small cell-decision">{{#if decisionKey}}{{t "company.orders.decisionLine" decision=(t "contractor.deliveries.decisions" decisionKey) accepted=accepted received=received unit=unit}}<div class="text-muted">{{t "company.orders.moneyLine" accepted=acceptedValue kept=retention}}</div>{{else}}<span class="text-muted">-</span>{{/if}}</td>
           <td class="text-nowrap">{{#if score}}<span class="stars">★</span> {{score}}/5{{else}}<span class="text-muted">-</span>{{/if}}</td>
           {{#if ../person}}<td>{{person}}</td>{{/if}}
         </tr>

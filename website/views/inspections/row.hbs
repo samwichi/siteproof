@@ -22,7 +22,7 @@
   </td>
   <td>{{project}}</td>
   <td>{{supplier}}</td>
-  <td class="text-truncate" style="max-width: 220px;" title="{{material}}">{{material}}</td>
+  <td class="text-truncate" style="max-width: 150px;" title="{{material}}">{{material}}</td>
   <td class="small">
     {{#each documents}}
       <div class="text-nowrap"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}</a>{{else}}{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}{{/if}}</div>
@@ -31,7 +31,7 @@
     {{/each}}
   </td>
   <td class="text-end text-nowrap">{{ordered}} {{unit}}</td>
-  <td>
+  <td class="cell-decision">
     {{#if decision}}
       {{t "contractor.deliveries.decisions" decisionKey}}<br><small class="text-muted">{{t "contractor.ratings.amounts" received=received accepted=accepted}}</small>
     {{else}}
