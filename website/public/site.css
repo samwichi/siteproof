@@ -51,6 +51,65 @@ h1, .h1, h1.h2 { letter-spacing: -.01em; }
 .card-header { font-weight: 600; }
 /* 表格裡的數字（數量、金額、日期）用等寬數字，上下才對得齊 / Numbers in a table (quantity, amount, date) use tabular figures, so they line up */
 .table { font-variant-numeric: tabular-nums; }
+
+/* ===== 表面與層次 / Surfaces and depth =====
+   頁面是極淡的灰，卡片、表格、清單是放在上面的白色底板（8px 圓角、細邊框、極淡的靜態陰影），一眼分得出「頁面」和「內容」。
+   表單欄位、下拉選單仍是白底（--bs-body-bg 不變），只有頁面本身換色。
+   The page is a very light grey; cards, tables and lists are white panels on it (8px corners, a thin border, a very light resting shadow),
+   so the page and the content are told apart at a glance. Form fields and dropdowns stay white (--bs-body-bg unchanged); only the page changes. */
+:root {
+  --sp-page-bg: #f5f6f8;                                                     /* 頁面底色 / page background */
+  --sp-panel-border: #e2e5ea;                                                /* 白色底板的邊框 / border of a white panel */
+  --sp-panel-shadow: 0 1px 2px rgba(18, 26, 46, .05), 0 1px 3px rgba(18, 26, 46, .04); /* 靜態陰影（夜藍色調）/ resting shadow (navy tinted) */
+  --sp-head-bg: #f1f3f6;                                                     /* 表頭與卡片標頭 / table heads and card headers */
+}
+body { background-color: var(--sp-page-bg); }
+.card {
+  --bs-card-border-color: var(--sp-panel-border);
+  --bs-card-border-radius: .5rem;
+  --bs-card-inner-border-radius: calc(.5rem - 1px);
+  --bs-card-cap-bg: var(--sp-head-bg);
+  box-shadow: var(--sp-panel-shadow);
+}
+/* 獨立的清單群組（不在卡片裡）也是白色底板 / A list group on its own (not in a card) is a white panel too */
+.list-group:not(.list-group-flush) {
+  --bs-list-group-border-color: var(--sp-panel-border);
+  --bs-list-group-border-radius: .5rem;
+  box-shadow: var(--sp-panel-shadow);
+}
+/* 表格：外框（.table-responsive）是白色底板；在卡片裡的表格不再加一層框
+   Tables: the wrapper (.table-responsive) is a white panel; a table inside a card gets no second frame */
+.table-responsive {
+  background: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--sp-panel-border);
+  border-radius: .5rem;
+  box-shadow: var(--sp-panel-shadow);
+  margin-bottom: 1rem;
+}
+.table-responsive > .table { margin-bottom: 0; }
+.card .table-responsive { border: 0; border-radius: 0; box-shadow: none; margin-bottom: 0; }
+/* 表頭：淡灰底、石板灰字，和內容分開；條紋更淡；滑鼠移上的列是淡橘色
+   The head row: light grey, slate text, apart from the content; lighter stripes; the row under the mouse is light orange */
+.table {
+  --bs-table-striped-bg: rgba(18, 26, 46, .025);
+  --bs-table-hover-bg: var(--sp-orange-tint);
+}
+.table > thead > tr > th {
+  --bs-table-bg: var(--sp-head-bg);
+  color: var(--sp-slate);
+  font-weight: 600;
+  border-bottom-color: var(--sp-panel-border);
+}
+.table > thead > tr > th a { color: inherit; }
+/* 白色底板裡第一欄、最後一欄和邊框之間留一點空間 / Some room between the border of a panel and the first and last column */
+.table-responsive > .table > :not(caption) > * > :first-child { padding-left: .75rem; }
+.table-responsive > .table > :not(caption) > * > :last-child { padding-right: .75rem; }
+
+/* ===== 徽章 / Badges =====
+   狀態徽章維持實心色塊（顏色對應的流程步驟不變），字放大到 12px、字重 600，內距一致，表格裡掃過去也看得清楚
+   The status badges stay solid (the color of each step does not change); the text is 12px and weight 600 with even padding, readable when scanning a table */
+.badge { font-size: .75rem; font-weight: 600; padding: .3rem .55rem; letter-spacing: .01em; }
+:lang(zh-TW) .badge { letter-spacing: .04em; }
 /* 內文段落避免最後一行只剩一個字（瀏覽器不支援時照舊）/ Paragraphs avoid a lone last word (ignored by browsers without support) */
 p { text-wrap: pretty; }
 /* 中文行距加大：中文字是方塊字，1.5 太擠；標題 1.35 / Chinese gets more leading: the square characters are cramped at 1.5; headings 1.35 */
