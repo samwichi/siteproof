@@ -82,8 +82,16 @@
 /* The heading or the list that gets the keyboard focus after HTMX changed the page: no frame around it (it is not a control). */
 main:focus, h1:focus, #list:focus { outline: none; }
 
-/* Keyboard users: a clear frame on every control that has the focus (Bootstrap already does it for most; this also covers links in tables). */
-a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--sp-orange); outline-offset: 2px; }
+/* Keyboard users: a clear frame on every control that has the focus (Bootstrap already does it for most; this also covers links in tables).
+   .btn、.nav-link 也列進來：Bootstrap 的 .btn:focus-visible、.nav-link:focus-visible 會把外框設成 0，只留一圈淡淡的光暈（被選中的按鈕連光暈都沒有），比較晚載入的這條才能蓋過它
+   .btn and .nav-link are in the list too: Bootstrap's .btn:focus-visible and .nav-link:focus-visible set the outline to 0 and leave only a faint glow (none on an active button); this later rule wins */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visible, .nav-link:focus-visible { outline: 3px solid var(--sp-orange); outline-offset: 2px; }
+
+/* 語言切換（views/index.hbs）：手機上每顆至少 44px，手指才不會按到隔壁那顆
+   The language switch (views/index.hbs): on a phone each button is at least 44px, so a thumb does not hit the one beside it */
+@media (max-width: 767.98px) {
+  .lang-switch .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+}
 
 /* Page numbers: at least 32 px wide, also for a one-digit number (touch target of 24 px, WCAG 2.2). */
 .pagination .page-link { min-width: 2rem; text-align: center; }

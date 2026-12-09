@@ -1,6 +1,7 @@
 const express = require('express');
 const mysql = require('mysql2');
 const cookieParser = require('cookie-parser');
+const compression = require('compression');
 const { engine } = require('express-handlebars');
 
 const configs = require('./config');
@@ -23,6 +24,9 @@ app.set('view engine', 'hbs');
 app.set('views', './views');
 
 // ---- Middleware ----
+// 壓縮文字回應（HTML、CSS、JS），Bootstrap 的 CSS 約從 230 KB 降到 30 KB；圖片、PDF 本來就壓縮過，會自動略過
+// Compress the text responses (HTML, CSS, JS): the CSS of Bootstrap goes from about 230 KB to 30 KB; images and PDFs are already compressed and are skipped
+app.use(compression());
 app.use(express.urlencoded({ extended: true }));
 // Express 5 leaves req.body undefined when a request has no body; an empty object lets the routes read req.body.x without an error.
 app.use((req, res, next) => { req.body = req.body || {}; next(); });
