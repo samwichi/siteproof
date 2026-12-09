@@ -82,7 +82,9 @@
     "range": "{from}-{to} of {total}",
     "pages": "Pages",
     "previous": "Previous page",
-    "next": "Next page"
+    "next": "Next page",
+    "resultsOne": "{n} result",
+    "resultsMany": "{n} results"
   },
   "status": {
     "SCHEDULED": "SCHEDULED",

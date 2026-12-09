@@ -82,7 +82,9 @@
     "range": "第 {from}-{to} 筆，共 {total} 筆",
     "pages": "頁碼",
     "previous": "上一頁",
-    "next": "下一頁"
+    "next": "下一頁",
+    "resultsOne": "共 {n} 筆結果",
+    "resultsMany": "共 {n} 筆結果"
   },
   "status": {
     "SCHEDULED": "已排定",

@@ -768,6 +768,19 @@ test('a notification about a delivery is shown in Chinese to a Chinese user and 
     assert.match((await supplier.get('/notifications')).body, new RegExp('Test Contractor 建立了新的交貨 #' + delivery.id + '：Rebar SD420，用於 Test Tower。'));
 });
 
+// 螢幕閱讀器念的列表筆數依使用者的語言 / The count of a list that screen readers read is in the language of the user
+test('the hidden count of a list for screen readers is in the language of the user', async t => {
+    if (guard(t)) return;
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    assert.match((await supplier.get('/notifications')).body, /id="listStatus"[^>]*data-one="\{n\} result" data-many="\{n\} results"/);
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    assert.match((await supplier.get('/notifications')).body, /id="listStatus"[^>]*data-one="共 \{n\} 筆結果" data-many="共 \{n\} 筆結果"/);
+    // a11y.js 不再寫死英文 / a11y.js has no English text of its own any more, except the fallback
+    const script = fs.readFileSync(path.join(__dirname, '..', 'public', 'a11y.js'), 'utf8');
+    assert.match(script, /status\.dataset\.one/);
+});
+
 // 全形標點後不加空格（第 9 步）/ No space after full-width punctuation (step 9)
 test('no template puts a space after a Chinese text that ends with full-width punctuation', () => {
     // 空格放在英文翻譯裡，模板不加（中文全形標點後不空格）/ The space is in the English text, not in the template (Chinese has no space after full-width punctuation)
