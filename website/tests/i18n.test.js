@@ -66,7 +66,11 @@ test('translate: the values are filled in, a missing text falls back to English,
 test('status codes are shown in the language of the user, unknown codes as they are', () => {
     assert.equal(i18n.label('zh-TW', 'IN_TRANSIT'), '運送中');
     assert.equal(i18n.label('zh-TW', 'NOT CHOSEN'), '未得標', 'codes with a space');
-    assert.equal(i18n.label('en', 'IN_TRANSIT'), 'IN_TRANSIT', 'English keeps the codes');
+    assert.equal(i18n.label('en', 'IN_TRANSIT'), 'On the way', 'English shows words, not the code');
+    assert.equal(i18n.label('en', 'NOT CHOSEN'), 'Not chosen');
+    // 英文的狀態沒有一個還是代碼本身 / No English status is still the code itself
+    const en = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'en.json'), 'utf8')).status;
+    for (const [code, name] of Object.entries(en)) assert.notEqual(name, code, code + ' needs an English name');
     assert.equal(i18n.label('zh-TW', 'SUPPLIER', 'roles'), '供應商');
     assert.equal(i18n.label('zh-TW', 'SOMETHING_NEW'), 'SOMETHING_NEW');
 });

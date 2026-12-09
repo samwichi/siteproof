@@ -62,14 +62,16 @@ Every translation from `en.json` to `zh-TW.json` follows this table. Change a te
 
 ## 狀態徽章 / Status badges
 
-資料庫的狀態代碼不變，中文介面的徽章顯示中文。
+資料庫的狀態代碼不變。中文介面的徽章顯示中文，英文介面顯示一般文字（不是代碼）。
+
+格式：代碼（英文顯示）中文。
 
 | 類別 | English → 中文 |
 |------|----------------|
-| 交貨 | SCHEDULED 已排定 · PREPARING 備貨中 · IN_TRANSIT 運送中 · DELIVERED 已到場 · INSPECTED 已驗收 · COMPLETED 已完成 |
-| 報價（供應商看） | TO ANSWER 待報價 · ANSWERED 已報價 · ACCEPTED 已得標 · NOT CHOSEN 未得標 · CANCELLED 已取消 · CLOSED 已截止 |
-| 詢價單 | DRAFT 草稿 · SENT 已發出 · AWARDED 已決標 · CANCELLED 已取消 |
-| 公司審核 | PENDING 待審核 · APPROVED 已核准 · REJECTED 已退回 |
+| 交貨 | SCHEDULED（Scheduled）已排定 · PREPARING（Preparing）備貨中 · IN_TRANSIT（On the way）運送中 · DELIVERED（Delivered）已到場 · INSPECTED（Inspected）已驗收 · COMPLETED（Completed）已完成 · DECLINED（Declined）已退單 |
+| 報價（供應商看） | TO ANSWER（To answer）待報價 · ANSWERED（Answered）已報價 · ACCEPTED（Accepted）已得標 · NOT CHOSEN（Not chosen）未得標 · CANCELLED（Cancelled）已取消 · CLOSED（Closed）已截止 |
+| 詢價單 | DRAFT（Draft）草稿 · SENT（Sent）已發出 · AWARDED（Awarded）已決標 · CANCELLED（Cancelled）已取消 |
+| 公司審核 | PENDING（Pending）待審核 · APPROVED（Approved）已核准 · REJECTED（Rejected）已退回 |
 | 驗收結果 | Fully accepted 全數合格 · Partially accepted 部分合格 · Rejected 退貨 |
 
 ## 格式 / Formats

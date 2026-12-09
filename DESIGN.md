@@ -220,7 +220,7 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 - **Title small**（600，1.25rem，1.2）：頁內區段的 `h2 class="h5"`、卡片標題、側欄標題（`h5`），以及 `h4`／`h6` 的小區段。卡片標頭（`card-header`）也是 600。
 - **Body**（400，1rem，1.5；中文 1.7，中文標題 1.35）：內文與表格內容；表格裡的數字用等寬數字（tabular-nums），上下對齊。`lead` 用在頁面開頭的說明。
 - **Body small**（400，0.875rem，1.5）：輔助資訊，通常搭配次要灰；`btn-sm` 與 `table-sm` 也是這個大小。
-- **Label**（600，0.75rem＝12px，1）：狀態徽章文字，英文是大寫的狀態代碼（例如 `IN_TRANSIT`）。固定 12px，不再跟著外層字級縮成 10.5px；標題旁的大徽章另加 `fs-6`。
+- **Label**（600，0.75rem＝12px，1）：狀態徽章文字。英文是一般文字，只有第一個字大寫（例如 `IN_TRANSIT` 顯示為 On the way），不再顯示資料庫的代碼。固定 12px，不再跟著外層字級縮成 10.5px；標題旁的大徽章另加 `fs-6`。
 
 ### Named Rules
 **The Heavier Heading Rule（標題 600）.** 標題、卡片標頭、統計數字一律 600：微軟正黑體沒有 500，用 500 時中文標題會顯示成一般粗細、和內文分不出來。不要再用 300 或 500 的標題。
@@ -268,7 +268,7 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 
 ### Status Badges（招牌元件）
 「清楚的出貨看板」的核心。
-- **Style:** Bootstrap `badge text-bg-*`，實心底色，12px、字重 600，內距 0.3rem／0.55rem；英文內容是大寫的狀態代碼。同一個狀態在每一頁都是同一個顏色（供應商中心「接下來的交貨」也照對應表）。
+- **Style:** Bootstrap `badge text-bg-*`，實心底色，12px、字重 600，內距 0.3rem／0.55rem；英文內容是一般文字（例如 On the way），用語照 `website/locales/GLOSSARY.md`。同一個狀態在每一頁都是同一個顏色（供應商中心「接下來的交貨」也照對應表）。
 - **對應：** 由各 route 的 `BADGES` 物件決定（例如 `website/routes/deliveries.js`、`website/routes/quotations.js`、`website/routes/rfqs.js`）。出貨：SCHEDULED secondary、PREPARING info、IN_TRANSIT primary、DELIVERED warning、INSPECTED dark、COMPLETED success。報價：TO ANSWER warning、ANSWERED primary、ACCEPTED success、NOT CHOSEN secondary、CANCELLED dark、CLOSED light。RFQ：DRAFT secondary、SENT primary、AWARDED success、CANCELLED dark。公司審核：PENDING warning、APPROVED success、REJECTED danger。這裡的 `primary` 是 Bootstrap 的 `text-bg-primary`，顯示為狀態藍（`status-blue`），不是品牌橘。
 - **附加徽章：** 狀態徽章旁可以再加一個紅色的「Declined」之類的旗標徽章。
 
