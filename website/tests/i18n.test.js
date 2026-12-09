@@ -325,7 +325,7 @@ test('My deliveries, the new form and the detail page of a delivery in Chinese',
     assert.doesNotMatch(detail, /：<\/strong> /);
     // 導覽列的名稱用全形括號與逗號 / The name in the navbar uses full-width brackets and comma
     const page = await (await fetch(baseUrl + '/deliveries', { headers: { Cookie: pm.cookie } })).text();
-    assert.match(page, /Test PM（承包商，Test Contractor）<\/a>/);
+    assert.match(page, /Test PM（承包商，Test Contractor）<\/span>/);       // 在導覽列的帳號選單裡 / in the account menu of the navbar
     assert.match(detail, /還沒有驗收。/);
     assert.match(detail, /供應商還沒有加入任何文件。/);
     assert.match(detail, /<strong>建立<\/strong>/, 'the event of the history');
@@ -811,6 +811,23 @@ test('the notifications are found with the words the user sees, in Chinese or in
     // 只搜得到自己的通知 / Only the own notifications are searched
     await choose(pm, 'zh-TW', baseUrl + '/notifications');
     assert.doesNotMatch(await search(pm, { q: '交貨 #' + delivery.id }), shown);
+});
+
+// 導覽列的帳號選單：列上只放姓名，角色、公司、我的帳號、登出在下拉選單裡 / The account menu of the navbar: only the name in the bar, the rest in the dropdown
+test('the account menu of the navbar has the name, the role and company, My account and Sign out', async t => {
+    if (guard(t)) return;
+    const supplier = new Browser(baseUrl);
+    await supplier.login('supplier@test.example.com', testDatabase.PASSWORD);
+    await choose(supplier, 'zh-TW', baseUrl + '/notifications');
+    // 整頁（不是 HTMX 的部分頁）才有導覽列 / Only the whole page (not the HTMX part) has the navbar
+    const page = await (await fetch(baseUrl + '/notifications', { headers: { Cookie: supplier.cookie } })).text();
+    const start = page.indexOf('<div class="dropdown">');
+    assert.ok(start >= 0, 'the account menu is in the page');
+    const menu = page.slice(start, page.indexOf('</ul>', start));
+    assert.match(menu, /data-bs-toggle="dropdown"[^>]*>\s*<i aria-hidden="true" class="bi bi-person-circle"><\/i> [^<（]+\s*<\/button>/, 'only the name on the button');
+    assert.match(menu, /（供應商，[^）]+）/, 'the role and the company in the menu');
+    assert.match(menu, /href="\/account"[^>]*>.*我的帳號與密碼/);
+    assert.match(menu, /<form action="\/logout" method="post" hx-boost="false">\s*<button class="dropdown-item">.*登出/s);
 });
 
 // 全形標點後不加空格（第 9 步）/ No space after full-width punctuation (step 9)
