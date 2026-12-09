@@ -267,6 +267,14 @@ test('a delivery cannot be inspected twice', async t => {
 
 // ---------- 5. the contractor completes the delivery with a rating ----------
 
+// 驗收後「完成並評分」只在頁首出現一次，評分卡片不再放第二顆 / After the inspection the "Complete and rate" button is only in the header, not again in the rating card
+test('the inspected delivery page has the complete-and-rate button only once', async t => {
+    if (guard(t)) return;
+    const body = (await users.pm.get('/deliveries/' + deliveryId)).body;
+    assert.match(body, /class="alert alert-warning delivery-next/);
+    assert.equal((body.match(/href="\/ratings"/g) || []).length, 1);
+});
+
 test('the score must be 1 to 5', async t => {
     if (guard(t)) return;
     for (const score of ['0', '6', '3.5', 'abc', '']) {
