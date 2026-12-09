@@ -114,6 +114,9 @@ test('the administrator sees the waiting company with its document and approves 
     const page = await users.admin.get('/admin/companies/' + newOrgId);
     assert.equal(page.status, 200);
     assert.ok(page.body.includes('registration.pdf'));
+    // 電子郵件只在 @ 和 . 換行（公司的、公司帳號的），手機上不會從單字中間斷開 / E-mails wrap only at @ and . (the company and its account), never inside a word on a phone
+    assert.ok(page.body.includes('info@<wbr>newsteel<wbr>.example<wbr>.com'));
+    assert.ok(page.body.includes('owner@<wbr>newsteel<wbr>.example<wbr>.com'));
     assert.equal((await users.admin.post('/admin/companies/' + newOrgId + '/approve')).status, 200);
     assert.equal(await count("SELECT COUNT(*) AS n FROM organization WHERE org_id = ? AND status = 'APPROVED'", [newOrgId]), 1);
     users.newCompany = new Browser(baseUrl);

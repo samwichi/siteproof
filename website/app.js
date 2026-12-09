@@ -9,6 +9,7 @@ const { loadUser, requireRole } = require('./lib/auth');
 const { fail } = require('./lib/respond');
 const { cookieSecret } = require('./lib/secret');
 const i18n = require('./lib/i18n');
+const { breakable } = require('./lib/breakable');   // 電子郵件只在 @ 和 . 換行 / E-mail wraps only at @ and .
 
 const app = express();
 
@@ -18,7 +19,7 @@ app.engine('hbs', engine({
     extname: '.hbs',
     defaultLayout: false,
     partialsDir: 'views',
-    helpers: { t: i18n.helper, statusLabel: i18n.statusHelper }
+    helpers: { t: i18n.helper, statusLabel: i18n.statusHelper, breakable: breakable }
 }));
 app.set('view engine', 'hbs');
 app.set('views', './views');

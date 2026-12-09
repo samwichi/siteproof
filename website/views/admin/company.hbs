@@ -11,7 +11,7 @@
         <div><dt>{{t "cols.type"}}</dt><dd>{{statusLabel org.type "orgTypes"}}</dd></div>
         <div><dt>{{t "cols.address"}}</dt><dd>{{#if org.address}}{{org.address}}{{else}}-{{/if}}</dd></div>
         <div><dt>{{t "cols.phone"}}</dt><dd class="detail-number">{{#if org.phone}}{{org.phone}}{{else}}-{{/if}}</dd></div>
-        <div><dt>{{t "cols.email"}}</dt><dd>{{#if org.email}}{{org.email}}{{else}}-{{/if}}</dd></div>
+        <div><dt>{{t "cols.email"}}</dt><dd>{{#if org.email}}{{{breakable org.email}}}{{else}}-{{/if}}</dd></div>
         <div><dt>{{t "cols.registered"}}</dt><dd class="detail-number">{{org.registered}}</dd></div>
         {{#if org.note}}<div><dt>{{t "admin.company.rejectReason"}}</dt><dd>{{org.note}}</dd></div>{{/if}}
       </dl>
@@ -21,7 +21,7 @@
     <div class="card h-100"><div class="card-body">
       <h2 class="h5">{{t "roles.COMPANY"}}</h2>
       {{#each accounts}}
-        <p class="mb-1">{{name}} - {{email}} {{#unless active}}<span class="badge text-bg-secondary">{{t "company.users.badges.off"}}</span>{{/unless}}
+        <p class="mb-1">{{name}} - {{{breakable email}}} {{#unless active}}<span class="badge text-bg-secondary">{{t "company.users.badges.off"}}</span>{{/unless}}
           <button type="button" class="btn btn-sm btn-outline-secondary ms-2" hx-put="/admin/companies/{{../org.ID}}/accounts/{{ID}}/password" hx-target="#main"
                   hx-confirm="{{t "admin.company.resetConfirm" email=email}}">
             <i aria-hidden="true" class="bi bi-key"></i> {{t "admin.company.resetPassword"}}
