@@ -23,12 +23,14 @@
 
 <div class="card mb-3">
   <div class="card-header"><i aria-hidden="true" class="bi bi-info-circle"></i> {{t "quotations.requestOf" name=contractor}}</div>
-  <ul class="list-group list-group-flush">
-    <li class="list-group-item"><strong>{{t "quotations.project"}}</strong>{{project}}</li>
-    <li class="list-group-item"><strong>{{t "quotations.wanted"}}</strong>{{slotStart}} - {{slotEnd}}</li>
-    <li class="list-group-item"><strong>{{t "quotations.lastDay"}}</strong>{{due}}</li>
-    {{#if note}}<li class="list-group-item"><strong>{{t "quotations.contractorNote"}}</strong>{{note}}</li>{{/if}}
-  </ul>
+  {{!-- 欄位：左邊灰色名稱、右邊值，和交貨詳細頁一樣（.detail-fields，public/site.css）
+        Fields: the grey name on the left, the value on the right, as on the delivery page (.detail-fields, public/site.css) --}}
+  <dl class="detail-fields">
+    <div><dt>{{t "quotations.fields.project"}}</dt><dd>{{project}}</dd></div>
+    <div><dt>{{t "quotations.fields.wanted"}}</dt><dd class="detail-number">{{slotStart}} - {{slotEnd}}</dd></div>
+    <div><dt>{{t "quotations.fields.lastDay"}}</dt><dd class="detail-number">{{due}}</dd></div>
+    {{#if note}}<div><dt>{{t "quotations.fields.contractorNote"}}</dt><dd>{{note}}</dd></div>{{/if}}
+  </dl>
 </div>
 
 <form class="card mb-3" {{#if canSubmit}}hx-post="/quotations/{{ID}}"{{/if}}{{#if canChange}}hx-put="/quotations/{{ID}}"{{/if}} hx-target="#main" hx-disable="findAll button">

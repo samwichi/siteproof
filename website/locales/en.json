@@ -372,10 +372,12 @@
     "closedCancelled": "This RFQ is closed: the contractor cancelled it.",
     "closedDecided": "This RFQ is closed: the last day has passed or the contractor has decided.",
     "requestOf": "Request of {name}",
-    "project": "Project: ",
-    "wanted": "Wanted delivery: ",
-    "lastDay": "Last day for the quotation: ",
-    "contractorNote": "Note of the contractor: ",
+    "fields": {
+      "project": "Project",
+      "wanted": "Time slot",
+      "lastDay": "Due date",
+      "contractorNote": "Note"
+    },
     "yours": "Your quotation",
     "total": "total NT$ {total}",
     "pricesCaption": "Unit prices of your quotation",
@@ -471,10 +473,12 @@
       "confirmSendOne": "Send RFQ #{id} to {n} supplier? After sending it cannot be changed or deleted any more.",
       "confirmSendMany": "Send RFQ #{id} to {n} suppliers? After sending it cannot be changed or deleted any more.",
       "confirmCancel": "Cancel RFQ #{id}? The suppliers see that it was cancelled, and no quotation can be accepted any more.",
-      "projectColon": "Project: ",
-      "wantedColon": "Wanted delivery: ",
-      "dueColon": "Last day for the quotations: ",
-      "noteLabel": "Note: ",
+      "fields": {
+        "project": "Project",
+        "wanted": "Time slot",
+        "due": "Due date",
+        "note": "Note"
+      },
       "createdBy": "Created by {name}",
       "sendHelp": "To send it, add at least one material and invite at least one supplier.",
       "materialsTitle": "Materials ({n})",
@@ -857,7 +861,7 @@
       "sameName": "Same name as another"
     },
     "company": {
-      "rejectReason": "Reason of the rejection",
+      "rejectReason": "Rejection reason",
       "resetConfirm": "Make a temporary password for the company account {email}? The current password stops working.",
       "resetPassword": "Reset password",
       "noAccount": "This company has no company account (it comes from the given data).",

@@ -38,13 +38,15 @@
       </button>
     {{/if}}
   </div>
-  <ul class="list-group list-group-flush">
-    <li class="list-group-item"><strong>{{t "contractor.rfqs.projectColon"}}</strong>{{project}}</li>
-    <li class="list-group-item"><strong>{{t "contractor.rfqs.wantedColon"}}</strong>{{slotStart}} - {{slotEnd}}</li>
-    <li class="list-group-item"><strong>{{t "contractor.rfqs.dueColon"}}</strong>{{due}}</li>
-    {{#if note}}<li class="list-group-item"><strong>{{t "contractor.rfqs.noteLabel"}}</strong>{{note}}</li>{{/if}}
-    <li class="list-group-item text-muted small">{{t "contractor.rfqs.createdBy" name=createdBy}}</li>
-  </ul>
+  {{!-- 欄位：左邊灰色名稱、右邊值，和交貨詳細頁一樣（.detail-fields，public/site.css）
+        Fields: the grey name on the left, the value on the right, as on the delivery page (.detail-fields, public/site.css) --}}
+  <dl class="detail-fields">
+    <div><dt>{{t "contractor.rfqs.fields.project"}}</dt><dd>{{project}}</dd></div>
+    <div><dt>{{t "contractor.rfqs.fields.wanted"}}</dt><dd class="detail-number">{{slotStart}} - {{slotEnd}}</dd></div>
+    <div><dt>{{t "contractor.rfqs.fields.due"}}</dt><dd class="detail-number">{{due}}</dd></div>
+    {{#if note}}<div><dt>{{t "contractor.rfqs.fields.note"}}</dt><dd>{{note}}</dd></div>{{/if}}
+  </dl>
+  <div class="detail-fields-footer">{{t "contractor.rfqs.createdBy" name=createdBy}}</div>
   {{#if isDraft}}{{#unless canSend}}<div id="send-help" class="card-footer small text-muted">{{t "contractor.rfqs.sendHelp"}}</div>{{/unless}}{{/if}}
 </div>
 

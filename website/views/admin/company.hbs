@@ -2,18 +2,20 @@
 <p><a href="/admin" hx-boost="true" hx-target="#main"><i aria-hidden="true" class="bi bi-arrow-left"></i> {{t "admin.index.allCompanies"}}</a></p>
 <div class="row g-3">
   <div class="col-lg-6">
-    <div class="card h-100"><div class="card-body">
-      <h2 class="h5">{{t "cols.company"}}</h2>
-      <dl class="row mb-0">
-        <dt class="col-sm-4">{{t "cols.companyId"}}</dt><dd class="col-sm-8">{{org.ID}}</dd>
-        <dt class="col-sm-4">{{t "cols.type"}}</dt><dd class="col-sm-8">{{statusLabel org.type "orgTypes"}}</dd>
-        <dt class="col-sm-4">{{t "cols.address"}}</dt><dd class="col-sm-8">{{#if org.address}}{{org.address}}{{else}}-{{/if}}</dd>
-        <dt class="col-sm-4">{{t "cols.phone"}}</dt><dd class="col-sm-8">{{#if org.phone}}{{org.phone}}{{else}}-{{/if}}</dd>
-        <dt class="col-sm-4">{{t "cols.email"}}</dt><dd class="col-sm-8">{{#if org.email}}{{org.email}}{{else}}-{{/if}}</dd>
-        <dt class="col-sm-4">{{t "cols.registered"}}</dt><dd class="col-sm-8">{{org.registered}}</dd>
-        {{#if org.note}}<dt class="col-sm-4">{{t "admin.company.rejectReason"}}</dt><dd class="col-sm-8">{{org.note}}</dd>{{/if}}
+    <div class="card h-100">
+      <div class="card-body pb-2"><h2 class="h5 mb-0">{{t "cols.company"}}</h2></div>
+      {{!-- 欄位：左邊灰色名稱、右邊值，和交貨詳細頁一樣（.detail-fields，public/site.css）
+            Fields: the grey name on the left, the value on the right, as on the delivery page (.detail-fields, public/site.css) --}}
+      <dl class="detail-fields">
+        <div><dt>{{t "cols.companyId"}}</dt><dd class="detail-number">{{org.ID}}</dd></div>
+        <div><dt>{{t "cols.type"}}</dt><dd>{{statusLabel org.type "orgTypes"}}</dd></div>
+        <div><dt>{{t "cols.address"}}</dt><dd>{{#if org.address}}{{org.address}}{{else}}-{{/if}}</dd></div>
+        <div><dt>{{t "cols.phone"}}</dt><dd class="detail-number">{{#if org.phone}}{{org.phone}}{{else}}-{{/if}}</dd></div>
+        <div><dt>{{t "cols.email"}}</dt><dd>{{#if org.email}}{{org.email}}{{else}}-{{/if}}</dd></div>
+        <div><dt>{{t "cols.registered"}}</dt><dd class="detail-number">{{org.registered}}</dd></div>
+        {{#if org.note}}<div><dt>{{t "admin.company.rejectReason"}}</dt><dd>{{org.note}}</dd></div>{{/if}}
       </dl>
-    </div></div>
+    </div>
   </div>
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
