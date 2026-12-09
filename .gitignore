@@ -9,3 +9,6 @@ HANDOFF.md
 
 # 原始的 AI 生成照片（很大）；網站用的是 website/public/images/photos 裡壓縮過的 WebP / The original AI-made photos (large); the site uses the compressed WebP files in website/public/images/photos
 photo/
+
+# Playwright MCP 每次執行留下的頁面快照與主控台紀錄（本機用，不進 repo）/ Page snapshots and console logs left by each Playwright MCP run (local only, not in the repo)
+.playwright-mcp/
