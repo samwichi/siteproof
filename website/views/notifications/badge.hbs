@@ -2,5 +2,8 @@
       and it can be replaced by an <hx-partial> after a change.
       hx-indicator="this"：背景更新只標記自己，不用 body 繼承下來的全頁載入條，不然登入後每 30 秒頁面頂端會閃一下
       hx-indicator="this": the update in the background marks only itself and not the loading bar of the whole page that body passes down;
-      otherwise the top of every page flashes every 30 seconds after signing in --}}
-<span id="notificationBadge" hx-get="/notifications/badge" hx-trigger="every 30s" hx-swap="outerHTML" hx-indicator="this">{{#if unread}}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{unread}}<span class="visually-hidden"> {{t "nav.newNotifications"}}</span></span>{{/if}}</span>
+      otherwise the top of every page flashes every 30 seconds after signing in.
+      hx-target="this"：只換掉自己；不寫的話會繼承導覽列的 hx-target:inherited="#main"，把整個主要內容換成鈴鐺，下一次點導覽列連導覽列都不見
+      hx-target="this": it replaces only itself; without it, it takes the navbar's hx-target:inherited="#main", replaces the whole main content with the bell,
+      and the next click in the navbar makes the navbar itself disappear --}}
+<span id="notificationBadge" hx-get="/notifications/badge" hx-trigger="every 30s" hx-target="this" hx-swap="outerHTML" hx-indicator="this">{{#if unread}}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{unread}}<span class="visually-hidden"> {{t "nav.newNotifications"}}</span></span>{{/if}}</span>
