@@ -3,6 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { setLoginCookie, HOME_PAGES } = require('../lib/auth');
 const limit = require('../lib/loginLimit');
+const demo = require('../lib/demo');
 const app = express.Router();
 
 // The messages of the login page are in locales/*.json (login.errors.*). The text of a rejection comes from the administrator (a signed cookie keeps it for one request).
@@ -18,7 +19,9 @@ app.get('/login', (req, res) => {
         : (ERRORS.includes(req.query.error) ? req.t('login.errors.' + req.query.error) : undefined);
     const note = req.signedCookies.loginNote;
     if (note) res.clearCookie('loginNote');
-    res.render('login', { error: error, note: req.query.error === 'rejected' ? note : null, registered: req.query.registered });
+    // 示範模式時，介紹頁的「用這個帳號登入」帶 ?email= 過來，先填好帳號（只填示範帳號，密碼不放在網址裡）
+    // In demo mode the button of the intro page comes with ?email=: the e-mail is filled in (only a demo account; the password is never in the address)
+    res.render('login', { error: error, note: req.query.error === 'rejected' ? note : null, registered: req.query.registered, demoEmail: demo.loginEmail(req.query.email) });
 });
 
 // Check the e-mail and password (stored as a bcrypt hash in user_account).

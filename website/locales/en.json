@@ -968,6 +968,10 @@
       "shotContractorAlt": "Screenshot of the delivery list of a contractor: each delivery with its project, supplier, material, value, time slot and status.",
       "shotSupplierAlt": "Screenshot of the assigned deliveries of a supplier, with the button for the next step, such as Mark in transit.",
       "shotInspectorAlt": "Screenshot of the inspection list: the quality documents of each delivery, and the received and accepted quantity.",
+      "demoTitle": "Try the demo",
+      "demoLead": "This website runs in demo mode with sample data. Sign in with one of these accounts to see each role.",
+      "demoPassword": "Password of all of them:",
+      "demoSignIn": "Sign in as {role}",
       "shotOpen": "(opens the picture at full size in a new tab)"
     }
   },

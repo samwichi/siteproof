@@ -44,6 +44,8 @@ Extra packages: `cookie-parser` (signed login cookie, as in the Express laborato
 
 The administrator of the sample data is only for the demo: before a real use create your own with `node scripts/create-admin.js <e-mail> "<full name>" <password>` and delete the demo one.
 
+**Demo mode:** start the website with the environment variable `DEMO_MODE=1` (for example `docker exec -d -w /app -e DEMO_MODE=1 SiteProof nodemon -L app.js`) and the intro page (Home when nobody is signed in) lists four of these accounts (contractor, supplier, inspector, company account) with their password, each with a button that opens the login page with the e-mail filled in. The administrator is never listed. Without `DEMO_MODE` (also with any value other than `1` or `true`) nothing is shown; never turn it on for a real use. The list is in `lib/demo.js`.
+
 ## 2.1 Registration (anybody can open it from the menu: Register)
 
 There are two kinds of accounts:

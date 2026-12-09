@@ -94,7 +94,10 @@ shop.connection = connection;
 // The Home page of a supplier is the seller center (routes/seller.js).
 const seller = require('./routes/seller');
 seller.connection = connection;
+const demo = require('./lib/demo');
 app.get('/', (req, res, next) => {
+    // 沒登入時的介紹頁在示範模式（DEMO_MODE）列出示範帳號（lib/demo.js）/ The intro page lists the demo accounts in demo mode (lib/demo.js)
+    if (!res.locals.user) res.locals.demoAccounts = demo.accounts();
     if (req.get('HX-Request') && res.locals.isContractor) {
         shop.showHome(req, res).catch(next);
     }

@@ -24,6 +24,31 @@
     <a class="intro-zoom d-block mt-4" href="/images/intro/hero-{{lang}}.webp" target="_blank" rel="noopener" hx-boost="false"><img class="intro-shot" src="/images/intro/hero-{{lang}}.webp" width="1148" height="444" alt="{{t "home.intro.shotHeroAlt"}}" fetchpriority="high"><span class="visually-hidden"> {{t "home.intro.shotOpen"}}</span><span class="intro-zoom-hint" aria-hidden="true"><i class="bi bi-arrows-angle-expand"></i></span></a>
   </section>
 
+  {{!-- 1b. 示範帳號：只有示範模式（環境變數 DEMO_MODE，lib/demo.js）才有，管理員永遠不列。放在主視覺下面，評審一進來就看得到
+        按鈕帶到登入頁並填好帳號（?email=），密碼自己打，不放進網址
+        The demo accounts: only in demo mode (environment variable DEMO_MODE, lib/demo.js), never the administrator. Right below the hero,
+        so a reviewer sees them first. The button opens the login page with the e-mail filled in (?email=); the password is typed, never put in the address --}}
+  {{#if demoAccounts}}
+  <section class="intro-demo rounded-3 p-4 mb-5" aria-labelledby="introDemo">
+    <h2 id="introDemo" class="h4 mb-2"><i aria-hidden="true" class="bi bi-person-badge me-1"></i>{{t "home.intro.demoTitle"}}</h2>
+    <p class="mb-1">{{t "home.intro.demoLead"}}</p>
+    {{!-- 中文全形標點後面不能有空格，所以密碼和標籤之間用 ms-1 的間距 / No space after the full-width colon of Chinese, so ms-1 keeps the password apart --}}
+    <p class="mb-3"><strong>{{t "home.intro.demoPassword"}}</strong><code class="intro-demo-password ms-1">{{demoAccounts.[0].password}}</code></p>
+    <ul class="row row-cols-1 row-cols-md-2 g-3 list-unstyled mb-0" role="list">
+      {{#each demoAccounts}}
+      <li class="col">
+        <div class="intro-demo-account h-100 rounded-3 p-3 d-flex flex-column role-{{color}}">
+          <span class="intro-role align-self-start">{{t "roles" role}}</span>
+          <span class="small text-body-secondary mt-2">{{company}}</span>
+          <code class="intro-demo-email mt-1 mb-3">{{email}}</code>
+          <a class="btn btn-outline-primary mt-auto" href="/login?email={{email}}"><i aria-hidden="true" class="bi bi-box-arrow-in-right me-1"></i>{{t "home.intro.demoSignIn" role=(t "roles" role)}}</a>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
   {{!-- 2. 痛點與做法 / The problems and what SiteProof does --}}
   <section class="mb-5" aria-labelledby="introWhy">
     <h2 id="introWhy" class="h3 mb-4">{{t "home.intro.whyTitle"}}</h2>
