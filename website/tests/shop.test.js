@@ -104,6 +104,23 @@ test('the category tiles count the materials that can be bought, and filter the 
     const filtered = await users.pm.get('/shop?category=' + equipment.category_id);
     assert.deepEqual(cardNames(filtered.body), ['Mobile crane 25 t']);
     assert.ok(filtered.body.includes('aria-current="true"'), 'the chosen tile is marked');
+    // 已知分類有照片、沒有圖示 / A known category has its photo instead of the icon
+    assert.match(res.body, /<img class="card-img-top shop-category-photo" src="\/images\/photos\/cat-equipment\.webp" alt=""/, 'Equipment has its photo');
+    assert.ok(!/bi-truck-front fs-2/.test(res.body), 'no icon beside the photo');
+});
+
+test('a category that has no photo keeps its icon', async t => {
+    if (guard(t)) return;
+    // 不在照片表裡的分類（例如以後新增的）照舊顯示圖示 / A category that is not in the photo list (one added later) still shows an icon
+    await db.query("INSERT INTO material_category (category_name) VALUES ('Scaffolding')");
+    try {
+        const body = (await users.pm.get('/shop')).body;
+        const tile = body.slice(body.lastIndexOf('<a class="shop-tile', body.indexOf('>Scaffolding<')), body.indexOf('>Scaffolding<'));
+        assert.ok(!tile.includes('<img'), 'no photo');
+        assert.ok(tile.includes('bi-box-seam fs-2'), 'the default icon');
+    } finally {
+        await db.query("DELETE FROM material_category WHERE category_name = 'Scaffolding'");
+    }
 });
 
 test('the menu of the contractor has one entry: Home is the shop, the product table is linked from the shop', async t => {

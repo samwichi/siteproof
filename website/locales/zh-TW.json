@@ -48,6 +48,7 @@
   },
   "login": {
     "title": "登入",
+    "photo": "穿安全背心的工地主任拿著平板，核對棧板上的水泥袋與鋼筋",
     "email": "電子郵件",
     "password": "密碼",
     "submit": "登入",
@@ -924,6 +925,9 @@
       "whyTitle": "為什麼需要 SiteProof",
       "problem": "問題",
       "solution": "SiteProof 的做法",
+      "pain1Photo": "工地工程師一邊講電話，一邊翻看鋼筋堆旁皺掉的手寫送貨單",
+      "pain2Photo": "工地辦公桌上亂成一疊的出廠證明、試驗報告與送貨單",
+      "pain3Photo": "檢驗員拿著平板，丈量剛進場的一綑鋼筋",
       "pain1Title": "溝通零散",
       "pain1Problem": "交貨時間和異動靠電話、通訊軟體聯絡，沒人知道最新狀態。",
       "pain1Solution": "每筆交貨只有一個狀態，由供應商更新；對話也留在這筆交貨上。",

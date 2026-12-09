@@ -1,22 +1,28 @@
-<h1 class="h2 mb-3">{{t "nav.register"}}</h1>
-<div class="row g-3">
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5"><i aria-hidden="true" class="bi bi-building"></i> {{t "register.companyTitle"}}</h2>
-        <p>{{t "register.companyText1"}}<strong>{{t "register.words.contractor"}}</strong>{{t "register.comma"}}<strong>{{t "register.words.supplier"}}</strong>{{t "register.companyOr"}}<strong>{{t "register.words.inspectionCompany"}}</strong>{{t "register.companyText2"}}<em>{{t "register.words.companyAccount"}}</em>{{t "register.companyText3"}}</p>
-        <a class="btn btn-primary" href="/register/company" hx-boost="true" hx-target="#main">{{t "register.companyTitle"}}</a>
+{{!-- 左邊是兩種註冊方式，右邊是照片（照片只在 992px 以上）/ The two ways to register on the left, the photo on the right (the photo only from 992px) --}}
+<div class="row justify-content-center align-items-center g-4 gx-lg-5">
+  <div class="col-lg-6">
+    <h1 class="h2 mb-3">{{t "nav.register"}}</h1>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-12">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5"><i aria-hidden="true" class="bi bi-building"></i> {{t "register.companyTitle"}}</h2>
+            <p>{{t "register.companyText1"}}<strong>{{t "register.words.contractor"}}</strong>{{t "register.comma"}}<strong>{{t "register.words.supplier"}}</strong>{{t "register.companyOr"}}<strong>{{t "register.words.inspectionCompany"}}</strong>{{t "register.companyText2"}}<em>{{t "register.words.companyAccount"}}</em>{{t "register.companyText3"}}</p>
+            <a class="btn btn-primary" href="/register/company" hx-boost="true" hx-target="#main">{{t "register.companyTitle"}}</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-12">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5"><i aria-hidden="true" class="bi bi-person-plus"></i> {{t "register.userTitle"}}</h2>
+            <p>{{t "register.userText1"}}<strong>{{t "register.words.contractor"}}</strong>{{t "register.comma"}}<strong>{{t "register.words.supplier"}}</strong>{{t "register.userOr"}}<strong>{{t "register.words.inspector"}}</strong>{{t "register.userText2"}}</p>
+            <a class="btn btn-primary" href="/register/user" hx-boost="true" hx-target="#main">{{t "register.userTitle"}}</a>
+          </div>
+        </div>
       </div>
     </div>
+    <p class="mt-3">{{t "register.already"}} <a href="/login" hx-boost="true" hx-target="#main">{{t "nav.signIn"}}</a></p>
   </div>
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5"><i aria-hidden="true" class="bi bi-person-plus"></i> {{t "register.userTitle"}}</h2>
-        <p>{{t "register.userText1"}}<strong>{{t "register.words.contractor"}}</strong>{{t "register.comma"}}<strong>{{t "register.words.supplier"}}</strong>{{t "register.userOr"}}<strong>{{t "register.words.inspector"}}</strong>{{t "register.userText2"}}</p>
-        <a class="btn btn-primary" href="/register/user" hx-boost="true" hx-target="#main">{{t "register.userTitle"}}</a>
-      </div>
-    </div>
-  </div>
+  {{> authPhoto}}
 </div>
-<p class="mt-3">{{t "register.already"}} <a href="/login" hx-boost="true" hx-target="#main">{{t "nav.signIn"}}</a></p>
