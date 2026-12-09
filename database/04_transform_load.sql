@@ -47,9 +47,11 @@ FROM raw_companies;
 --        person who operates the machine (about 330-400 per hour, like the other workers), so they are labor.
 --     c) Labor: all the other items paid by hour or day (workers, technicians, machine operators, engineer).
 --     d) Other: services and work items (tests, demolition, excavation, formwork, measurement, paving, pile driving, ...).
+--     The name is shown without the catalog prefix "Product.", "Products.", "Product:" or "Products:" (it says nothing to the user); the category still uses the full item.
+--     A name that is only the prefix ("Products.") has no space after it, so it stays as it is.
 INSERT INTO material (material_id, material_name, unit, category_id)
 SELECT material_id,
-       item,
+       REGEXP_REPLACE(item, '^Products?[.:] +', ''),
        unit,
        CASE
          WHEN item LIKE 'Product%' THEN 3
