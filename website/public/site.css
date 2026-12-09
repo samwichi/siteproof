@@ -110,6 +110,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
   .table .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 44px; min-height: 44px; }
 }
 
+/* 列表的清除鈕：跟浮動標籤的欄位一樣高（搜尋欄下面多了說明，不能再用 h-100），手機上也夠大好按
+   The clear button of a list: as tall as the fields with floating labels (h-100 would also cover the line below the search box), big enough on a phone */
+.list-clear { height: calc(3.5rem + 2px); }
+
 /* Page numbers: at least 32 px wide, also for a one-digit number (touch target of 24 px, WCAG 2.2). */
 .pagination .page-link { min-width: 2rem; text-align: center; }
 
