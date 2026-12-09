@@ -145,7 +145,7 @@ The whole closed loop works from the first step to the last: the contractor crea
 
 **Security and everyday use:** the login cookie is never signed with the public example secret, wrong passwords are limited, the database uses Taiwan time, the login lasts while the user works, forgotten passwords are reset with a temporary password, inspections and ratings are saved in one transaction, and the supplier pages work on a phone ([website/README.md](website/README.md), section 2.12).
 
-**Automated tests:** `npm test` in the website folder runs 184 tests (`node:test`), from the registration to the RFQ, the whole closed loop, the supplier ratings, the two languages and the templates ([website/README.md](website/README.md), "Automated tests").
+**Automated tests:** `npm test` in the website folder runs 191 tests (`node:test`), from the registration to the RFQ, the whole closed loop, the supplier ratings, the two languages and the templates ([website/README.md](website/README.md), "Automated tests").
 
 **Next:** the rest of the second phase (see section 2).
 
