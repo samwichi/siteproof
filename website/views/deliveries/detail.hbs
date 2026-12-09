@@ -102,12 +102,9 @@
           <span class="stars fs-4" role="img" aria-label="{{t "common.outOf5" score=rating.score}}">{{rating.stars}}</span> {{t "contractor.deliveries.scoreOf" score=rating.score}}<br>
           <small class="text-muted">{{t "contractor.deliveries.ratedBy" name=rating.ratedBy}}</small>
         {{else}}
-          {{!-- 驗收前只說一句「驗收後才能評分」；驗收後才有「還沒有評分」和按鈕 / Before the inspection one sentence only; after it "not rated yet" and the button --}}
+          {{!-- 驗收前只說一句「驗收後才能評分」；驗收後說「還沒有評分」，按鈕只在頁首一顆 / Before the inspection one sentence only; after it "not rated yet"; the button is only in the header --}}
           {{#if canRate}}
             <span class="text-muted">{{t "contractor.deliveries.notRatedYet"}}</span>
-            <a class="btn btn-success btn-sm ms-2" href="/ratings" hx-boost="true" hx-target="#main">
-              <i aria-hidden="true" class="bi bi-star-fill"></i> {{t "nav.completeAndRate"}}
-            </a>
           {{else}}
             <span class="text-muted">{{t "contractor.deliveries.rateAfterInspection"}}</span>
           {{/if}}
