@@ -326,6 +326,8 @@ test('the search box and the status filter of a list have a visible label', asyn
     assert.match(page, /<div class="form-floating">\s*<input class="form-control" type="search" id="listQ"[^>]*>\s*<label for="listQ">搜尋<\/label>/);
     // 可搜尋哪些欄位寫在下方，並用 aria-describedby 連到欄位 / What can be searched is written below and tied to the field
     assert.match(page, /id="listQ"[^>]*aria-describedby="listQHint"/);
+    // 手機上的列表卡片 / List cards on a phone
+    assert.match(page, /<table class="[^"]*table-cards"/);
     assert.match(page, /<div class="form-text" id="listQHint">用編號、承包商、專案或材料搜尋<\/div>/);
     assert.match(page, /<select class="form-select" id="listFilterStatus" name="status">/);
     assert.match(page, /<label for="listFilterStatus">依[^<]+篩選<\/label>/);
@@ -481,6 +483,10 @@ test('My deliveries, the new form and the detail page of a delivery in Chinese',
     const list = (await pm.get('/deliveries')).body;
     assert.match(list, /<h1 class="h2">我的交貨<\/h1>/);
     assert.match(list, /金額（NT\$）/);
+    // 手機上的列表卡片：表格有 table-cards，每一格有欄位名稱 / List cards on a phone: the table has table-cards and each cell has its column name
+    assert.match(list, /<table class="[^"]*table-cards"/);
+    assert.match(list, /<td data-label="工程專案">/);
+    assert.match(list, /data-label="金額（NT\$）"/);
     assert.match(list, new RegExp('title="查看交貨 #' + delivery.id + ' 的明細"'));
     assert.match(list, />已排定</, 'the status badge');
     assert.doesNotMatch(list, /My deliveries|Time slot/);
@@ -589,6 +595,10 @@ test('Inspections in Chinese: the list with a translated document type, the form
     const list = (await inspector.get('/inspections')).body;
     assert.match(list, /<h1 class="h2">驗收<\/h1>/);
     assert.match(list, /驗收金額／保留款（NT\$）/);
+    // 手機上的列表卡片 / List cards on a phone
+    assert.match(list, /<table class="[^"]*table-cards"/);
+    assert.match(list, /data-label="品管文件"/);
+    assert.match(list, /data-label="驗收金額／保留款（NT\$）"/);
     assert.match(list, /出廠證明書：mill_d\.pdf/, 'the document type is translated, the file name stays');
     assert.match(list, /待驗收/);
     assert.match(list, new RegExp('title="驗收交貨 #' + delivery.id + '"'));
