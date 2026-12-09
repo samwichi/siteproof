@@ -30,37 +30,37 @@ colors:
   role-system: "#6c757d"
 typography:
   display:
-    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "3rem"
-    fontWeight: 300
+    fontWeight: 600
     lineHeight: 1.2
   headline:
-    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
-    fontSize: "2.5rem"
-    fontWeight: 500
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
     lineHeight: 1.2
   title:
-    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "2rem"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.2
   title-sm:
-    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.2
   body:
-    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   body-sm:
-    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif"
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "0.75em"
     fontWeight: 700
     lineHeight: 1
@@ -197,18 +197,20 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 **Display Font:** 系統字體（system-ui，Windows 上為 Segoe UI）
 **Body Font:** 同上
 
-**Character:** 不載入任何網路字體，完全用作業系統的字體。中性、熟悉、在工地網路差的時候也不會延遲。之後改成中英雙語時，中文會落到系統的中文字體（Windows 上為微軟正黑體）。
+**Character:** 不載入任何網路字體，完全用作業系統的字體。中性、熟悉、在工地網路差的時候也不會延遲。字體清單明確列出繁體中文字體（Noto Sans TC、蘋方-繁、微軟正黑體），中文不會落到簡體或日文字形。標題用夜藍（`logo-navy`），內文用墨色。
 
 ### Hierarchy
-- **Display**（300，3rem，1.2）：只用在統計數字（`display-5`／`display-6`），例如供應商歷史頁的平均評分與出貨數、賣家中心的計數方塊。首頁與註冊完成頁的大圖示是用視窗高度設定大小的 Bootstrap Icons，不屬於這個字級。
-- **Headline**（500，2.5rem，視窗窄時自動縮小，1.2）：每頁的 `h1` 頁面標題。HTMX 換頁後焦點會移到這裡。
-- **Title**（500，2rem，1.2）：頁內區段的 `h2`。商店首頁的歡迎標題刻意用 `h1` 加上 `h2` 的大小。
-- **Title small**（500，1.25rem，1.2）：卡片標題、側欄標題（`h5`），以及 `h4`／`h6` 的小區段。
-- **Body**（400，1rem，1.5）：內文與表格內容。`lead` 用在頁面開頭的說明。
+- **Display**（600，等寬數字，3rem，1.2）：只用在統計數字（`display-5`／`display-6`），例如供應商歷史頁的平均評分與出貨數、賣家中心的計數方塊。首頁與註冊完成頁的大圖示是用視窗高度設定大小的 Bootstrap Icons，不屬於這個字級。
+- **Headline**（600，2rem，視窗窄時自動縮小，1.2，字距 -0.01em）：每頁的 `h1` 頁面標題，大多寫成 `h1 class="h2"`。HTMX 換頁後焦點會移到這裡。
+- **Title**（600，2rem，1.2）：頁內區段的 `h2`。商店首頁的歡迎標題刻意用 `h1` 加上 `h2` 的大小。
+- **Title small**（600，1.25rem，1.2）：頁內區段的 `h2 class="h5"`、卡片標題、側欄標題（`h5`），以及 `h4`／`h6` 的小區段。卡片標頭（`card-header`）也是 600。
+- **Body**（400，1rem，1.5；中文 1.7，中文標題 1.35）：內文與表格內容；表格裡的數字用等寬數字（tabular-nums），上下對齊。`lead` 用在頁面開頭的說明。
 - **Body small**（400，0.875rem，1.5）：輔助資訊，通常搭配次要灰；`btn-sm` 與 `table-sm` 也是這個大小。
 - **Label**（700，0.75em，1）：狀態徽章文字，內容是大寫的狀態代碼（例如 `IN_TRANSIT`）。
 
 ### Named Rules
+**The Heavier Heading Rule（標題 600）.** 標題、卡片標頭、統計數字一律 600：微軟正黑體沒有 500，用 500 時中文標題會顯示成一般粗細、和內文分不出來。不要再用 300 或 500 的標題。
+
 **The Small Muted Line Rule（小字灰行）.** 次要資訊一律是「小字＋次要灰」放在主要資訊下一行（例如材料名稱下面一行寫「供應商 · 日期」），不要另外發明第三種灰或字級。
 
 ## Layout
