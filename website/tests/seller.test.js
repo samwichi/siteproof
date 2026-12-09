@@ -115,6 +115,9 @@ test('the RFQ to answer and the next deliveries are listed, the nearest first', 
     assert.ok(!body.includes('Answered RFQ') && !body.includes('Only for the other'));
     const next = body.slice(body.indexOf('Next deliveries'));
     assert.ok(next.indexOf('Cement Type I') < next.indexOf('Rebar SD420'), 'tomorrow before in 5 days');
+    // 狀態徽章和其他列表同色：備貨中青色、已排定灰色 / The status badges have the colors of the other lists: PREPARING cyan, SCHEDULED grey
+    assert.match(next, /<span class="badge text-bg-info">Preparing<\/span>/i, 'PREPARING is cyan');
+    assert.match(next, /<span class="badge text-bg-secondary">Scheduled<\/span>/i, 'SCHEDULED is grey');
 });
 
 test('the performance: rating, on time and completed (the same numbers as My rating and history)', async t => {

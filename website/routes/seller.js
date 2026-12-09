@@ -51,6 +51,10 @@ async function readTodo(orgId, t) {
          ORDER BY d.slot_start, d.delivery_id
          LIMIT ${LISTED_SHOWN}`, [orgId]);
 
+    // 狀態徽章的顏色和其他列表一樣（備貨中是青色，不是灰色）/ The status badge has the same color as in the other lists (PREPARING is cyan, not grey)
+    const NEXT_BADGES = { SCHEDULED: 'secondary', PREPARING: 'info', IN_TRANSIT: 'primary' };
+    next.forEach(d => { d.badge = NEXT_BADGES[d.status]; });
+
     const cards = [
         { n: rfqs.length, label: t('seller.cards.rfqs'), hint: rfqs.length ? t('seller.cards.rfqsFirst', { when: rfqs[0].dueText }) : t('seller.cards.rfqsNone'),
           href: '/quotations', icon: 'bi-envelope-paper', kind: 'primary' },

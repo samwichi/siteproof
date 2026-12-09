@@ -20,6 +20,9 @@ colors:
   muted-text: "rgba(33, 37, 41, 0.75)"
   body-bg: "#ffffff"
   surface-tertiary: "#f8f9fa"
+  page-bg: "#f5f6f8"
+  head-bg: "#f1f3f6"
+  panel-border: "#e2e5ea"
   border: "#dee2e6"
   logo-orange: "#e3672e"
   logo-navy: "#121a2e"
@@ -61,8 +64,8 @@ typography:
     lineHeight: 1.5
   label:
     fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif"
-    fontSize: "0.75em"
-    fontWeight: 700
+    fontSize: "0.75rem"
+    fontWeight: 600
     lineHeight: 1
 rounded:
   sm: "0.25rem"
@@ -105,10 +108,10 @@ components:
   status-badge:
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    padding: "0.35em 0.65em"
+    padding: "0.3rem 0.55rem"
   card:
     backgroundColor: "{colors.body-bg}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     padding: "1rem"
   input:
     backgroundColor: "{colors.body-bg}"
@@ -171,8 +174,10 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 - **墨色（Ink）**（`body-text`、`dark`）：內文；也是「已驗收、待完成（INSPECTED）」與「已取消（CANCELLED）」的徽章色。
 - **次要灰（Muted Gray）**（`muted-text`）：日期、供應商名稱、筆數等輔助資訊，全站使用次數最多的文字樣式。
 - **灰色（Secondary Gray）**（`secondary`）：「已排程（SCHEDULED）」「草稿（DRAFT）」「未得標（NOT CHOSEN）」，以及次要的外框按鈕。
-- **白底（Paper）**（`body-bg`）與**淺灰面（Tertiary Surface）**（`surface-tertiary`）：頁面底色；淺灰用在卡片標頭與商店主視覺漸層的尾端。
-- **分隔線（Rule）**（`border`）：表格、卡片、輸入框的邊框。
+- **頁面灰（Page Grey）**（`page-bg` #f5f6f8）：頁面本身的底色（`body`），極淡的灰，讓白色底板浮出來。
+- **白底（Paper）**（`body-bg`）：卡片、表格、清單群組、輸入框與下拉選單的底色（`--bs-body-bg` 仍是白，只有頁面換色）。
+- **表頭灰（Head Grey）**（`head-bg` #f1f3f6）：表格表頭列與卡片標頭。**淺灰面（Tertiary Surface）**（`surface-tertiary`）：商店主視覺漸層的尾端。
+- **分隔線（Rule）**（`border`）：表格列之間、輸入框的邊框；白色底板的外框用稍淡的 `panel-border`（#e2e5ea）。
 
 ### 品牌資產
 - `logo-orange`、`logo-navy`、**石板灰（Slate）**（`logo-slate`）都是從 `website/public/images/siteproof-logo.png` 取樣的近似值。石板灰也是檢驗員的角色色（見下方）。
@@ -207,7 +212,7 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 - **Title small**（600，1.25rem，1.2）：頁內區段的 `h2 class="h5"`、卡片標題、側欄標題（`h5`），以及 `h4`／`h6` 的小區段。卡片標頭（`card-header`）也是 600。
 - **Body**（400，1rem，1.5；中文 1.7，中文標題 1.35）：內文與表格內容；表格裡的數字用等寬數字（tabular-nums），上下對齊。`lead` 用在頁面開頭的說明。
 - **Body small**（400，0.875rem，1.5）：輔助資訊，通常搭配次要灰；`btn-sm` 與 `table-sm` 也是這個大小。
-- **Label**（700，0.75em，1）：狀態徽章文字，內容是大寫的狀態代碼（例如 `IN_TRANSIT`）。
+- **Label**（600，0.75rem＝12px，1）：狀態徽章文字，英文是大寫的狀態代碼（例如 `IN_TRANSIT`）。固定 12px，不再跟著外層字級縮成 10.5px；標題旁的大徽章另加 `fs-6`。
 
 ### Named Rules
 **The Heavier Heading Rule（標題 600）.** 標題、卡片標頭、統計數字一律 600：微軟正黑體沒有 500，用 500 時中文標題會顯示成一般粗細、和內文分不出來。不要再用 300 或 500 的標題。
@@ -219,24 +224,25 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 - **容器：** `body` 本身就是 Bootstrap 的 `.container`，內容寬度跟著斷點變化（最寬 1320px）。頁面最上面就是導覽列（logo 在導覽列左側，沒有另外的頁首），然後是 `main`，最後是置中的頁尾。
 - **斷點：** Bootstrap 預設（576／768／992／1200／1400px）。導覽列在 1200px 以下收合（logo 與語言切換進了導覽列後，992–1199px 排不下一列）；收合時，訊息與通知鈴鐺仍放在漢堡按鈕旁邊。1200–1399px 一列較擠，選單項目前的小圖示不顯示、帳號鈕只留人像（姓名仍給螢幕報讀）。
 - **網格：** 商店首頁是 9／3 欄（材料卡片＋右側「我的進行中出貨」），手機上疊成一欄。材料卡片在 xl 為三欄、sm 為兩欄、手機一欄；分類方塊手機兩欄、lg 四欄。
-- **表格：** 列表頁是主體，用 `table-responsive` 包住，窄螢幕時表格本身左右捲動，而不是整頁橫向捲動。常見組合是 `table-sm`＋`table-striped` 或 `table-hover`。
+- **表格：** 列表頁是主體，用 `table-responsive` 包住，窄螢幕時表格本身左右捲動，而不是整頁橫向捲動。常見組合是 `table-sm`＋`table-striped` 或 `table-hover`。`table-responsive` 本身就是白色底板（見 Cards / Containers）；表頭列是表頭灰底、石板灰字、600；條紋是極淡的夜藍（2.5%）；滑鼠移上的列是淡橘（`primary-tint`）。卡片裡的表格不再加一層框。
 - **間距：** Bootstrap 的 0.25／0.5／1／1.5／3rem 階層。區塊之間多用 `mb-4`，卡片網格用 `g-3`。
 - **固定在視窗上的層：** 頂端 4px 的載入進度條（z-index 2200）、右上角的 toast 區（z-index 2100，最寬 28rem）、鍵盤用的「跳到主要內容」連結（z-index 2300）。
 
 ## Elevation & Depth
 
-平面為主。卡片、表格、導覽列都靠邊框與淺灰底區分層次，沒有陰影。陰影只在兩種情況出現：一是使用者把滑鼠移到（或用鍵盤聚焦到）商店卡片上，卡片會浮起 2px 並出現陰影；二是浮在畫面上的 toast 訊息。
+三層：淡灰的頁面、放在上面的白色底板（卡片、表格、獨立的清單群組）、浮在內容之上的東西（toast、下拉選單）。白色底板靠細邊框加一層極淡的靜態陰影和頁面分開；陰影很淡，只是讓底板「放」在頁面上，不是浮起來。較明顯的陰影仍只在兩種情況出現：一是使用者把滑鼠移到（或用鍵盤聚焦到）商店卡片上，卡片會浮起 2px；二是浮在畫面上的 toast 訊息。
 
 ### Shadow Vocabulary
+- **底板（Panel）**（`box-shadow: 0 1px 2px rgba(18, 26, 46, .05), 0 1px 3px rgba(18, 26, 46, .04)`，CSS 變數 `--sp-panel-shadow`）：靜止的卡片、`table-responsive`、獨立的清單群組。夜藍色調，不用純黑。
 - **懸浮浮起（Hover lift）**（`box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12)`，加 `translateY(-2px)`，0.15s ease）：商店的材料卡片與分類方塊，滑鼠移上去或鍵盤聚焦時。開啟減少動態設定時取消位移與過場。
 - **浮層（Overlay）**（`box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15)`）：toast 訊息。
 
 ### Named Rules
-**The Flat-By-Default Rule（預設平面）.** 靜止的表面不加陰影。陰影只回應狀態（懸浮、聚焦）或表示浮在內容之上（toast）。
+**The Resting Panel Rule（靜態底板）.** 靜止的白色底板只用「底板」那一層極淡陰影，不加更重的；更重的陰影只回應狀態（懸浮、聚焦）或表示浮在內容之上（toast）。頁面上的其他東西（標題、說明、按鈕、表單）直接放在淡灰頁面上，不加底板。
 
 ## Shapes
 
-輕微圓角，整套一致：按鈕、輸入框、卡片、徽章都是 `rounded.md`（0.375rem）；小按鈕與材料圖示底是 `rounded.sm`（0.25rem）；商店主視覺區塊是 `rounded.lg`（0.5rem）；通知數量的紅點是膠囊形（`rounded.pill`）。邊框都是 1px 的 `border` 色；被選中的分類方塊改成 2px 的橘色邊框。導覽列也是 `rounded.md`。
+輕微圓角，整套一致：按鈕、輸入框、徽章都是 `rounded.md`（0.375rem）；卡片、表格底板、清單群組是 `rounded.lg`（0.5rem）；小按鈕與材料圖示底是 `rounded.sm`（0.25rem）；商店主視覺區塊是 `rounded.lg`（0.5rem）；通知數量的紅點是膠囊形（`rounded.pill`）。邊框都是 1px 的 `border` 色；被選中的分類方塊改成 2px 的橘色邊框。導覽列也是 `rounded.md`。
 
 ## Components
 
@@ -254,14 +260,14 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 
 ### Status Badges（招牌元件）
 「清楚的出貨看板」的核心。
-- **Style:** Bootstrap `badge text-bg-*`，實心底色，粗體小字，內容是大寫的狀態代碼。
+- **Style:** Bootstrap `badge text-bg-*`，實心底色，12px、字重 600，內距 0.3rem／0.55rem；英文內容是大寫的狀態代碼。同一個狀態在每一頁都是同一個顏色（供應商中心「接下來的交貨」也照對應表）。
 - **對應：** 由各 route 的 `BADGES` 物件決定（例如 `website/routes/deliveries.js`、`website/routes/quotations.js`、`website/routes/rfqs.js`）。出貨：SCHEDULED secondary、PREPARING info、IN_TRANSIT primary、DELIVERED warning、INSPECTED dark、COMPLETED success。報價：TO ANSWER warning、ANSWERED primary、ACCEPTED success、NOT CHOSEN secondary、CANCELLED dark、CLOSED light。RFQ：DRAFT secondary、SENT primary、AWARDED success、CANCELLED dark。公司審核：PENDING warning、APPROVED success、REJECTED danger。這裡的 `primary` 是 Bootstrap 的 `text-bg-primary`，顯示為狀態藍（`status-blue`），不是品牌橘。
 - **附加徽章：** 狀態徽章旁可以再加一個紅色的「Declined」之類的旗標徽章。
 
 ### Cards / Containers
-- **Corner Style:** 0.375rem。
-- **Background:** 白底，1px 分隔線色邊框。
-- **Shadow Strategy:** 靜止時無陰影；只有可點的商店卡片在懸浮時浮起（見 Elevation & Depth）。
+- **Corner Style:** 0.5rem（`rounded.lg`），卡片、`table-responsive`、獨立的清單群組一致。
+- **Background:** 白底放在淡灰頁面上，1px `panel-border` 邊框；卡片標頭是表頭灰底、600。
+- **Shadow Strategy:** 靜止時是「底板」那層極淡陰影；可點的商店卡片在懸浮時再浮起（見 Elevation & Depth）。
 - **Internal Padding:** 1rem（`card-body`）。可點的卡片整張是一個連結，材料名稱最多兩行，超過截斷，完整名稱放在 title 屬性。
 
 ### Inputs / Fields
@@ -295,6 +301,6 @@ SiteProof 的介面是一塊出貨看板：每一筆出貨、報價、驗收都�
 - **Don't** 把黃色（warning）拿來裝飾或強調；它只代表「有人要處理」。
 - **Don't** 把橘色用在狀態徽章，或把整個 Bootstrap `--bs-primary` 改成橘色（會連帶把 IN_TRANSIT 等藍色徽章改掉）。
 - **Don't** 用 logo 原色 #e3672e 當文字色或白字按鈕底色；它在白底只有 3.36:1。
-- **Don't** 替靜止的卡片、表格或區塊加陰影。
+- **Don't** 替靜止的卡片、表格或區塊加比「底板」更重的陰影，也不要把標題、說明、按鈕另外包成白色底板。
 - **Don't** 用 Bootstrap 原本的亮黃色顯示評分星星；星星用琥珀色（`stars-amber`），才有足夠對比。
 - **Don't** 載入網路字體或另外引入一套 UI 框架；這個專案沿用課程實驗室的 Bootstrap 5 技術。
