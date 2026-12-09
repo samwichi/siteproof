@@ -153,6 +153,18 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 /* Page numbers: at least 32 px wide, also for a one-digit number (touch target of 24 px, WCAG 2.2). */
 .pagination .page-link { min-width: 2rem; text-align: center; }
 
+/* 手機上其餘的按鈕、分頁、表單欄位也至少 44px（表格、導覽列、語言切換上面已各自處理）：供應商多半用手機，Bootstrap 原本只有 31–38px
+   例如「新增交貨」、商品的分類篩選、通知頁的按鈕、分頁、各表單的欄位與送出鈕。inline-flex 讓文字在加高後仍垂直置中；gap 補回圖示與文字間的空格（flex 會吃掉那個空白）
+   On a phone the other buttons, page numbers and form fields are at least 44px too (tables, the navbar and the language switch have their own rules above):
+   suppliers mostly use a phone, and Bootstrap's sizes are only 31–38px. For example "New delivery", the category filters of the products, the buttons of
+   the notifications, the page numbers, and the fields and submit buttons of every form. inline-flex keeps the text centred vertically in the taller button;
+   gap puts back the space between the icon and the text (flex drops the space character between them) */
+@media (max-width: 767.98px) {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-height: 44px; }
+  .pagination .page-link { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .form-control:not(textarea), .form-select { min-height: 44px; }
+}
+
 /* The shop of the contractor (views/shop): a light orange band with the search box, cards that rise a little under the mouse. */
 .shop-hero { background: linear-gradient(135deg, var(--sp-orange-tint) 0%, #f8f9fa 100%); border: 1px solid var(--sp-orange-tint-border); }
 .shop-card, .shop-tile { transition: box-shadow .15s ease, transform .15s ease; }
