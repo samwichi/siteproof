@@ -20,24 +20,24 @@
     {{/if}}
     {{ID}}
   </td>
-  <td>{{project}}</td>
-  <td>{{supplier}}</td>
-  <td class="text-truncate" style="max-width: 150px;" title="{{material}}">{{material}}</td>
-  <td class="small" style="min-width: 190px; max-width: 240px;">
+  <td data-label="{{t "cols.project"}}">{{project}}</td>
+  <td data-label="{{t "cols.supplier"}}">{{supplier}}</td>
+  <td class="text-truncate" style="max-width: 150px;" data-label="{{t "cols.material"}}" title="{{material}}">{{material}}</td>
+  <td class="small" style="min-width: 190px; max-width: 240px;" data-label="{{t "contractor.deliveries.qualityDocuments"}}">
     {{#each documents}}
       <div class="text-break"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}</a>{{else}}{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}{{/if}}</div>
     {{else}}
       <span class="text-danger"><i aria-hidden="true" class="bi bi-exclamation-triangle"></i> {{t "inspector.noDocuments"}}</span>
     {{/each}}
   </td>
-  <td class="text-end text-nowrap">{{ordered}} {{unit}}</td>
-  <td class="cell-decision">
+  <td class="text-end text-nowrap" data-label="{{t "cols.ordered"}}">{{ordered}} {{unit}}</td>
+  <td class="cell-decision" data-label="{{t "cols.inspection"}}">
     {{#if decision}}
       {{t "contractor.deliveries.decisions" decisionKey}}<br><small class="text-muted">{{t "contractor.ratings.amounts" received=received accepted=accepted}}</small>
     {{else}}
       <span class="text-muted">{{t "inspector.waiting"}}</span>
     {{/if}}
   </td>
-  <td class="text-end">{{#if decision}}{{acceptedValue}} / {{retention}}{{/if}}</td>
-  <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span></td>
+  <td class="text-end" data-label="{{t "cols.valueRetention"}}">{{#if decision}}{{acceptedValue}} / {{retention}}{{/if}}</td>
+  <td data-label="{{t "cols.status"}}"><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span></td>
 </tr>

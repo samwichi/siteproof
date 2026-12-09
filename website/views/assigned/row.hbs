@@ -22,15 +22,15 @@
       {{/if}}
     </div>
   </td>
-  <td>{{ID}}</td>
-  <td>{{contractor}}<br><small class="text-muted">{{project}}</small></td>
-  <td class="text-truncate" style="max-width: 260px;" title="{{material}}">{{material}}</td>
-  <td class="text-end text-nowrap">{{quantity}} {{unit}}</td>
-  <td class="text-nowrap">{{slotStart}} - {{slotEnd}}</td>
-  <td>
+  <td data-label="{{t "cols.id"}}">{{ID}}</td>
+  <td data-label="{{t "cols.contractorProject"}}">{{contractor}}<br><small class="text-muted">{{project}}</small></td>
+  <td class="text-truncate" style="max-width: 260px;" data-label="{{t "cols.material"}}" title="{{material}}">{{material}}</td>
+  <td class="text-end text-nowrap" data-label="{{t "cols.quantity"}}">{{quantity}} {{unit}}</td>
+  <td class="text-nowrap" data-label="{{t "cols.slot"}}">{{slotStart}} - {{slotEnd}}</td>
+  <td data-label="{{t "cols.documents"}}">
     <a href="/documents" hx-boost="true" hx-target="#main" title="{{t "assigned.openDocuments"}}">
       <i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{documents}}
     </a>
   </td>
-  <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if isDeclined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span><div class="small text-muted text-truncate" style="max-width: 180px;" title="{{declineReason}}">{{declineReason}}</div>{{/if}}</td>
+  <td data-label="{{t "cols.status"}}"><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if isDeclined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span><div class="small text-muted text-truncate" style="max-width: 180px;" title="{{declineReason}}">{{declineReason}}</div>{{/if}}</td>
 </tr>

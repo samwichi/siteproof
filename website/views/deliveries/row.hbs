@@ -13,11 +13,11 @@
     {{/if}}
     <a class="d-inline-block px-2 py-1" href="/deliveries/{{ID}}" hx-boost="true" hx-target="#main" title="{{t "contractor.deliveries.open" id=ID}}">{{ID}}</a>
   </td>
-  <td>{{project}}</td>
-  <td>{{supplier}}</td>
-  <td class="text-truncate" style="max-width: 260px;" title="{{material}}">{{material}}</td>
-  <td class="text-end">{{quantity}} {{unit}}</td>
-  <td class="text-end">{{value}}</td>
-  <td class="text-nowrap">{{slotStart}} - {{slotEnd}}</td>
-  <td><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if isDeclined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span><div class="small text-danger-emphasis text-truncate" style="max-width: 200px;" title="{{declineReason}}">{{declineReason}}</div>{{/if}}</td>
+  <td data-label="{{t "cols.project"}}">{{project}}</td>
+  <td data-label="{{t "cols.supplier"}}">{{supplier}}</td>
+  <td class="text-truncate" style="max-width: 260px;" data-label="{{t "cols.material"}}" title="{{material}}">{{material}}</td>
+  <td class="text-end" data-label="{{t "cols.quantity"}}">{{quantity}} {{unit}}</td>
+  <td class="text-end" data-label="{{t "cols.valueNt"}}">{{value}}</td>
+  <td class="text-nowrap" data-label="{{t "cols.slot"}}">{{slotStart}} - {{slotEnd}}</td>
+  <td data-label="{{t "cols.status"}}"><span class="badge text-bg-{{badge}}">{{statusLabel status}}</span>{{#if isDeclined}} <span class="badge text-bg-danger">{{statusLabel "DECLINED"}}</span><div class="small text-danger-emphasis text-truncate" style="max-width: 200px;" title="{{declineReason}}">{{declineReason}}</div>{{/if}}</td>
 </tr>
