@@ -28,7 +28,34 @@
   --bs-link-color-rgb: var(--sp-orange-rgb);
   --bs-link-hover-color: var(--sp-orange-hover);
   --bs-link-hover-color-rgb: 156, 62, 19;
+
+  /* 字型：仍是系統字體（不載入網路字體）。明確列出繁體中文字體，中文才不會落到簡體字形或日文字形
+     Fonts: still the fonts of the system (no web font). The Traditional Chinese fonts are named, so Chinese never falls back to a Simplified or Japanese face */
+  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  /* 標題用夜藍（品牌色，白底 17.9:1），和墨色的內文分開 / Headings in navy (brand color, 17.9 : 1 on white), apart from the ink of the text */
+  --bs-heading-color: var(--sp-navy);
 }
+
+/* 字型層次 / Type hierarchy
+   標題原本是 Bootstrap 的 500：英文的 Segoe UI 只略粗，中文的微軟正黑體沒有 500，直接顯示成一般粗細，和內文分不出來。
+   改成 600（Segoe UI Semibold；正黑體會用粗體），頁面標題再加一點負字距，看起來更緊實。
+   Headings were Bootstrap's 500: Segoe UI is only slightly heavier, and Microsoft JhengHei has no 500, so Chinese headings showed as regular text.
+   600 is Segoe UI Semibold (JhengHei uses its bold); the page title also gets a little negative tracking. */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; text-wrap: balance; }
+h1, .h1, h1.h2 { letter-spacing: -.01em; }
+/* 統計數字（賣家中心的計數、供應商的平均評分與出貨數）：原本是很細的 300，改成和標題同一個粗細；等寬數字讓上下對齊
+   The statistics (counts of the seller center, average rating and deliveries of a supplier): 300 was very thin, now the weight of the headings;
+   tabular figures keep the digits aligned */
+.display-5, .display-6 { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+/* 卡片標頭是一個區塊的名稱，和標題同樣粗 / A card header names a section, as heavy as a heading */
+.card-header { font-weight: 600; }
+/* 表格裡的數字（數量、金額、日期）用等寬數字，上下才對得齊 / Numbers in a table (quantity, amount, date) use tabular figures, so they line up */
+.table { font-variant-numeric: tabular-nums; }
+/* 內文段落避免最後一行只剩一個字（瀏覽器不支援時照舊）/ Paragraphs avoid a lone last word (ignored by browsers without support) */
+p { text-wrap: pretty; }
+/* 中文行距加大：中文字是方塊字，1.5 太擠；標題 1.35 / Chinese gets more leading: the square characters are cramped at 1.5; headings 1.35 */
+:lang(zh-TW) body { line-height: 1.7; }
+:lang(zh-TW) :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) { line-height: 1.35; letter-spacing: 0; }
 
 /* Buttons in the brand color / 品牌色按鈕 */
 .btn-primary {
