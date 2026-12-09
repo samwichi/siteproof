@@ -415,6 +415,10 @@ test('the RFQ list, the new form and a draft RFQ in Chinese', async t => {
     const form = (await pm.get('/rfqs/new')).body;
     assert.match(form, /報價截止日/);
     assert.match(form, />選擇工程專案</);
+    // 表單和詳細頁同一個叫法 / The form uses the same name as the detail page
+    assert.match(form, />交貨時段開始</);
+    assert.match(form, />交貨時段結束</);
+    assert.doesNotMatch(form, /希望交貨時段/);
     assert.doesNotMatch(form, /Create draft|Choose a project/);
 
     // 建立草稿並加入材料，明細頁全部是中文 / Create a draft with a material: the detail page is all in Chinese
