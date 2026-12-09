@@ -105,9 +105,16 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .btn:focus-visi
 .cell-decision { min-width: 7rem; }
 
 /* 手機上表格每列的小按鈕（訊息、驗收、刪除、編輯…）至少 44px，手指才按得準
-   On a phone the small buttons of a table row (messages, inspect, delete, edit...) are at least 44px, so a thumb hits the right one */
+   On a phone the small buttons of a table row (messages, inspect, delete, edit...) are at least 44px, so a thumb hits the right one
+   表格裡的連結也一樣：排序表頭（views/list/th.hbs）、編號、名稱、文件；徽章連結不加大，維持徽章的樣子
+   The links of a table too: the sorting column headers (views/list/th.hbs), IDs, names, documents; a badge link keeps the look of a badge */
 @media (max-width: 767.98px) {
-  .table .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 44px; min-height: 44px; }
+  .table .btn-sm,
+  .table a:not(.btn):not(.badge) { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 44px; min-height: 44px; }
+  .table th a:not(.btn) { justify-content: flex-start; }
+  /* 表頭改成垂直置中，可排序（44px 連結）與不可排序（純文字）的欄名才會在同一條線上；Bootstrap 預設是靠下
+     The header row is centred vertically, so sortable (44px link) and plain column names sit on one line; Bootstrap aligns it to the bottom */
+  .table > thead { vertical-align: middle; }
 }
 
 /* 列表的清除鈕：跟浮動標籤的欄位一樣高（搜尋欄下面多了說明，不能再用 h-100），手機上也夠大好按
