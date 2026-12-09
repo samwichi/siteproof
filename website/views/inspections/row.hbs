@@ -23,9 +23,9 @@
   <td>{{project}}</td>
   <td>{{supplier}}</td>
   <td class="text-truncate" style="max-width: 150px;" title="{{material}}">{{material}}</td>
-  <td class="small">
+  <td class="small" style="min-width: 190px; max-width: 240px;">
     {{#each documents}}
-      <div class="text-nowrap"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}</a>{{else}}{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}{{/if}}</div>
+      <div class="text-break"><i aria-hidden="true" class="bi bi-file-earmark-text"></i> {{#if hasFile}}<a href="/files/document/{{ID}}" target="_blank" rel="noopener" hx-boost="false">{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}</a>{{else}}{{t "contractor.deliveries.docLabel" type=(statusLabel type "docTypes")}}{{name}}{{/if}}</div>
     {{else}}
       <span class="text-danger"><i aria-hidden="true" class="bi bi-exclamation-triangle"></i> {{t "inspector.noDocuments"}}</span>
     {{/each}}
