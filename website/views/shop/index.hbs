@@ -5,10 +5,15 @@
     <p class="mb-3">{{#if total}}{{t "contractor.shop.intro"}}{{else}}{{t "contractor.shop.introNone"}}{{/if}}</p>
     <form action="/shop" method="get" role="search" hx-push-url="true">
       {{#if category}}<input type="hidden" name="category" value="{{category.id}}">{{/if}}
-      <div class="input-group input-group-lg">
+      {{!-- 浮動標籤：搜尋框的說明一直看得到，跟列表頁的搜尋框一樣（views/list/controls.hbs）
+            Floating label: the description of the search box stays visible, like the search boxes of the lists (views/list/controls.hbs) --}}
+      <div class="input-group">
         <span class="input-group-text bg-white"><i aria-hidden="true" class="bi bi-search"></i></span>
-        <input class="form-control" type="search" name="q" value="{{q}}" placeholder="{{t "contractor.shop.search"}}" aria-label="{{t "contractor.shop.search"}}">
-        <button class="btn btn-primary" type="submit">{{t "list.search"}}</button>
+        <div class="form-floating">
+          <input class="form-control" type="search" id="shopQ" name="q" value="{{q}}" placeholder="{{t "contractor.shop.search"}}">
+          <label for="shopQ">{{t "contractor.shop.search"}}</label>
+        </div>
+        <button class="btn btn-primary px-4" type="submit">{{t "list.search"}}</button>
       </div>
     </form>
   </section>
