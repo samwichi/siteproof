@@ -122,3 +122,24 @@ test('a company that is not a supplier, or an id that does not exist, is not fou
     assert.equal((await users.pm.get('/suppliers/99999999')).status, 404);
     assert.equal((await users.pm.get('/suppliers/abc')).status, 404);
 });
+
+test('the RFQ invite list shows the ratings and puts the suppliers that the company rated best first', async t => {
+    if (guard(t)) return;
+    // Both suppliers offer the material of the RFQ, so only the ratings decide the order: Test Supplier (4 from the company) first.
+    await db.query(`INSERT INTO supplier_product (org_id, material_id, price_min, price_max) VALUES
+        ('${world.supplierId}', '${world.materialId}', 100, 120), ('${OTHER}', '${world.materialId}', 90, 110)`);
+    const [[pm]] = await db.execute("SELECT user_id FROM user_account WHERE email = 'pm@test.example.com'");
+    const [rfq] = await db.query(`INSERT INTO rfq (project_id, created_by, title, slot_start, slot_end, due_date) VALUES
+        (${world.projectId}, ${pm.user_id}, 'Rebar for the slab', CURDATE() + INTERVAL 20 DAY + INTERVAL 8 HOUR,
+         CURDATE() + INTERVAL 20 DAY + INTERVAL 10 HOUR, CURDATE() + INTERVAL 10 DAY)`);
+    await db.query(`INSERT INTO rfq_item (rfq_id, material_id, quantity) VALUES (${rfq.insertId}, '${world.materialId}', 5)`);
+    const body = (await users.pm.get('/rfqs/' + rfq.insertId + '/suppliers?q=Supplier')).body;
+    const mine = body.split('<option').find(o => o.includes('Test Supplier'));
+    const other = body.split('<option').find(o => o.includes('Other Supplier'));
+    assert.ok(mine.includes('your rating ★ 4.0') && mine.includes('all contractors ★ 3.0'), mine);
+    assert.ok(other.includes('your rating ★ 2.0'), other);
+    assert.ok(body.indexOf('Test Supplier') < body.indexOf('Other Supplier'), 'the best rated by the company first');
+    // Remove the RFQ again (the list of RFQs is not part of these tests).
+    await db.execute('DELETE FROM rfq_item WHERE rfq_id = ?', [rfq.insertId]);
+    await db.execute('DELETE FROM rfq WHERE rfq_id = ?', [rfq.insertId]);
+});
