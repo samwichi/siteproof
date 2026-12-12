@@ -119,8 +119,11 @@ async function readSuppliers(rfqId) {
 }
 
 // The suppliers that can still be invited, those that offer the most items of the RFQ first (the first 50; type to narrow down).
+// Among the ones that offer as many items, the suppliers that the company of the user rated best come first (UC3/UC4: the ratings
+// tell the contractor which suppliers to prefer), then the ones with the best rating of all contractors, then by name.
+// orgId is the company of the user: "your rating" counts only the ratings of the deliveries of its own projects.
 const SUPPLIER_LIMIT = 50;
-async function findSuppliersToInvite(rfqId, text) {
+async function findSuppliersToInvite(rfqId, text, orgId) {
     const q = String(text || '').trim().slice(0, 100);
     const where = `WHERE o.org_type = 'SUPPLIER' AND o.status = 'APPROVED'
                      AND o.org_id NOT IN (SELECT rs.org_id FROM rfq_supplier rs WHERE rs.rfq_id = ?)` + (q ? ' AND o.org_name LIKE ?' : '');
@@ -129,12 +132,24 @@ async function findSuppliersToInvite(rfqId, text) {
     const [rows] = await db().execute(
         `SELECT o.org_id, o.org_name,
                 (SELECT COUNT(*) FROM supplier_product sp JOIN rfq_item i ON i.material_id = sp.material_id AND i.rfq_id = ?
-                 WHERE sp.org_id = o.org_id AND sp.active = 1) AS offers
+                 WHERE sp.org_id = o.org_id AND sp.active = 1) AS offers,
+                (SELECT CAST(AVG(r.score) AS DOUBLE) FROM supplier_rating r
+                 JOIN delivery d ON d.delivery_id = r.delivery_id
+                 JOIN project p  ON p.project_id = d.project_id
+                 WHERE d.org_id = o.org_id AND p.org_id = ?) AS ourRating,
+                (SELECT CAST(AVG(r.score) AS DOUBLE) FROM supplier_rating r
+                 JOIN delivery d ON d.delivery_id = r.delivery_id
+                 WHERE d.org_id = o.org_id) AS allRating
          FROM organization o ${where}
-         ORDER BY offers DESC, o.org_name LIMIT ${SUPPLIER_LIMIT}`, [rfqId].concat(args));
+         ORDER BY offers DESC, ourRating IS NULL, ourRating DESC, allRating IS NULL, allRating DESC, o.org_name
+         LIMIT ${SUPPLIER_LIMIT}`, [rfqId, orgId].concat(args));
     const [[n]] = await db().execute('SELECT COUNT(*) AS n FROM rfq_item WHERE rfq_id = ?', [rfqId]);
     const total = Number(counted.n);
-    rows.forEach(r => { r.offers = Number(r.offers); });
+    rows.forEach(r => {
+        r.offers = Number(r.offers);
+        r.ourText = r.ourRating === null ? null : r.ourRating.toFixed(1);
+        r.allText = r.allRating === null ? null : r.allRating.toFixed(1);
+    });
     return { suppliers: rows, total: total, shown: rows.length, more: total > rows.length, itemCount: Number(n.n) };
 }
 
@@ -148,7 +163,7 @@ async function showDetail(req, res, id, message, kind) {
     if (rfq.isDraft) {
         Object.assign(rfq, await findMaterials(db(), '', 0, null, rfq.ID));
         rfq.materialUrl = '/rfqs/' + rfq.ID + '/materials';
-        rfq.invite = await findSuppliersToInvite(rfq.ID, '');
+        rfq.invite = await findSuppliersToInvite(rfq.ID, '', req.user.orgId);
     }
     Object.assign(rfq, await readQuotations(rfq));
     rfq.message = message;
@@ -380,7 +395,7 @@ app.delete('/:id/items/:itemId', draftOnly, async (req, res) => {
 
 // ---------- suppliers: search, invite, remove ----------
 app.get('/:id/suppliers', draftOnly, async (req, res) => {
-    res.render('rfqs/supplierOptions', await findSuppliersToInvite(req.rfq.ID, req.query.q));
+    res.render('rfqs/supplierOptions', await findSuppliersToInvite(req.rfq.ID, req.query.q, req.user.orgId));
 });
 
 app.post('/:id/suppliers', draftOnly, async (req, res) => {
