@@ -1,5 +1,5 @@
-{{!-- The options of the supplier <select> of an RFQ: the suppliers that offer the most materials of the RFQ first. --}}
+{{!-- The options of the supplier <select> of an RFQ: the suppliers that offer the most materials of the RFQ first, then the best rated by the company. --}}
 <option value="" selected disabled>{{#if total}}{{#if more}}{{t "contractor.rfqs.chooseSupplier" what=(t "contractor.rfqs.supplierFirstOf" shown=shown total=total)}}{{else}}{{t "contractor.rfqs.chooseSupplier" what=(t "contractor.rfqs.supplierFound" n=total)}}{{/if}}{{else}}{{t "contractor.rfqs.noSupplierFound"}}{{/if}}</option>
 {{#each suppliers}}
-  <option value="{{org_id}}">{{org_name}}{{#if ../itemCount}} - {{t "contractor.rfqs.supplierOffers" n=offers total=../itemCount}}{{/if}}</option>
+  <option value="{{org_id}}">{{org_name}}{{#if ../itemCount}} - {{t "contractor.rfqs.supplierOffers" n=offers total=../itemCount}}{{/if}}{{#if ourText}} - {{t "contractor.rfqs.supplierYourRating" score=ourText}}{{/if}}{{#if allText}} - {{t "contractor.rfqs.supplierAllRating" score=allText}}{{/if}}</option>
 {{/each}}
